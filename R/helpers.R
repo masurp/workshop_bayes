@@ -128,3 +128,28 @@ plot_prior_post <- function(model, effect) {
     ggplot2::scale_y_continuous(NULL, breaks = NULL) +
     ggplot2::labs(x = expression(theta), fill = NULL, colour = NULL)
 }
+
+# The data of the multilevel session: students nested in schools, from the
+# 1982 High School and Beyond survey (Bryk & Raudenbush, 1992), as shipped in
+# the package nlme (MathAchieve, MathAchSchool). A random sample of schools
+# keeps the models quick to fit; n_schools = Inf returns all 160.
+load_schools <- function(n_schools = 20, seed = 42) {
+  if (n_schools < 1) stop("`n_schools` must be at least 1.")
+  students <- as.data.frame(nlme::MathAchieve)
+  schools  <- as.data.frame(nlme::MathAchSchool)
+  d <- data.frame(
+    school  = as.character(students$School),
+    ses     = students$SES,
+    math    = students$MathAch,
+    sex     = as.character(students$Sex),
+    minority = as.character(students$Minority),
+    stringsAsFactors = FALSE
+  )
+  d$sector <- as.character(schools$Sector)[match(d$school, as.character(schools$School))]
+  ids <- sort(unique(d$school))
+  if (is.finite(n_schools) && n_schools < length(ids)) {
+    set.seed(seed)
+    ids <- sample(ids, n_schools)
+  }
+  tibble::as_tibble(d[d$school %in% ids, ])
+}

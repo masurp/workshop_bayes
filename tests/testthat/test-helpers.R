@@ -134,3 +134,26 @@ test_that("the three update colours are distinct and named", {
   # The posterior is the workshop's primary colour (assets/light.scss).
   expect_equal(bayes_trio[["posterior"]], bayes_light$primary)
 })
+
+test_that("load_schools returns students nested in schools", {
+  # Published values: 7,185 students in 160 schools, 90 public and 70 Catholic
+  # (Bryk & Raudenbush, 1992; documented in ?nlme::MathAchieve).
+  all <- load_schools(n_schools = Inf)
+  expect_equal(nrow(all), 7185)
+  expect_equal(length(unique(all$school)), 160)
+  per_school <- unique(all[c("school", "sector")])
+  expect_equal(nrow(per_school), 160)   # one sector per school, no duplicates from the join
+  expect_equal(sum(per_school$sector == "Public"), 90)
+  expect_equal(sum(per_school$sector == "Catholic"), 70)
+  expect_false(anyNA(all$sector))
+
+  d <- load_schools()
+  expect_equal(length(unique(d$school)), 20)
+  # The sample is reproducible and the seed matters.
+  expect_identical(d, load_schools())
+  expect_false(identical(sort(unique(d$school)), sort(unique(load_schools(seed = 1)$school))))
+  # Boundary: one school; more schools than exist returns all of them.
+  expect_equal(length(unique(load_schools(1)$school)), 1)
+  expect_equal(nrow(load_schools(500)), 7185)
+  expect_error(load_schools(0), "at least 1")
+})
