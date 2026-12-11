@@ -1,17 +1,17 @@
 /* ============================================================================
    BAYES design system — shared by light and dark, by the site and the decks.
 
-   Forked from the CADC design system (masurp/cadc) and retuned to a green
-   primary on a green-teal dark ground. The two files are kept structurally
+   Forked from the CADC design system (masurp/cadc) and retuned to a crimson
+   primary on a dark red-brown ground. The two files are kept structurally
    parallel on purpose: the end state is one neutrally-named house system that
    both courses import, supplying only a palette. Until that extraction, a fix
    made here should be made there, and vice versa.
 
-   Colour: a VU-derived palette. --bayes-primary is the primary and carries every
-   interactive element; it is VU green at VU blue's weight in oklch, so BAYES
-   and CADC sit in one family at equal visual weight. The dark ground is the
-   CADC navy rotated to hue 185, lightness and chroma held, so the two sites
-   stay identical in weight and contrast.
+   Colour: --bayes-primary is the primary and carries every interactive
+   element; it is a crimson derived from the Stan logo, at the weight of CADC's
+   blue in oklch, so the sites sit in one family at equal visual weight. The
+   dark ground is the CADC navy rotated to the same hue, lightness and chroma
+   held, so the sites stay identical in weight and contrast.
 
    NOTE ON THE GROUND: --bayes-paper/-deep in dark mode sit at the sRGB gamut
    edge at hue 185, so their chroma is capped slightly below the CADC
@@ -71,7 +71,7 @@
 
   /* --- bad on purpose -----------------------------------------------------
      The one warm colour in the system, reserved for .bayes-badexample and used
-     nowhere else. It has to read as "not ours" against a green page, which is
+     nowhere else. It has to read as "not ours" against a crimson page, which is
      exactly what a complementary hue does — and reserving it means the frame
      never has to compete with a chart's own palette for meaning. */
   --bayes-bad:      #9a5b12;
@@ -227,7 +227,7 @@ body.quarto-dark .bayes-glyph img.bayes-glyph__dark  { display: block; }
   transition: border-color .15s ease, transform .15s ease;
 }
 /* The accent is the move's own stop on the sequential ramp, so the rule under
-   the thumbnail and the colour inside it are always the same green. */
+   the thumbnail and the colour inside it are always the same crimson. */
 .bayes-move .bayes-glyph {
   border-bottom: 2px solid var(--bayes-accent, var(--bayes-primary));
   padding-bottom: .55rem; margin-bottom: .7rem;
@@ -975,7 +975,7 @@ a.bayes-ex:hover .bayes-ex__name { color: var(--bayes-primary); }
   background: var(--bayes-primary); border-color: var(--bayes-primary);
   color: #fff; font-weight: 500;
 }
-/* the dark ground lifts the green, so white on it drops to 2:1 */
+/* the dark ground lifts the primary, so white on it drops to 2:1 */
 body.quarto-dark .bayes-chip--on { color: var(--bayes-deep); }
 .bayes-chip:focus-visible {
   outline: 2px solid var(--bayes-primary); outline-offset: 2px;
@@ -1585,7 +1585,7 @@ a.bayes-weight:hover { border-color: var(--bayes-accent, var(--bayes-primary)); 
 
 /* "Think twice" is a caution, not a mistake, so it does not borrow
    --bayes-bad (reserved for .bayes-badexample). A pale peach instead: the one
-   warm note on a green page, quiet enough to sit beside the thumbnails. */
+   second note on a crimson page, quiet enough to sit beside the thumbnails. */
 .bayes-ch {
   --bayes-ch-caution:      #8f5530;   /* 5:1 on the tint below */
   --bayes-ch-caution-bg:   #fbecdf;

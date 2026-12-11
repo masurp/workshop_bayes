@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 3 · Into the multiverse"
+pagetitle: "Session 3 · Markov Chain Monte Carlo"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,17 +11,17 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 3 of 5 · Day 1
+Session 3 of 9 · Day 1
 :::
 
-# Into the multiverse
+# Markov Chain Monte Carlo
 
 ::: {.bayes-lede}
-Specification curve analysis as a formalization of robustness tests: the formal problem, the general procedure, and all three steps in R with specr.
+For most models, the posterior cannot be computed exactly. We can still draw samples from it, and the story of King Markov shows how.
 :::
 :::
 
-{{< procedure active="1,2,3" >}}
+{{< procedure active="3" >}}
 
 <div style="height:3rem"></div>
 
@@ -30,15 +30,15 @@ Specification curve analysis as a formalization of robustness tests: the formal 
 THE SESSION
 :::
 
-::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-3)"}
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-2)"}
 ::: {.bayes-lecture__meta}
-30 minutes, continued after the discussion
+45 minutes
 :::
-## Into the multiverse
+## Markov Chain Monte Carlo
 
-We start from the two seminal papers (Steegen et al., 2016; Simonsohn et al., 2020) and the long tradition of robustness tests they extend. A formal representation shows why the specifications reported in a paper are a small, non-random sample of all reasonable ones. We then go through the general procedure with `specr`: setting up specifications, estimating all models, describing and visualizing the curve, decomposing its variance, and testing the curve as a whole with `infer_curve()`. The session ends with a discussion round on your own projects.
+A grid approximation works for one parameter and breaks down quickly when a model has many. Markov Chain Monte Carlo (MCMC) methods solve this by drawing samples from the posterior without ever computing it in full. We first see why a large enough sample tells us everything we need to know about a distribution. Then we follow King Markov on his journey across his islands (McElreath, 2020), which is the Metropolis algorithm in the form of a story, and program it in a few lines of R.
 
-{{< deck file="03_into-the-multiverse" base="../" >}}
+{{< deck file="03_mcmc" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -51,9 +51,9 @@ The slides open in their own tab, so you can keep them beside this page. Press `
 AFTER THIS SESSION, YOU CAN
 :::
 
-- explain the difference between the set of all reasonable specifications and the specifications reported in a paper
-- set up, estimate, summarize and plot a specification curve with `setup()`, `specr()`, `summary()` and `plot()`
-- describe how inference on the curve works (resampling under the null) and what the three test statistics mean
+- explain why we approximate the posterior with samples and what we can learn from them
+- describe the steps of the Metropolis algorithm in your own words
+- relate the algorithm to what happens when brms fits a model with Stan
 :::
 
 ::: {.bayes-block}
@@ -63,15 +63,15 @@ EXPLAINERS
 
 ::: {.bayes-toolgrid}
 ```{=html}
-<a class="bayes-toolcard" href="../explainers/specification-universe/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+<a class="bayes-toolcard" href="../explainers/sampling/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
   <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>A universe of specifications</h3>
-  <p>All possible, valid and non-redundant specifications, and what one or two researchers report.</p>
+  <h3>From samples to a distribution</h3>
+  <p>Draw samples from a distribution and see how their histogram approaches its shape, mean and intervals.</p>
 </a>
-<a class="bayes-toolcard" href="../explainers/curve-builder/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+<a class="bayes-toolcard" href="../explainers/king-markov/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
   <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>Build a specification curve</h3>
-  <p>Switch analytical choices on and off and watch the curve and the choice panel change.</p>
+  <h3>King Markov and the Metropolis algorithm</h3>
+  <p>Follow the king from island to island and see how a simple rule makes the visits proportional to the population.</p>
 </a>
 ```
 :::
@@ -85,37 +85,37 @@ READINGS
 ::: {.bayes-cards .bayes-cards--3}
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Article
+Book
 :::
-### Specification curve analysis
-The procedure in three steps, including the inference tests.
+### Statistical rethinking
+Chapter 9 tells the story of King Markov and introduces Hamiltonian Monte Carlo.
 
 ::: {.bayes-card__cite}
-Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208–1214. <https://doi.org/10.1038/s41562-020-0912-z>
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
 :::
 :::
 
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Article
+Book
 :::
-### Increasing transparency through a multiverse analysis
-The data multiverse and the statistical multiverse.
+### Doing Bayesian data analysis
+Chapter 7 introduces the Metropolis algorithm with a travelling politician.
 
 ::: {.bayes-card__cite}
-Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. *Perspectives on Psychological Science, 11*(5), 702–712. <https://doi.org/10.1177/1745691616658637>
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
 :::
 :::
 
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Software
+Online book
 :::
-### specr
-Documentation and vignettes of the package.
+### Statistical rethinking in brms
+Chapter 9 with brms and tidyverse code.
 
 ::: {.bayes-card__cite}
-Masur, P. K., & Scharkow, M. (2020). *specr: Conducting and visualizing specification curve analyses* (Version 1.1.0) [R package]. <https://CRAN.R-project.org/package=specr>
+Kurz, A. S. (2023b). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition* (version 0.4.0). <https://bookdown.org/content/4857/>
 :::
 :::
 :::

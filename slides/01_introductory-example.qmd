@@ -1,0 +1,545 @@
+---
+pagetitle: "Session 1 · An introductory example"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#381819"}
+
+```{=html}
+<span class="bayes-era" data-era="1" hidden></span>
+```
+
+::: {.bayes-label}
+Workshop
+:::
+
+::: {.bayes-title}
+Introduction to\
+Bayesian statistics
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+
+# --- the population of the introductory example ------------------------------
+# 210 people: 10 are infected (one column), 200 are not (twenty columns). The
+# test finds 95% of the infected (9.5 of 10) and is wrong for 5% of the
+# healthy (10 of 200). One figure, drawn in four states.
+people <- expand_grid(col = 0:20, row = 1:10) |>
+  mutate(infected = col == 0,
+         x = if_else(infected, 0, col + .6))
+
+col_h  <- bayes_light$muted      # hypothesis: infected
+col_e  <- bayes_blue()           # evidence: a positive test
+col_ok <- bayes_light$hairline   # everybody else
+
+plot_population <- function(state = 1) {
+  p <- ggplot(people, aes(x, row)) +
+    geom_point(aes(colour = infected), size = 3.1, shape = 16) +
+    scale_colour_manual(values = c(`TRUE` = bayes_accent(), `FALSE` = "#cfcabd"), guide = "none") +
+    annotate("text", x = 0, y = 11.3, label = "10", size = 4.2, fontface = "bold",
+             colour = bayes_accent()) +
+    annotate("text", x = 11.1, y = 11.3, label = "200", size = 4.2, fontface = "bold",
+             colour = bayes_light$ink_3) +
+    annotate("segment", x = 1.1, xend = 21.1, y = 10.75, yend = 10.75,
+             colour = bayes_light$ink_3, linewidth = .3) +
+    scale_y_continuous(NULL, breaks = NULL, limits = c(-.9, 11.8)) +
+    scale_x_continuous(NULL, breaks = NULL, limits = c(-4.2, 21.6)) +
+    theme_bayes(grid = "none") + theme(axis.line.x = element_blank())
+  if (state >= 2) {
+    # true positives: 95% of the infected column
+    p <- p +
+      annotate("rect", xmin = -.45, xmax = .45, ymin = .55, ymax = .55 + 9.5,
+               fill = NA, colour = col_e, linewidth = .9) +
+      annotate("text", x = -.8, y = 5.3, label = "95% = 9.5", hjust = 1, size = 4,
+               colour = col_e)
+  }
+  if (state >= 3) {
+    # false positives: 5% of the healthy, ten people in the bottom row
+    p <- p +
+      annotate("rect", xmin = 1.15, xmax = 11.05, ymin = .55, ymax = 1.45,
+               fill = NA, colour = col_e, linewidth = .9) +
+      annotate("text", x = 6.1, y = -.3, label = "5% = 10", size = 4, colour = col_e)
+  }
+  p
+}
+
+# The two answers as a bar that sums to 100%.
+plot_answer <- function(correct, labels = c("Correct positive", "False positive")) {
+  bar <- tibble(part = labels, share = c(correct, 1 - correct),
+                xmin = c(0, correct), xmax = c(correct, 1),
+                fill = c(bayes_accent(), bayes_light$muted))
+  ggplot(bar) +
+    geom_rect(aes(xmin = xmin, xmax = xmax, ymin = 0, ymax = 1, fill = fill)) +
+    # the labels sit above the bar, at the outer end of their segment, so that
+    # a narrow segment keeps a readable label
+    geom_text(aes(x = c(0, 1), y = 1.25, hjust = c(0, 1), colour = fill,
+                  label = paste0(part, ": ", scales::percent(share, accuracy = .1))),
+              size = 4.6, fontface = "bold") +
+    scale_fill_identity() + scale_colour_identity() +
+    scale_x_continuous(NULL, breaks = NULL) +
+    scale_y_continuous(NULL, breaks = NULL, limits = c(0, 1.55)) +
+    theme_bayes(grid = "none") + theme(axis.line.x = element_blank())
+}
+```
+
+## {.center .dark background-color="#381819"}
+
+::: {.bayes-label}
+Welcome
+:::
+
+::: {.bayes-title}
+Why are you interested\
+in Bayesian statistics?
+:::
+
+::: {.bayes-take}
+Any prior experience?
+:::
+
+## Expectations and overview {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+::: {.bayes-label}
+What we will cover
+:::
+
+- Bayes Theorem
+- Bayesian estimation using Markov Chain Monte Carlo methods
+- How to run (generalized) linear models using `brms`
+- How to specify priors and interpret results
+- How to draw probabilistic inferences from results (using HDIs, ROPEs, etc.)
+:::
+
+::: {.column width="48%"}
+::: {.bayes-label}
+What we will NOT cover
+:::
+
+- Introduction to R & data wrangling in R
+- Introduction to (generalized) linear models
+- Bayes factors
+- More complex models
+:::
+:::
+
+## The two days {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.bayes-label}
+Day 1
+:::
+
+| | |
+|---|---|
+| Session 1 | An introductory example |
+| Session 2 | Basics of Bayesian statistics |
+| Exercise I | Bayesian basics and distributions |
+| Session 3 | Markov Chain Monte Carlo |
+| Session 4 | Bayesian inference vs. NHST |
+| Exercise II | A first model with `brms` |
+:::
+
+::: {.column width="50%"}
+::: {.bayes-label}
+Day 2
+:::
+
+| | |
+|---|---|
+| Session 5 | HDIs, ROPEs, percentages |
+| Session 6 | Subjective beliefs and knowledge cumulation |
+| Session 7 | Simple and multiple regression |
+| Exercise III | Simple regression analysis in `brms` |
+| Session 8 | Multilevel regression |
+| Exercise IV | Multilevel modeling in `brms` |
+| Session 9 | Wrap up and Q&A |
+:::
+:::
+
+## Other things... {background-color="#faf8f4"}
+
+- This means a lot of theory, but also practical sessions!
+- First day: Understanding Bayesian statistics
+- Second day: Doing stuff in R!
+- Please ask questions at all times
+- Try to keep up with the theory, but doing stuff in R will be more rewarding!
+
+## Literature {background-color="#faf8f4"}
+
+- My slides are based on the books by Kruschke (2015) and McElreath (2020)...
+- ... and their translation to `brms` by Solomon Kurz (2023a, 2023b)
+- Great and comparatively simple introduction
+- Lots of examples (including R code)
+
+::: {.bayes-ref}
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press. · McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press. · Kurz, A. S. (2023a). *Doing Bayesian data analysis in brms and the tidyverse.* · Kurz, A. S. (2023b). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition.*
+:::
+
+## R packages {background-color="#faf8f4"}
+
+- **brms**: Bayesian regression models using Stan
+  - Main package
+  - All types of models supported
+- **bayestestR**
+  - Set of functions to analyze and describe posterior distributions
+  - ggplot-based visualizations
+- **tidybayes**
+  - Facilitates the use of tidy data with Bayesian models in R
+- **bayesplot**
+  - Plotting functions for use after fitting Bayesian models (typically with MCMC)
+  - ggplot-based visualizations
+
+## {.center .dark background-color="#381819"}
+
+::: {.bayes-label}
+Session 1
+:::
+
+::: {.bayes-title}
+An introductory\
+example
+:::
+
+::: {.bayes-take}
+The geometry of changing beliefs
+:::
+
+## Example: A rapid test {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="62%"}
+Philipp is generally **a conscientious and orderly** person. Today, he has taken a rapid self-test for an infectious disease, as he regularly does. To his surprise, the **self-test is positive**. He remembers vaguely that such tests have **a sensitivity of 95%**, i.e., they are very good at picking up the disease. Thinking about it, he actually has been **coughing** a bit lately. He immediately isolates himself and wonders:
+
+::: {.bayes-take}
+What is the probability of the rapid test result being correct?
+:::
+:::
+
+::: {.column width="38%"}
+::: {.bayes-display}
+95%?
+:::
+
+::: {.bayes-aside}
+The sensitivity of the test: in 95 out of 100 cases, it correctly identifies an infected person as positive.
+:::
+:::
+:::
+
+## Intuition? {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 1.9
+#| fig-alt: "A bar divided into 95 percent correct positive and 5 percent false positive."
+plot_answer(.95)
+```
+
+::: {.bayes-take}
+The test is right in 95% of the cases, so the result should be correct with a probability of 95%. Or is it?
+:::
+
+## Reality {background-color="#faf8f4"}
+
+- We fail to acknowledge the true prevalence of the disease in the population
+- Let's imagine for now that it is 4.8% in the population: of 210 people, 10 are infected
+
+```{r}
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 3.5
+#| fig-alt: "An array of 210 dots. One column of ten dots is crimson (infected), twenty columns of ten dots are grey (not infected)."
+plot_population(1)
+```
+
+## New knowledge = observing evidence {background-color="#faf8f4"}
+
+- We have observed a positive test result
+- We know that the sensitivity of such a test is 95%: In 95 out of 100 cases, the test correctly identifies an infected person as positive
+
+```{r}
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 3.5
+#| fig-alt: "The same array. A blue frame marks 95 percent of the infected column: 9.5 people with a correct positive test."
+plot_population(2)
+```
+
+## What else? {background-color="#faf8f4"}
+
+- Such tests also have a certain specificity (i.e., ability to correctly identify people who DON'T have the disease), which is also 95%
+- This means they produce false positives in 5% of the cases
+
+```{r}
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 3.5
+#| fig-alt: "The same array. A second blue frame marks ten of the two hundred people who are not infected: the false positives."
+plot_population(3)
+```
+
+## What is the true probability? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-width: 6.6
+#| fig-height: 3.3
+#| fig-alt: "The array with both blue frames: 9.5 correct positives and 10 false positives."
+plot_population(3)
+```
+:::
+
+::: {.column width="40%"}
+$$P(\text{infected} \mid \text{positive test})$$
+
+$$= \frac{9.5}{9.5 + 10} = 48.7\%$$
+
+::: {.bayes-aside}
+Of all the people with a positive test (the two blue frames), fewer than half are infected.
+:::
+:::
+:::
+
+## Non-Bayesian thinking... {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 1.9
+#| fig-alt: "The bar with 95 percent correct positive and 5 percent false positive again."
+plot_answer(.95)
+```
+
+::: {.bayes-take}
+This answer only looks at the test. It ignores what we knew before we took it.
+:::
+
+## Bayesian thinking: Updating beliefs {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 3.6
+#| fig-alt: "Two bars. Before the test: 4.8 percent infected, 95.2 percent not infected. After a positive test: 48.7 percent correct positive, 51.3 percent false positive."
+before <- plot_answer(10 / 210, labels = c("Infected", "Not infected")) +
+  labs(subtitle = "Before the test: the prevalence in the population")
+after <- plot_answer(9.5 / 19.5) +
+  labs(subtitle = "After a positive test result, given a sensitivity of 95% and a specificity of 95%")
+cowplot::plot_grid(before, after, ncol = 1)
+```
+
+## When should we use the Bayes Theorem? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="33%"}
+::: {.bayes-label}
+You have a hypothesis
+:::
+
+Philipp is infected
+
+$$H$$
+:::
+
+::: {.column width="33%"}
+::: {.bayes-label}
+You have observed evidence
+:::
+
+Philipp has a positive test result
+
+$$E$$
+:::
+
+::: {.column width="34%"}
+::: {.bayes-label}
+You want to know
+:::
+
+The probability of the hypothesis given the evidence
+
+$$P(H \mid E)$$
+:::
+:::
+
+## How does this translate into the formula? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+```{r}
+#| echo: false
+#| fig-width: 6.4
+#| fig-height: 3.3
+#| fig-alt: "The array of 210 people with the infected column in crimson."
+plot_population(1)
+```
+:::
+
+::: {.column width="42%"}
+**"Prior"**: the infection rate
+
+$$P(H) = \frac{10}{210} = 0.048$$
+
+$$P(\neg H) = \frac{200}{210} = 0.952$$
+:::
+:::
+
+## How does this translate into the formula? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+```{r}
+#| echo: false
+#| fig-width: 6.4
+#| fig-height: 3.3
+#| fig-alt: "The array with the frame around 95 percent of the infected column."
+plot_population(2)
+```
+:::
+
+::: {.column width="42%"}
+**"Prior"**: the infection rate
+
+$$P(H) = \frac{10}{210} = 0.048$$
+
+**"Likelihood"**: the evidence, if the hypothesis is true
+
+$$P(E \mid H) = \frac{9.5}{10} = 0.95$$
+:::
+:::
+
+## How does this translate into the formula? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+```{r}
+#| echo: false
+#| fig-width: 6.4
+#| fig-height: 3.3
+#| fig-alt: "The array with both frames: correct positives and false positives."
+plot_population(3)
+```
+:::
+
+::: {.column width="42%"}
+$$P(H) = \frac{10}{210} = 0.048$$
+
+$$P(E \mid H) = \frac{9.5}{10} = 0.95$$
+
+The evidence, if the hypothesis is not true:
+
+$$P(E \mid \neg H) = \frac{10}{200} = 0.05$$
+:::
+:::
+
+## Multiplying probabilities {background-color="#faf8f4"}
+
+$$P(H \mid E) = \frac{\text{infected people with a positive test}}{\text{all people with a positive test}}$$
+
+$$P(H \mid E) = \frac{P(H)\,P(E \mid H)}{P(H)\,P(E \mid H) + P(\neg H)\,P(E \mid \neg H)} = \frac{P(H)\,P(E \mid H)}{P(E)}$$
+
+::: {.bayes-take}
+The numerator is the first blue frame, the denominator is both blue frames together.
+:::
+
+## With actual numbers {background-color="#faf8f4"}
+
+$$P(H \mid E) = \frac{P(H)\,P(E \mid H)}{P(H)\,P(E \mid H) + P(\neg H)\,P(E \mid \neg H)}$$
+
+$$P(H \mid E) = \frac{0.0476 \times 0.95}{0.0476 \times 0.95 + 0.9524 \times 0.05} = `r sprintf("%.3f", bayes_rule(10/210, .95, .95))`$$
+
+::: {.bayes-aside}
+The result is the same as counting people: 9.5 / (9.5 + 10).
+:::
+
+## The Bayes Theorem {background-color="#faf8f4"}
+
+$$P(H \mid E) = \frac{P(H)\,P(E \mid H)}{P(E)} = \frac{P(H)\,P(E \mid H)}{P(H)\,P(E \mid H) + P(\neg H)\,P(E \mid \neg H)}$$
+
+- **Prior** $P(H)$: initial degree of belief in a hypothesis
+- **Likelihood** $P(E \mid H)$: probability of the evidence given the hypothesis
+- **Posterior** $P(H \mid E)$: degree of belief in the hypothesis, after seeing the evidence
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/belief-geometry/index.html"
+          title="Interactive explainer: change prevalence, sensitivity and specificity of a test and see how the probability of being infected after a positive result changes"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## Practical example: Naive Bayes classifier {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+- One of the simplest "algorithms" in automated text analysis (supervised machine learning)
+- Computes the prior probability ($P$) for every category ($c$ = outcome variable) based on the training data set
+- Computes the probability of every feature ($x$) to be a characteristic of the class ($c$); i.e., the relative frequency of the feature in the category
+- For every probability of a category in light of certain features ($P(c|X)$), all feature probabilities ($x$) are multiplied
+- The algorithm hence chooses the class that has the highest probability given the features
+:::
+
+::: {.column width="42%"}
+$$P(c \mid x) = \frac{P(x \mid c)\,P(c)}{P(x)}$$
+
+$$P(c \mid X) \propto P(x_1 \mid c) \times \dots \times P(x_n \mid c) \times P(c)$$
+
+::: {.bayes-aside}
+Posterior probability of the class $c$ given the features, from the likelihood of each feature in that class and the prior probability of the class.
+:::
+:::
+:::
+
+## A short history of Bayesian statistics {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="68%"}
+- Thomas Bayes (1702-1761) was an English mathematician and Presbyterian minister who came up with the idea of "inverse probability"
+- "An essay towards solving a problem in the doctrine of chances" includes a special case of the Bayes theorem and was published posthumously in 1763 by his friend Richard Price
+- Pierre-Simon Laplace (1749-1827) further developed the idea of "inverse probability"
+- 1980s and 1990s: Increase in use of Bayesian statistics due to Markov Chain Monte Carlo methods
+:::
+
+::: {.column width="32%"}
+![](img/thomas-bayes.png){width="78%" fig-alt="Engraved portrait of a man in clerical dress, traditionally said to show Thomas Bayes."}
+
+::: {.bayes-aside}
+Portrait traditionally said to show Thomas Bayes; whether it does is doubtful. Public domain, via Wikimedia Commons.
+:::
+:::
+:::
+
+## Literature {background-color="#faf8f4"}
+
+::: {.bayes-aside}
+Bayes, T. (1763). An essay towards solving a problem in the doctrine of chances. *Philosophical Transactions of the Royal Society of London, 53*, 370–418.
+
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+
+Kurz, A. S. (2023a). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.1.0). <https://bookdown.org/content/3686/>
+
+Kurz, A. S. (2023b). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition* (version 0.4.0). <https://bookdown.org/content/4857/>
+
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::

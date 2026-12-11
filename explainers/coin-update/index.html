@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prior, data, posterior: the coin toss</title>
+<!-- ==========================================================================
+     Session 2 explainer: PRIOR, DATA, POSTERIOR FOR A COIN.
+
+     theta is the probability that the coin shows heads. One chart, three
+     curves over theta: the Beta(a, b) prior (grey), the binomial likelihood of
+     the tosses so far (blue) and the posterior Beta(a + heads, b + tails)
+     (crimson). As in the slides, each curve is scaled to an area of 1.
+
+     It opens on the example of the slides: Beta(30, 30), 4 heads in 10 tosses,
+     posterior Beta(34, 36). From there: choose another prior, toss the coin
+     1, 10 or 100 times, and watch which of the two the posterior follows.
+     With little data it stays with the prior, with a lot of data it moves to
+     the likelihood, and with a flat prior it is the likelihood.
+
+     The tosses come from a coin whose true probability sits behind "The
+     truth" (0.4 unless changed). ?seed=N makes the tosses reproducible,
+     ?dark gives the dark ground.
+     Logic in model.js (tested in tests/explainers/coin-update.test.js),
+     drawing in app.js.
+     ========================================================================== -->
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  body{display:flex; flex-direction:column; overflow:hidden}
+  .head, .lede{flex:0 0 auto}
+  body.embedded .lede{display:none}
+  @media (max-height:600px){ .lede{display:none} .head{padding-top:10px} }
+  main{flex:1 1 auto; min-height:0; display:flex; gap:18px; padding:2px 22px 12px}
+  .left{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
+  .legend{flex:0 0 auto; display:flex; flex-wrap:wrap; gap:4px 20px; font-size:13px; color:var(--ink-2); padding:2px 0 4px}
+  .legend span{display:inline-flex; align-items:center; gap:7px; white-space:nowrap}
+  .legend i{width:22px; height:0; border-top:3px solid; border-radius:2px}
+  .legend b{font-weight:700}
+  .k-pr i{border-color:var(--prior)} .k-lk i{border-color:var(--lik)} .k-po i{border-color:var(--post)}
+  .k-lk b{color:var(--lik)} .k-po b{color:var(--post)} .k-pr b{color:var(--ink-3)}
+  body.dark .k-pr b{color:var(--prior)}
+  .chart{flex:1 1 auto; min-height:0}
+  svg{width:100%; height:100%; display:block}
+  .read{flex:0 0 auto; display:flex; gap:10px; align-items:stretch; padding-top:6px}
+  .tile{flex:0 0 auto; padding:7px 12px 8px; min-width:104px}
+  .tile .num{font-size:20px; display:block; margin-top:1px; white-space:nowrap}
+  .tile.po .num{color:var(--post)}
+  .tile.lk .num{color:var(--lik)}
+  #says{flex:1 1 0; min-width:0; margin:0; align-self:center; font-size:13.5px; line-height:1.45; color:var(--ink-2); padding-left:6px}
+
+  .side{flex:0 0 300px; padding:12px 14px; display:flex; flex-direction:column; gap:9px; overflow:auto}
+  .chips{display:flex; flex-wrap:wrap; gap:6px}
+  .chips .chip{font-size:12.5px}
+  .f .top{display:flex; justify-content:space-between; align-items:baseline}
+  .f label{font-size:13px; font-weight:500; color:var(--ink-2)}
+  .f output{font-family:var(--font); font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink-3)}
+  .f input[type=range]{width:100%; margin:4px 0 0; cursor:pointer; accent-color:var(--prior)}
+  .btns{display:flex; flex-wrap:wrap; gap:6px}
+  .btns button{flex:1 1 auto; padding:.45rem .6rem}
+  .btns button.toss{background:var(--lik); border-color:var(--lik); color:#fff}
+  body.dark .btns button.toss{color:#10202e}
+  .btns button.toss:hover{filter:brightness(.92)}
+  hr{border:0; border-top:1px solid var(--hair); margin:1px 0; width:100%}
+  details summary{font-family:var(--font); font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer}
+  details .f{margin-top:7px}
+  details input[type=range]{accent-color:var(--ink-3)}
+
+  .axis{stroke:var(--ink-3); stroke-width:1}
+  .grid{stroke:var(--hair); stroke-width:1}
+  .tk{font-size:12px; fill:var(--muted); text-anchor:middle}
+  .xl{font-size:12.5px; fill:var(--ink-3); text-anchor:middle}
+  .curve{fill:none; stroke-linejoin:round; stroke-linecap:round}
+  .c-pr{stroke:var(--prior); stroke-width:2.5}
+  .c-lk{stroke:var(--lik); stroke-width:5.5; opacity:.6}
+  .c-po{stroke:var(--post); stroke-width:2.5}
+  .band{fill:var(--post); opacity:.13}
+  .truth{stroke:var(--ink); stroke-width:1.5; stroke-dasharray:5 4}
+  .truth-t{font-size:12px; font-weight:700; fill:var(--ink)}
+  .mean{fill:var(--post)}
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="kick">Explainer</div>
+  <div class="task" id="task">Prior, data, posterior: the coin toss</div>
+</div>
+<p class="lede">Choose what you believe about the coin before tossing it, then toss. The posterior lies between prior and likelihood, and the amount of data decides which of the two it follows.</p>
+<main>
+  <div class="left">
+    <div class="legend" id="legend" aria-hidden="true">
+      <span class="k-pr"><i></i><span><b>Prior</b> <span id="l-pr"></span></span></span>
+      <span class="k-lk"><i></i><span><b>Likelihood</b> <span id="l-lk"></span></span></span>
+      <span class="k-po"><i></i><span><b>Posterior</b> <span id="l-po"></span></span></span>
+    </div>
+    <div class="chart">
+      <svg id="chart" viewBox="0 0 780 300" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="task" aria-describedby="says"></svg>
+    </div>
+    <div class="read">
+      <div class="tile panel lk"><span class="lab">Heads / tosses</span><span class="num" id="r-data"></span></div>
+      <div class="tile panel po"><span class="lab">Posterior mean</span><span class="num" id="r-mean"></span></div>
+      <div class="tile panel po"><span class="lab">95% interval</span><span class="num" id="r-ci"></span></div>
+      <p id="says" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="side panel">
+    <div class="lab" id="lab-prior">Prior belief</div>
+    <div class="chips" id="chips" role="group" aria-labelledby="lab-prior"></div>
+    <div class="f">
+      <div class="top"><label for="a">a (prior heads)</label><output id="a-o" for="a"></output></div>
+      <input type="range" id="a" min="1" max="60" step="1">
+    </div>
+    <div class="f">
+      <div class="top"><label for="b">b (prior tails)</label><output id="b-o" for="b"></output></div>
+      <input type="range" id="b" min="1" max="60" step="1">
+    </div>
+    <hr>
+    <div class="lab" id="lab-data">Data</div>
+    <div class="btns" role="group" aria-labelledby="lab-data">
+      <button type="button" class="toss" data-n="1">Toss once</button>
+      <button type="button" class="toss" data-n="10">Toss 10 times</button>
+      <button type="button" class="toss" data-n="100">Toss 100 times</button>
+    </div>
+    <div class="btns">
+      <button type="button" id="clear">Clear data</button>
+      <button type="button" id="reset">Reset to example</button>
+    </div>
+    <hr>
+    <details id="truth">
+      <summary>The truth</summary>
+      <div class="f">
+        <div class="top"><label for="p">True probability of heads</label><output id="p-o" for="p"></output></div>
+        <input type="range" id="p" min="0" max="1" step="0.01">
+      </div>
+    </details>
+  </div>
+</main>
+<script src="../shared/base.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

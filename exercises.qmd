@@ -9,7 +9,7 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Three practical sessions in R
+Four practical sessions in R
 :::
 
 # Exercises
@@ -24,20 +24,25 @@ can download and run yourself.
 
 ::: {.bayes-toolgrid}
 ```{=html}
-<a class="bayes-toolcard" href="exercises/exercise-01.html" style="--bayes-accent:var(--bayes-era-2)">
+<a class="bayes-toolcard" href="exercises/exercise-01.html" style="--bayes-accent:var(--bayes-era-1)">
   <div class="bayes-toolcard__wk">Exercise I · after Session 2</div>
-  <h3>Basic mechanisms of multiverse analysis</h3>
-  <p>From simple robustness tests to a specification curve programmed by hand, without any dedicated package. This is what happens inside <code>specr</code>.</p>
+  <h3>Bayesian basics and distributions</h3>
+  <p>Bayes' theorem by hand, probability distributions in R, and a first posterior distribution computed with a grid approximation.</p>
 </a>
-<a class="bayes-toolcard" href="exercises/exercise-02.html" style="--bayes-accent:var(--bayes-era-4)">
+<a class="bayes-toolcard" href="exercises/exercise-02.html" style="--bayes-accent:var(--bayes-era-2)">
   <div class="bayes-toolcard__wk">Exercise II · after Session 4</div>
-  <h3>Multiverse analysis with specr</h3>
-  <p>A complete analysis on experimental data: setting up specifications, estimating all models, visualizing and summarizing the curve, and inference on the curve.</p>
+  <h3>A first model with brms</h3>
+  <p>Installing <code>brms</code> and its dependencies, checking that Stan compiles on your computer, and fitting a first small model.</p>
 </a>
-<a class="bayes-toolcard" href="exercises/exercise-03.html" style="--bayes-accent:var(--bayes-era-5)">
-  <div class="bayes-toolcard__wk">Exercise III · after Session 5</div>
-  <h3>Advanced specifications</h3>
-  <p>Specific variable and model combinations, composite and latent variables, sets of covariates, subset analyses and outlier rules.</p>
+<a class="bayes-toolcard" href="exercises/exercise-03.html" style="--bayes-accent:var(--bayes-era-4)">
+  <div class="bayes-toolcard__wk">Exercise III · after Session 7</div>
+  <h3>Simple regression analysis in brms</h3>
+  <p>A complete analysis of experimental data: priors, model fitting, diagnostics, and inferences from the posterior with HDI, ROPE and probability of direction.</p>
+</a>
+<a class="bayes-toolcard" href="exercises/exercise-04.html" style="--bayes-accent:var(--bayes-era-4)">
+  <div class="bayes-toolcard__wk">Exercise IV · after Session 8</div>
+  <h3>Multilevel modeling in brms</h3>
+  <p>Students in schools: complete pooling, no pooling and partial pooling, varying intercepts and slopes, and how to interpret them.</p>
 </a>
 ```
 :::
@@ -51,10 +56,12 @@ Each exercise page shows the code together with its output. The same code is
 available as a plain R script (the download link is at the top of each page),
 so you can run it line by line in RStudio during the session. The tasks marked
 **Exercise** are yours to solve. A possible solution is included on the page,
-folded in below each task: try first, then open it.
+folded in below each task: try first, then open it. A second script with all
+solutions can be downloaded as well.
 
-Before the first exercise, please check that your installation works. The
-[preparation page](setup.qmd) lists what you need.
+Fitting a Bayesian model takes longer than fitting its frequentist
+counterpart. Most models in the exercises need less than a minute, but the
+first one takes longer because Stan has to compile it.
 :::
 
 :::

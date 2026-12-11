@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 1 · Statistical fortune-telling"
+pagetitle: "Session 1 · An introductory example"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,15 +11,19 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 1 of 5 · Day 1
+Session 1 of 9 · Day 1
 :::
 
-# Statistical fortune-telling
+# An introductory example
 
 ::: {.bayes-lede}
-Statistical procedures only acquire meaning from scientific models. We open with horoscopes and tea leaves, and with one dataset that supports two different conclusions.
+A rapid test comes back positive. How likely is it that you are actually infected? An example of how beliefs change in light of evidence.
 :::
 :::
+
+{{< procedure active="1,2,3" >}}
+
+<div style="height:3rem"></div>
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
@@ -30,11 +34,11 @@ THE SESSION
 ::: {.bayes-lecture__meta}
 60 minutes
 :::
-## Statistical fortune-telling
+## An introductory example
 
-Fortune-telling works by turning vague facts into vague advice that applies to any case. A flowchart for choosing a statistical test can be used in much the same way. Using a simulated study on social media use and mental health, we see how one (somewhat arbitrary) modelling choice changes the conclusion, and why a subjective responsibility cannot be offloaded to an objective procedure. The session ends with an overview of the workshop.
+After the welcome and some organizational things, we start with an example that most of us have experienced: a positive rapid test. We will see that the probability of being infected depends on more than the accuracy of the test. It also depends on what we believed before we took it. From this example we derive Bayes' theorem, look at the Naive Bayes classifier as one of its applications, and end with a short history of Thomas Bayes and the theorem that carries his name.
 
-{{< deck file="01_statistical-fortune-telling" base="../" >}}
+{{< deck file="01_introductory-example" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -47,9 +51,25 @@ The slides open in their own tab, so you can keep them beside this page. Press `
 AFTER THIS SESSION, YOU CAN
 :::
 
-- explain why a statistical procedure cannot justify the choices that give it meaning
-- describe how a single modelling choice (linear or curvilinear) can change the conclusion drawn from the same data
-- state why multiverse-style methods deserve the same caution as any other seemingly complex procedure
+- explain why a positive result of an accurate test can still leave the probability of being infected below 50%
+- name the parts of Bayes' theorem and say what each of them stands for in the example
+- compute a posterior probability from prevalence, sensitivity and specificity
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINER
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../explainers/belief-geometry/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-1)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <h3>The geometry of changing beliefs</h3>
+  <p>A population as a square: prevalence, sensitivity and specificity cut it into four areas, and the posterior is a ratio of two of them.</p>
+</a>
+```
+:::
 :::
 
 ::: {.bayes-block}
@@ -57,16 +77,40 @@ AFTER THIS SESSION, YOU CAN
 READINGS
 :::
 
-::: {.bayes-cards}
+::: {.bayes-cards .bayes-cards--3}
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Lecture
+Book
 :::
-### Statistical Rethinking 2023: Horoscopes
-The opening of this session is taken and adapted from this lecture.
+### Doing Bayesian data analysis
+Chapter 5 introduces Bayes' rule with a similar example.
 
 ::: {.bayes-card__cite}
-McElreath, R. (2023). *Statistical Rethinking 2023: Horoscopes* [Video]. YouTube. <https://www.youtube.com/watch?v=qwF-st2NGTU>
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Book
+:::
+### Statistical rethinking
+Chapters 1 to 3 give the motivation for Bayesian data analysis.
+
+::: {.bayes-card__cite}
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### The original essay
+Published after Bayes' death by Richard Price.
+
+::: {.bayes-card__cite}
+Bayes, T. (1763). An essay towards solving a problem in the doctrine of chances. *Philosophical Transactions of the Royal Society of London, 53*, 370–418.
 :::
 :::
 :::

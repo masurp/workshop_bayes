@@ -180,7 +180,7 @@ bayes_ramp_dark  <- c("#c35a61", "#de6e74", "#f88288", "#ffa4a6", "#fec8c8")
 
 # Unordered categories need hue separation, not lightness separation, and they
 # need to survive colour vision deficiency. This is Okabe-Ito, reordered so the
-# first colour is the one closest to the course's green. Use it whenever the
+# first colour is the one closest to the workshop's crimson. Use it whenever the
 # variable has no order — and if you find yourself wanting a sixth colour, the
 # chart probably wants faceting instead.
 bayes_cat <- c(

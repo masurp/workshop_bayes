@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approximating a distribution with a sample</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  /* ==========================================================================
+     Session 3 explainer: APPROXIMATING A DISTRIBUTION WITH A SAMPLE.
+
+     Draws from Beta(14, 7) accumulate. Left: the draws in the order they were
+     taken (the trace). Right: a histogram of the draws so far, rotated so that
+     it shares the theta axis with the trace, with the exact density over it.
+     A second chain can be added; both then overlap ("caterpillars").
+
+     Crimson is the first chain (these are draws from a posterior), teal the
+     second chain. The exact density is drawn in ink.
+
+     Address parameters: ?draws=100 opens with 100 draws, ?chains=2 with the
+     second chain, ?seed=1 with another seed, ?dark for the dark ground,
+     ?embedded for the look inside a slide.
+     Logic in model.js (tested in tests/explainers/sampling.test.js).
+     ========================================================================== */
+  body{display:flex; flex-direction:column; min-height:100%; height:100%; overflow:auto}
+  .head{flex:0 0 auto}
+  .lede{flex:0 0 auto; margin:0; max-width:112ch}
+  .stage{flex:1 1 auto; min-height:190px; position:relative}
+  .stage svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .foot{flex:0 0 auto; padding:6px 22px 12px; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center}
+  .controls{display:flex; flex-wrap:wrap; gap:7px; align-items:center}
+  button:disabled{opacity:.45; cursor:default; border-color:var(--border); color:var(--ink-2)}
+  button.chip{font-weight:500; padding:.42rem .8rem; border-radius:999px}
+  button.chip.on{font-weight:700; background:var(--play-tint); border-color:var(--play); color:var(--play)}
+  body.dark button.chip.on{color:var(--ink)}
+  .reads{display:flex; gap:22px; margin-left:auto; align-items:flex-start}
+  .read{display:flex; flex-direction:column; gap:1px; min-width:74px}
+  .read .num{font-size:19px; line-height:1.15; color:var(--ink)}
+  .read .note{font-size:11.5px; line-height:1.3}
+  .c1{color:var(--post)} .c2{color:var(--play)}
+
+  .grid{stroke:var(--hair); stroke-width:1}
+  .axis{stroke:var(--border); stroke-width:1}
+  .tick{font-size:11px; fill:var(--muted); font-variant-numeric:tabular-nums}
+  .atitle{font-size:11.5px; fill:var(--muted)}
+  .ptitle{font-size:11.5px; font-weight:700; fill:var(--ink-3)}
+  .band{fill:var(--ink); opacity:.055}
+  .meanline{stroke:var(--ink-3); stroke-width:1; stroke-dasharray:4 4}
+  .band.lg{opacity:.14}
+  .tr{fill:none; stroke-linejoin:round}
+  .tr.k1{stroke:var(--post)} .tr.k2{stroke:var(--play)}
+  .pt{fill:var(--paper); stroke-width:1.3}
+  .pt.k1{stroke:var(--post)} .pt.k2{stroke:var(--play)}
+  .bar.k1{fill:var(--post)} .bar.k2{fill:var(--play)}
+  .sw.k1{fill:var(--post)} .sw.k2{fill:var(--play)}
+  .dens{fill:none; stroke:var(--ink); stroke-width:1.8; stroke-linejoin:round}
+  .hint{font-size:13px; fill:var(--muted)}
+
+  @media (max-height:560px){
+    body.embedded .lede{display:none}
+    .head{padding-top:10px}
+  }
+  @media (max-width:760px){ .reads{margin-left:0} }
+</style>
+</head>
+<body>
+<header class="head">
+  <span class="kick">Explainer</span>
+  <span class="task">Approximating a distribution with a sample</span>
+</header>
+<p class="lede">We draw values of θ from a Beta(14, 7) distribution, one after the other. The more
+draws we have, the closer the sample is to the distribution, and everything we want to know about
+the distribution can be computed from the sample.</p>
+
+<div class="stage"><svg id="plot" role="img" aria-label="Draws from Beta(14, 7) and their histogram"></svg></div>
+
+<div class="foot">
+  <div class="controls" role="group" aria-label="Sampling controls">
+    <button type="button" class="primary" data-draw="1">Draw 1</button>
+    <button type="button" data-draw="10">Draw 10</button>
+    <button type="button" data-draw="100">Draw 100</button>
+    <button type="button" data-draw="1000">Draw 1,000</button>
+    <button type="button" id="run" aria-pressed="false">Run</button>
+    <button type="button" id="reset">Reset</button>
+    <button type="button" class="chip" id="second" aria-pressed="false">Second chain</button>
+  </div>
+  <div class="reads" aria-live="off">
+    <div class="read"><span class="lab">Draws</span><span class="num" id="r-n">0</span><span class="note" id="r-n-note">&nbsp;</span></div>
+    <div class="read"><span class="lab">Mean of the draws</span><span class="num" id="r-mean">·</span><span class="note">exact mean 14/21 = .667</span></div>
+    <div class="read"><span class="lab">Inside the exact 95% interval</span><span class="num" id="r-in">·</span><span class="note">exact share 95%</span></div>
+  </div>
+</div>
+
+<script src="../shared/base.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

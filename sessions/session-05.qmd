@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 5 · A mass of poorly justified alternatives"
+pagetitle: "Session 5 · HDIs, ROPEs, percentages"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,17 +11,17 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 5 of 5 · Day 2
+Session 5 of 9 · Day 2
 :::
 
-# A mass of poorly justified alternatives
+# HDIs, ROPEs, percentages
 
 ::: {.bayes-lede}
-The main danger of multiverse-style methods lies in their potential for combinatorial explosion. We watch it happen, and draw conclusions for our own practice.
+A posterior distribution contains everything we know about a parameter. This session is about how to summarize it and how to draw inferences from it.
 :::
 :::
 
-{{< procedure active="1,2" >}}
+{{< procedure active="3" >}}
 
 <div style="height:3rem"></div>
 
@@ -30,15 +30,15 @@ The main danger of multiverse-style methods lies in their potential for combinat
 THE SESSION
 :::
 
-::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-5)"}
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-3)"}
 ::: {.bayes-lecture__meta}
-45 minutes
+30 minutes
 :::
-## A mass of poorly justified alternatives
+## HDIs, ROPEs, percentages
 
-Just a few choices considered arbitrary can lead to a vast multiverse, overshadowing reasonable effect estimates with unjustified alternatives. We build four specification curves of growing size on the same example data and compare the curves and their variance decompositions. The explosion of unjustified specifications amplifies the appearance of comprehensiveness while it diminishes the informative portion of the multiverse. The workshop closes with what follows from this: a clear rationale for treating alternatives as equivalent, preregistration where possible, and a call for systematic exploratory multiverse analysis.
+Once we have a posterior distribution, we can describe it in several ways. We look at point estimates (mean, median, mode), at the highest density interval (HDI) as an expression of uncertainty, at the region of practical equivalence (ROPE) as a way to decide whether an effect is large enough to matter, and at the probability of direction. All of them are available in the package `bayestestR`.
 
-{{< deck file="05_poorly-justified-alternatives" base="../" >}}
+{{< deck file="05_hdi-rope" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -51,38 +51,22 @@ The slides open in their own tab, so you can keep them beside this page. Press `
 AFTER THIS SESSION, YOU CAN
 :::
 
-- explain combinatorial explosion and why a larger multiverse is not a more informative one
-- compare specification curves and variance decompositions of different size
-- formulate a rationale for which specifications to include in your own analysis
+- summarize a posterior with a point estimate and a highest density interval
+- define a region of practical equivalence and use it to accept or reject a null value
+- compute and interpret the probability of direction
 :::
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
-THE EXERCISE
-:::
-
-::: {.bayes-card style="--bayes-accent:var(--bayes-play)"}
-::: {.bayes-card__label}
-Exercise III · 60 minutes · R
-:::
-### Advanced specifications
-You use `setup()` for more complex analytical choices: specific variable and model combinations, latent variables, sets of covariates, subsets and outlier rules.
-:::
-
-[Open the exercise](../exercises/exercise-03.qmd){.bayes-cta}
-:::
-
-::: {.bayes-block}
-::: {.bayes-section-label}
-EXPLAINERS
+EXPLAINER
 :::
 
 ::: {.bayes-toolgrid}
 ```{=html}
-<a class="bayes-toolcard" href="../explainers/explosion/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-5)">
+<a class="bayes-toolcard" href="../explainers/posterior-summaries/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
   <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>Combinatorial explosion</h3>
-  <p>Count the specifications as you add choices, and see what share of them is justified.</p>
+  <h3>Summarizing a posterior</h3>
+  <p>Equal-tailed interval, HDI, ROPE and probability of direction, all on one posterior that you can reshape.</p>
 </a>
 ```
 :::
@@ -93,16 +77,16 @@ EXPLAINERS
 READINGS
 :::
 
-::: {.bayes-cards .bayes-cards--2}
+::: {.bayes-cards .bayes-cards--3}
 ::: {.bayes-card}
 ::: {.bayes-card__label}
 Article
 :::
-### A traveler's guide to the multiverse
-The argument on combinatorial explosion that this session follows.
+### Rejecting or accepting parameter values
+The decision rule based on HDI and ROPE.
 
 ::: {.bayes-card__cite}
-Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the multiverse: Promises, pitfalls, and a framework for the evaluation of analytic decisions. *Advances in Methods and Practices in Psychological Science, 4*(1). <https://doi.org/10.1177/2515245920954925>
+Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian estimation. *Advances in Methods and Practices in Psychological Science, 1*(2), 270–280. <https://doi.org/10.1177/2515245918771304>
 :::
 :::
 
@@ -110,11 +94,23 @@ Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the multiverse
 ::: {.bayes-card__label}
 Article
 :::
-### Specification curve analysis
-The source of the closing quote.
+### Indices of effect existence and significance
+A comparison of the indices, including the probability of direction.
 
 ::: {.bayes-card__cite}
-Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208–1214. <https://doi.org/10.1038/s41562-020-0912-z>
+Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019). Indices of effect existence and significance in the Bayesian framework. *Frontiers in Psychology, 10*, 2767. <https://doi.org/10.3389/fpsyg.2019.02767>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Software
+:::
+### bayestestR
+The package we use to describe posterior distributions.
+
+::: {.bayes-card__cite}
+Makowski, D., Ben-Shachar, M. S., & Lüdecke, D. (2019). bayestestR: Describing effects and their uncertainty, existence and significance within the Bayesian framework. *Journal of Open Source Software, 4*(40), 1541. <https://doi.org/10.21105/joss.01541>
 :::
 :::
 :::

@@ -1,0 +1,470 @@
+---
+pagetitle: "Session 3 · Markov Chain Monte Carlo"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#381819"}
+
+```{=html}
+<span class="bayes-era" data-era="2" hidden></span>
+```
+
+::: {.bayes-label}
+Session 3 · Introduction to Bayesian Statistics
+:::
+
+::: {.bayes-title}
+Markov Chain\
+Monte Carlo
+:::
+
+::: {.bayes-take}
+Simulating caterpillars
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(ggdist)
+
+# The draws of the "Example" slides: 100 draws that are revealed step by step,
+# and two long series of 5000 draws each.
+set.seed(42)
+t  <- replicate(rbeta(1, 14, 7), n = 100)
+t1 <- replicate(rbeta(1, 14, 7), n = 5000)
+t2 <- replicate(rbeta(1, 14, 7), n = 5000)
+
+# The first `n` draws of `x` as a trace (left) and as a histogram (right).
+# `steps` is the length of the x-axis, so that the trace grows into a fixed frame.
+plot_draws <- function(n, x = t, steps = length(x)) {
+  draws <- tibble(r = seq_len(n), t = x[seq_len(n)])
+  p1 <- ggplot(draws, aes(x = r, y = t)) +
+    geom_line(colour = bayes_blue(), linewidth = .35) +
+    geom_point(colour = bayes_blue(), shape = 1, size = if (n > 500) .6 else 1.6) +
+    scale_x_continuous("Sampling steps", limits = c(1, steps)) +
+    scale_y_continuous(expression(theta), limits = c(0, 1), breaks = c(0, .5, 1)) +
+    theme_bayes(base_size = 12)
+  p2 <- ggplot(draws, aes(x = t)) +
+    geom_histogram(colour = "white", fill = bayes_blue(), bins = 30, boundary = 0) +
+    scale_x_continuous(NULL, limits = c(0, 1), breaks = c(0, .5, 1)) +
+    labs(y = "count") +
+    coord_flip() +
+    theme_bayes(base_size = 12, grid = "none")
+  cowplot::plot_grid(p1, p2, rel_widths = c(4, 1), align = "h")
+}
+
+# King Markov's archipelago: ten islands on a ring, numbered (and sized) by
+# their relative population.
+islands <- tibble(island = 1:10,
+                  angle = pi / 2 - 2 * pi * (island - 1) / 10,
+                  x = cos(angle), y = sin(angle))
+
+# His travel route. The same algorithm, seed and start as the loop on the slide.
+set.seed(7)
+positions <- metropolis_islands(num_weeks = 5e4, n_islands = 10, start = 4)
+```
+
+## Basic idea {background-color="#faf8f4"}
+
+- Whenever we cannot produce a posterior distribution analytically, we can **approximate** its form using a method called Markov Chain Monte Carlo (MCMC)
+- Approximation means that an algorithm produces a large number of $\theta$ values from the posterior distribution (i.e., actual data that looks like the posterior distribution!)
+- This heap of representative $\theta$ values can then be used to estimate the central tendency of the posterior, highest density intervals (HDI) and many more things
+- Bayesian, simulation-based inference is thus based on the repeated sampling from the posterior distribution
+- The posterior is hence produced by randomly generating a lot of values from it
+
+## Approximating a distribution with a (large) sample {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="48%"}
+- The basic idea should be well known: e.g., when we sample a subset of people from a population to estimate underlying tendencies in the population
+- Here, we sample from a mathematically defined distribution (e.g., the posterior probability distribution)
+- Naturally, the larger the sample, the smoother the resulting histogram and the closer the sample is to the exact distribution
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "The density of a Beta(15, 7) distribution, with its mode at 0.7 and a horizontal bar marking the 95% highest density interval."
+h <- hdi_of_icdf(name = qbeta, shape1 = 15, shape2 = 7)
+omega <- (15 - 1) / (15 + 7 - 2)
+
+tibble(theta = seq(from = 0, to = 1, length.out = 1000)) |>
+  mutate(density = dbeta(theta, shape1 = 15, shape2 = 7)) |>
+  ggplot() +
+  geom_area(aes(x = theta, y = density), fill = bayes_blue()) +
+  annotate("segment", x = h[1], xend = h[2], y = 0, yend = 0,
+           linewidth = 2, colour = bayes_light$ink) +
+  annotate("point", x = omega, y = 0, size = 4, shape = 19, colour = bayes_light$ink) +
+  scale_x_continuous(expression(theta),
+                     breaks = c(0, h, omega, 1),
+                     labels = c("0", round(h, 2), omega, "1")) +
+  labs(title = "Exact distribution", subtitle = "Beta(15, 7)",
+       y = expression(p(theta))) +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+## Sampling from the distribution {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 4.4
+#| fig-alt: "Three histograms of samples from the Beta(15, 7) distribution with 500, 5000 and 50000 draws. The histogram becomes smoother with every step, while mode and 95% interval stay in the same place."
+set.seed(7)
+tibble(n = c(500, 5000, 50000)) |>
+  mutate(theta = map(n, ~ rbeta(., shape1 = 15, shape2 = 7))) |>
+  unnest(theta) |>
+  mutate(key = fct_inorder(str_c("Sample N = ", n))) |>
+  ggplot(aes(x = theta, y = 0)) +
+  stat_histinterval(point_interval = mode_hdi, .width = .95,
+                    breaks = 30, fill = bayes_blue()) +
+  scale_x_continuous(expression(theta), limits = c(0, 1)) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  facet_wrap(~ key, ncol = 3, scales = "free") +
+  theme_bayes(base_size = 13, grid = "none")
+```
+
+::: {.bayes-aside}
+Figures on this and the previous slide after Kruschke (2015) and Kurz (2023).
+:::
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.2
+#| fig-alt: "An empty frame of 100 sampling steps with the first draw as a single point, and next to it a histogram with one bar."
+plot_draws(1)
+```
+
+```{r}
+#| echo: true
+set.seed(42)
+t <- replicate(rbeta(1, 14, 7), n = 100)
+t[1]
+```
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.2
+#| fig-alt: "The first two draws connected by a line, and a histogram with two bars."
+plot_draws(2)
+```
+
+```{r}
+#| echo: true
+t[1:2]
+```
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.2
+#| fig-alt: "The first four draws connected by a line, and a histogram with four bars."
+plot_draws(4)
+```
+
+```{r}
+#| echo: true
+t[1:4]
+```
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.2
+#| fig-alt: "The first ten draws as a jagged line, and a histogram of these ten values."
+plot_draws(10)
+```
+
+```{r}
+#| echo: true
+t[1:10]
+```
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.2
+#| fig-alt: "The first 25 draws as a jagged line, and a histogram of these 25 values."
+plot_draws(25)
+```
+
+```{r}
+#| echo: true
+t[1:25]
+```
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.2
+#| fig-alt: "The first 50 draws as a jagged line that fills half of the frame, and a histogram that begins to pile up around 0.65."
+plot_draws(50)
+```
+
+```{r}
+#| echo: true
+t[1:50]
+```
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.2
+#| fig-alt: "All 100 draws as a jagged line across the whole frame, and a histogram with a rough peak around 0.65."
+plot_draws(100)
+```
+
+```{r}
+#| echo: true
+t[1:100]
+```
+
+## Example {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 1.5
+#| fig-alt: "5000 draws form a dense horizontal band, the caterpillar, and the histogram next to it is a smooth bell shape."
+plot_draws(5000, x = t1)
+```
+
+::: {.fragment}
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 1.5
+#| fig-alt: "Two series of 5000 draws each lie on top of each other as one band, and their two densities overlap almost completely."
+two <- tibble(r = 1:5000, t1, t2) |>
+  pivot_longer(-r, names_to = "key")
+two_colours <- c(t1 = bayes_blue(), t2 = bayes_light$ink_2)
+
+p1 <- ggplot(two, aes(x = r, y = value, colour = key)) +
+  geom_line(linewidth = .3, alpha = .8) +
+  scale_colour_manual(values = two_colours, guide = "none") +
+  scale_y_continuous("probability", limits = c(0, 1), breaks = c(0, .5, 1)) +
+  labs(x = "Sampling steps") +
+  theme_bayes(base_size = 12)
+p2 <- ggplot(two, aes(x = value, colour = key, fill = key)) +
+  geom_density(alpha = .5) +
+  scale_colour_manual(values = two_colours, guide = "none") +
+  scale_fill_manual(values = two_colours, guide = "none") +
+  scale_x_continuous(NULL, limits = c(0, 1), breaks = c(0, .5, 1)) +
+  coord_flip() +
+  theme_bayes(base_size = 12, grid = "none")
+cowplot::plot_grid(p1, p2, rel_widths = c(4, 1), align = "h")
+```
+
+- Even when we resample from the same distribution, in the long run, the data will converge towards the target distribution
+- Here, we can already see one approach to "check" whether the chains have converged: If they form caterpillar plots like the one at the bottom, and the two chains overlap significantly, they both have converged perfectly
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/sampling/index.html"
+          title="Interactive explainer: draw more and more values from a distribution and see the histogram approach its exact shape"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## Markov Chain Monte Carlo {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+- Markov chain Monte Carlo (MCMC) methods work in a similar way
+- They comprise a class of algorithms for sampling from a probability distribution
+- By constructing a Markov chain that has the desired distribution as its equilibrium distribution, one can obtain a sample of the desired distribution by recording states from the chain
+- The more steps that are included, the more closely the distribution of the sample matches the actual desired distribution
+:::
+
+::: {.column width="42%"}
+- Various algorithms for constructing chains exist:
+  - Metropolis algorithm
+  - Metropolis–Hastings algorithm
+  - Gibbs sampling
+  - Hamiltonian Monte Carlo (implemented in `brms`)
+  - No-U-Turn Sampler (NUTS, also implemented in `brms`)
+:::
+:::
+
+## A simple Metropolis algorithm {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+- King Markov is a benevolent autocrat of an island kingdom
+- The king's island kingdom is displayed in the figure on the right, with the islands numbered by their relative population sizes
+- He wants to visit each island in his kingdom from time to time
+- Everyone agreed that the king should visit each island in proportion to its population size, visiting the largest island 10 times as often as the smallest, for example
+- The Good King Markov wanted a way to fulfill his obligation without planning his travels months ahead of time and further insisted that he only move among adjacent islands, to minimize time spent on the water (sea monsters, etc.)
+:::
+
+::: {.column width="40%"}
+```{r}
+#| echo: false
+#| fig-width: 4
+#| fig-height: 4
+#| fig-alt: "Ten islands arranged on a ring and numbered from 1 to 10 clockwise. The size of each island grows with its number, so that island 10 lies next to island 1."
+ggplot(islands, aes(x, y)) +
+  annotate("path", x = cos(seq(0, 2 * pi, length.out = 200)),
+           y = sin(seq(0, 2 * pi, length.out = 200)),
+           colour = bayes_light$hairline, linewidth = .8, linetype = "dashed") +
+  geom_point(aes(size = island), colour = bayes_blue(), alpha = .9) +
+  geom_text(aes(label = island), colour = "white", fontface = "bold",
+            size = 3.6) +
+  scale_size_area(max_size = 19, guide = "none") +
+  coord_equal(xlim = c(-1.3, 1.3), ylim = c(-1.3, 1.3)) +
+  theme_void()
+```
+:::
+:::
+
+::: {.bayes-ref}
+See McElreath (2020), chapter 9.1
+:::
+
+## Theory of the travel computation {background-color="#faf8f4"}
+
+His advisor engineered a clever solution to these demands and here's how it works:
+
+1. Wherever the King is, each week he decides between staying put for another week or moving to one of the two adjacent islands. To decide his next move, he **flips a coin**.
+2. If the coin turns up heads, the King considers moving to the adjacent island clockwise around the archipelago. If the coin turns up tails, he considers instead moving counterclockwise. Call the island the coin nominates **the proposal** island.
+
+## Theory of the travel computation {background-color="#faf8f4"}
+
+3. Now, to see whether or not he moves to the proposal island, King Markov counts out **a number of seashells** equal to the relative population size of the proposal island. So for example, if the proposal island is number 9, then he counts out 9 seashells. Then he also counts out **a number of stones** equal to the relative population of the current island. So for example, if the current island is number 10, then King Markov ends up holding 10 stones, in addition to the 9 seashells.
+4. When there are **more seashells than stones**, King Markov always moves to the proposal island. But if there are fewer shells than stones, he discards a number of stones equal to the number of shells. So for example, if there are 4 shells and 6 stones, he ends up with 4 shells and 6 - 4 = 2 stones. Then he places the shells and the remaining stones in a bag. He reaches in and **randomly pulls out one object**. If it is a shell, he moves to the proposal island. Otherwise, he stays put another week. As a result, the probability that he moves is equal to the number of shells divided by the original number of stones.
+
+## Computation of King Markov's travel route {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="54%"}
+```{r}
+#| echo: true
+#| eval: false
+set.seed(7)
+num_weeks <- 5e4
+positions <- rep(0, num_weeks)
+current   <- 4
+for (i in 1:num_weeks) {
+  # record current position
+  positions[i] <- current
+  # flip coin to generate proposal
+  proposal <- current + sample(c(-1, 1), size = 1)
+  # now make sure he loops around from 10 back to 1
+  if (proposal < 1) proposal <- 10
+  if (proposal > 10) proposal <- 1
+  # move?
+  prob_accept_the_proposal <- proposal/current
+  current <- ifelse(runif(1) < prob_accept_the_proposal,
+                    proposal, current)
+}
+```
+:::
+
+::: {.column width="46%"}
+```{r}
+#| echo: false
+#| fig-width: 4.6
+#| fig-height: 4.2
+#| fig-alt: "The island the King is on in each of the first 500 weeks, with time on a logarithmic vertical axis. He starts on island 4 and wanders back and forth between neighbouring islands."
+tibble(t = 1:5e4, theta = positions) |>
+  slice(1:500) |>
+  ggplot(aes(x = theta, y = t)) +
+  geom_path(linewidth = 1/2, colour = bayes_blue()) +
+  geom_point(size = 1, alpha = .8, colour = bayes_blue()) +
+  scale_x_continuous(expression(theta ~ "(island)"), breaks = 1:10) +
+  scale_y_log10("Time step (week)", breaks = c(1, 2, 5, 20, 100, 500)) +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+## Resulting distribution of time on each island {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "Bar chart of the number of weeks the King spent on each of the ten islands. The bars rise in even steps from island 1 to island 10."
+tibble(t = 1:5e4, island = positions) |>
+  mutate(island = factor(island)) |>
+  ggplot(aes(x = island)) +
+  geom_bar(fill = bayes_blue()) +
+  labs(y = "weeks")
+```
+:::
+
+::: {.column width="48%"}
+- Even though the King seems to move randomly across the archipelago, in the end, he visits each island proportional to its population size
+- This is of course a fictitious, somewhat artificial example, but it shows that the algorithm works
+- Drawing from a posterior distribution is, to a certain degree (slightly more complex), similar to such a random walk
+:::
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/king-markov/index.html"
+          title="Interactive explainer: send King Markov around his ten islands week by week and compare the time spent on each island with its population"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## Preliminary summary on MCMC {background-color="#faf8f4"}
+
+- Whenever we cannot solve the denominator of the Bayes Theorem analytically, we resort to MCMC methods to approximate the posterior distribution
+- The result of a Bayesian analysis is thus almost always a number of $\theta$ values whose distribution is representative of the posterior distribution
+- This posterior can then be analyzed and used for inferences
+- Because it is an actual data set with certain properties, the possibilities for different types of inferences are practically endless
+
+::: {.fragment}
+::: {.bayes-take}
+An important step in Bayesian simulation-based inference is to check whether the MCMC chains actually "converged". We will come back to MCMC diagnostics later as those can be best understood based on an actual proper example!
+:::
+:::
+
+## Literature {background-color="#faf8f4"}
+
+::: {.bayes-aside}
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+
+Kurz, A. S. (2023). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.1.0). <https://bookdown.org/content/3686/>
+
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::

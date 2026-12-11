@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use these materials, please cite them as below."
+type: dataset
+title: "Introduction to Bayesian statistics: Workshop materials"
+authors:
+  - family-names: Masur
+    given-names: Philipp K.
+    affiliation: Vrije Universiteit Amsterdam
+year: 2026
+url: "https://masurp.github.io/workshop_bayes/"
+repository-code: "https://github.com/masurp/workshop_bayes"
+license: CC-BY-4.0
+keywords:
+  - Bayesian statistics
+  - Bayesian inference
+  - brms
+  - Stan
+  - R
+  - research methods
+references:
+  - type: article
+    title: "brms: An R package for Bayesian multilevel models using Stan"
+    authors:
+      - family-names: Bürkner
+        given-names: Paul-Christian
+    journal: "Journal of Statistical Software"
+    volume: 80
+    issue: 1
+    year: 2017
+    doi: "10.18637/jss.v080.i01"

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The geometry of changing beliefs</title>
+<!-- ==========================================================================
+     Session 1 explainer: THE GEOMETRY OF CHANGING BELIEFS.
+
+     A person takes a rapid test for an infectious disease. The test is
+     positive and has a sensitivity of 95%. How probable is the infection?
+     A box stands for the population. The prevalence splits it into two
+     columns, sensitivity and 1 - specificity cut off the positive tests, and
+     the posterior is the share of the true positives among all positives.
+
+     STEPS (the number in the address: index.html#N opens step N, so a deck
+     can embed single steps; the counter in the corner shows N + 1):
+
+       #0  the question and the intuition: 95%
+       #1  the population, split by the prevalence (4.8%, 48 of 1,000)
+       #2  sensitivity 95%: the true positives (46 of 48)
+       #3  specificity 95%: the false positives (48 of 952)
+       #4  the answer: 46 / (46 + 48), exactly 48.9%
+       #5  non-Bayesian and Bayesian thinking: 4.8% is updated to 48.9%
+       #6  hypothesis, evidence, P(H | E); the areas get their symbols
+       #7  multiplying probabilities: the formula from the areas, with numbers
+       #8  Bayes' theorem with prior, likelihood and posterior
+       #9  try it: three sliders, and "test again" (posterior becomes prior)
+
+     A click, →, space or Enter steps forward; ←, Backspace or the ‹ in the
+     corner steps back (../shared/stepnav.js). ?dark gives the dark ground.
+     Logic in model.js (tested in tests/explainers/belief-geometry.test.js),
+     drawing in app.js.
+     ========================================================================== -->
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  body{display:flex; flex-direction:column; overflow:hidden; cursor:pointer; user-select:none}
+  .head{flex:0 0 auto}
+  .lede{flex:0 0 auto}
+  body.embedded .lede{display:none}
+  @media (max-height:600px){ .lede{display:none} .head{padding-top:10px} }
+  .stage{flex:1 1 auto; min-height:0; padding:0 14px}
+  svg{width:100%; height:100%; display:block}
+  .foot{flex:0 0 auto; min-height:84px; padding:9px 22px 12px; border-top:1px solid var(--hair);
+        display:flex; align-items:center}
+  #note{font-size:14.5px; line-height:1.45; color:var(--ink-2); max-width:118ch; margin:0}
+  #note b{color:var(--ink)}
+  #live{display:none; width:100%; gap:22px; align-items:center; cursor:default}
+  body.live #live{display:flex}
+  body.live #note{display:none}
+  .f{flex:1 1 0; min-width:0}
+  .f .top{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+  .f label{font-size:13px; font-weight:500; color:var(--ink-2)}
+  .f output{font-family:var(--font); font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums}
+  .f input[type=range]{width:100%; margin:6px 0 0; cursor:pointer}
+  .f.prior input{accent-color:var(--prior)} .f.prior output{color:var(--ink-3)}
+  .f.lik input{accent-color:var(--lik)}     .f.lik output{color:var(--lik)}
+  .acts{flex:0 0 auto; display:flex; flex-direction:column; gap:5px; align-items:stretch}
+  .acts .row{display:flex; gap:8px}
+  .acts .note{font-size:12px; text-align:right; min-height:1.5em}
+
+  /* the box */
+  .col-h{fill:var(--prior); opacity:.3}
+  .col-n{fill:var(--surface)}
+  .frame{fill:none; stroke:var(--ink-3); stroke-width:1.2}
+  .split{stroke:var(--ink-3); stroke-width:1}
+  .pos{fill:var(--lik); opacity:.62}
+  .pos-edge{fill:none; stroke:var(--lik); stroke-width:2.5}
+  .prior-edge{fill:none; stroke:var(--prior); stroke-width:3}
+  .brk{fill:none; stroke-width:1.5}
+  .brk.pr{stroke:var(--prior)} .brk.lk{stroke:var(--lik)}
+  .t{font-size:13.5px}
+  .t.s{font-size:12.5px}
+  .t.b, .b{font-weight:700}
+  .t.big{font-size:16px; font-weight:700}
+  .t.huge{font-size:32px; font-weight:700; letter-spacing:-.02em}
+  .t.f0{font-size:15px} .t.f1{font-size:17px} .t.f2{font-size:24px}
+  svg .c-pr{fill:var(--ink-3)} svg .c-lk{fill:var(--lik)} svg .c-po{fill:var(--post)}
+  svg .c-mu{fill:var(--muted)} svg .c-i2{fill:var(--ink-2)}
+  body.dark svg .c-pr{fill:var(--prior)}
+  /* tree */
+  .pill{fill:var(--surface); stroke:var(--border); stroke-width:1}
+  .pill.lk{fill:var(--lik); fill-opacity:.14; stroke:var(--lik)}
+  .pill.pr{fill:var(--prior); fill-opacity:.2; stroke:var(--prior)}
+  .twig{stroke:var(--faint); stroke-width:1; fill:none}
+  /* bars */
+  .seg-rest{fill:var(--strip); stroke:var(--border); stroke-width:1}
+  .seg-int{fill:var(--ink-3)} .seg-pr{fill:var(--prior)} .seg-po{fill:var(--post)}
+  .cross{stroke:var(--ink); stroke-width:3; stroke-linecap:round}
+  .arrow{stroke:var(--lik); stroke-width:2; fill:none}
+  .lead{stroke:var(--faint); stroke-width:1; fill:none}
+  .rule{stroke:var(--ink-2); stroke-width:1.4}
+  .tick{stroke:var(--prior); stroke-width:2.5}
+  .step{font-size:12px}
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="kick">Explainer</div>
+  <div class="task" id="task">The geometry of changing beliefs</div>
+</div>
+<p class="lede">A positive rapid test and a sensitivity of 95%: how probable is the infection? The answer depends on how common the disease is, and it can be read off as a ratio of two areas.</p>
+<div class="stage">
+  <svg id="stage" viewBox="0 0 1100 384" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="task" aria-describedby="note"></svg>
+</div>
+<div class="foot">
+  <p id="note" aria-live="polite"></p>
+  <div id="live">
+    <div class="f prior">
+      <div class="top"><label for="prev">Prior probability (prevalence)</label><output id="prev-o" for="prev"></output></div>
+      <input type="range" id="prev" min="0.1" max="99.9" step="0.1">
+    </div>
+    <div class="f lik">
+      <div class="top"><label for="sens">Sensitivity</label><output id="sens-o" for="sens"></output></div>
+      <input type="range" id="sens" min="50" max="100" step="0.5">
+    </div>
+    <div class="f lik">
+      <div class="top"><label for="spec">Specificity</label><output id="spec-o" for="spec"></output></div>
+      <input type="range" id="spec" min="50" max="100" step="0.5">
+    </div>
+    <div class="acts">
+      <div class="row">
+        <button type="button" class="primary" id="again" title="The posterior becomes the prior of the next test">Test again: positive</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <div class="note" id="count" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../shared/base.js"></script>
+<script src="../shared/stepnav.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

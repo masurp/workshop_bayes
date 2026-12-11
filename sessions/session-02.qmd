@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 2 · A garden of forking paths"
+pagetitle: "Session 2 · Basics of Bayesian statistics"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,30 +11,34 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 2 of 5 · Day 1
+Session 2 of 9 · Day 1
 :::
 
-# A garden of forking paths
+# Basics of Bayesian statistics
 
 ::: {.bayes-lede}
-Every analysis is one path through a garden of forking paths. We look at what happens when many analysts walk through the same data, and at how undisclosed flexibility produces false positives.
+From single probabilities to distributions: prior, likelihood and posterior, and the coin toss as the simplest complete Bayesian analysis.
 :::
 :::
+
+{{< procedure active="1,2,3" >}}
+
+<div style="height:3rem"></div>
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
 THE SESSION
 :::
 
-::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-2)"}
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-1)"}
 ::: {.bayes-lecture__meta}
-60 minutes
+90 minutes
 :::
-## A garden of forking paths
+## Basics of Bayesian statistics
 
-From raw data to a result, a researcher decides on subsets, models, estimation and imputation, and each decision opens further paths. We discuss the study by Silberzahn et al. (2018), in which 29 teams analysed the same data and came to different conclusions, and the simulations by Simmons et al. (2011) on undisclosed flexibility. Two solutions follow: choosing one analytical pathway beforehand (preregistration), or examining all plausible pathways (specification curve or multiverse analysis). The session closes with Orben and Przybylski (2019) as a prominent application.
+In the introductory example, the prior and the posterior were single numbers. In data analysis, they are distributions over all values a parameter can take. We use the classical coin toss to see how a prior distribution and the likelihood of the data combine into a posterior distribution, how the prior and the sample size influence the result, and how we can compute a posterior ourselves with a grid approximation in R.
 
-{{< deck file="02_garden-of-forking-paths" base="../" >}}
+{{< deck file="02_basics" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -47,43 +51,38 @@ The slides open in their own tab, so you can keep them beside this page. Press `
 AFTER THIS SESSION, YOU CAN
 :::
 
-- describe the garden of forking paths and the concept of researcher degrees of freedom
-- summarize what the many-analysts study and the false-positive simulations show
-- distinguish the two solutions: one preregistered pathway, or all theoretically plausible pathways
+- describe prior, likelihood and posterior as distributions over parameter values
+- explain how the strength of the prior and the amount of data shape the posterior
+- compute a posterior distribution for a proportion with a grid approximation in R
 :::
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
-THE EXERCISE
-:::
-
-::: {.bayes-card style="--bayes-accent:var(--bayes-play)"}
-::: {.bayes-card__label}
-Exercise I · 60 minutes · R
-:::
-### Basic mechanisms of multiverse analysis
-Rather than using an existing package, you program a small specification curve yourself: from simple robustness tests to mapping across all combinations of analytical choices.
-:::
-
-[Open the exercise](../exercises/exercise-01.qmd){.bayes-cta}
-:::
-
-::: {.bayes-block}
-::: {.bayes-section-label}
-EXPLAINERS
+PRACTICE
 :::
 
 ::: {.bayes-toolgrid}
 ```{=html}
-<a class="bayes-toolcard" href="../explainers/forking-paths/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
-  <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>The garden of forking paths</h3>
-  <p>One dataset, four decisions, and the single path that gets reported.</p>
+<a class="bayes-toolcard" href="../exercises/exercise-01.html" style="--bayes-accent:var(--bayes-era-1)">
+  <div class="bayes-toolcard__wk">Exercise I · after this session</div>
+  <h3>Bayesian basics and distributions</h3>
+  <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
 </a>
-<a class="bayes-toolcard" href="../explainers/false-positives/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINER
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../explainers/coin-update/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-1)">
   <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>Undisclosed flexibility</h3>
-  <p>Simulate how researcher degrees of freedom inflate the false-positive rate.</p>
+  <h3>Updating a belief about a coin</h3>
+  <p>Choose a prior, toss the coin, and watch prior, likelihood and posterior change with every toss.</p>
 </a>
 ```
 :::
@@ -97,37 +96,37 @@ READINGS
 ::: {.bayes-cards .bayes-cards--3}
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Article
+Book
 :::
-### Many analysts, one data set
-Twenty-nine teams, one dataset, one question.
+### Doing Bayesian data analysis
+Chapters 4 to 6: probability, Bayes' rule, and inferring a binomial probability.
 
 ::: {.bayes-card__cite}
-Silberzahn, R., Uhlmann, E. L., Martin, D. P., Anselmi, P., Aust, F., Awtrey, E., ... & Nosek, B. A. (2018). Many analysts, one data set: Making transparent how variations in analytic choices affect results. *Advances in Methods and Practices in Psychological Science, 1*(3), 337–356. <https://doi.org/10.1177/2515245917747646>
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
 :::
 :::
 
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Article
+Book
 :::
-### False-positive psychology
-How flexibility in data collection and analysis allows presenting anything as significant.
+### Statistical rethinking
+Chapter 2 builds a first model with grid approximation.
 
 ::: {.bayes-card__cite}
-Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant. *Psychological Science, 22*(11), 1359–1366. <https://doi.org/10.1177/0956797611417632>
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
 :::
 :::
 
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Article
+Online book
 :::
-### Adolescent well-being and digital technology use
-A prominent application of specification curve analysis.
+### Kruschke's book in brms
+The same chapters with brms and tidyverse code.
 
 ::: {.bayes-card__cite}
-Orben, A., & Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. *Nature Human Behaviour, 3*(2), 173–182. <https://doi.org/10.1038/s41562-018-0506-1>
+Kurz, A. S. (2023a). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.1.0). <https://bookdown.org/content/3686/>
 :::
 :::
 :::

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the chains converge?</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  /* ==========================================================================
+     Session 4 explainer: MCMC convergence diagnostics.
+
+     Four chains of a random-walk Metropolis sampler on a standard normal
+     posterior. The trace plot, the density per chain, R-hat, the effective
+     sample size, the acceptance rate and the autocorrelation of chain 1 are
+     all computed from the same draws (model.js).
+
+     Address parameters, so that every state can be embedded or screenshotted:
+       ?preset=healthy|small|large|short
+       ?step=2.4  ?start=together|far  ?n=200|1000|4000
+       ?warmup=cut|keep  ?thin=1|2|4|10  ?seed=1  ?dark
+     The four chains are posterior draws, hence four shades of the posterior
+     crimson.
+     ========================================================================== */
+  :root{ --c1:#e79aa0; --c2:#cc5560; --c3:#a81132; --c4:#5b0a1b; }
+  body.dark{ --c1:#ffe3e0; --c2:#f9aeb0; --c3:#f17d83; --c4:#c8505f; }
+  body{display:flex; flex-direction:column; height:100vh; overflow:hidden}
+  .head{flex:0 0 auto; padding:12px 18px 6px}
+  .lede{flex:0 0 auto; padding:0 18px 8px; max-width:112ch; font-size:13px}
+  .main{flex:1 1 auto; min-height:0; display:grid; gap:12px; padding:2px 16px 12px;
+        grid-template-columns:236px minmax(0,1fr) 214px}
+  .controls{display:flex; flex-direction:column; gap:9px; padding:11px 12px; min-height:0}
+  .group{display:flex; flex-direction:column; gap:4px}
+  .chips{display:flex; flex-wrap:wrap; gap:4px}
+  .chip{font-size:11.5px; padding:.26rem .58rem; line-height:1.2}
+  .slide{display:flex; align-items:baseline; justify-content:space-between}
+  .slide output{font-family:var(--font); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%; margin:2px 0 0; accent-color:var(--accent)}
+  .ends{display:flex; justify-content:space-between; font-size:10px; color:var(--faint)}
+  #again{margin-top:auto; padding:.4rem .7rem; font-size:12px}
+  .stage{display:flex; flex-direction:column; min-height:0; min-width:0}
+  .plot{flex:1 1 auto; min-height:0; position:relative}
+  .plot svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .status{flex:0 0 auto; min-height:52px; padding:8px 2px 0; font-size:13.5px; line-height:1.45; color:var(--ink-2)}
+  .status b{color:var(--accent-deep)}
+  body.dark .status b{color:var(--accent)}
+  .side{display:flex; flex-direction:column; gap:7px; padding:11px 12px; min-height:0}
+  .read{display:flex; flex-direction:column; gap:1px; padding-bottom:6px; border-bottom:1px solid var(--hair)}
+  .read .num{font-size:23px; line-height:1.15}
+  .read .num small{font-size:11.5px; font-weight:500; color:var(--muted); letter-spacing:0}
+  .read .num.bad{color:var(--accent)}
+  .acf{flex:1 1 auto; min-height:70px; display:flex; flex-direction:column; gap:3px}
+  .acf svg{flex:1 1 auto; min-height:0; width:100%; display:block}
+  .ax{stroke:var(--border); stroke-width:1; fill:none}
+  .tick{font-size:10.5px; fill:var(--muted)}
+  .axlab{font-size:10.5px; fill:var(--muted)}
+  .warm{fill:var(--strip)}
+  body.dark .warm{fill:#2c1213}
+  .warmlab{font-size:10.5px; fill:var(--muted); font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+  .trace{fill:none; stroke-width:1; stroke-linejoin:round}
+  .dens{fill:none; stroke-width:1.6}
+  .target{fill:none; stroke:var(--ink-3); stroke-width:1; stroke-dasharray:3 3}
+  .bar{fill:var(--c3)}
+  .zero{stroke:var(--ink-3); stroke-width:1}
+  @media (max-height:620px){ .lede{display:none} }
+  @media (max-height:470px){ .controls,.side{gap:6px; padding:8px 10px} .status{min-height:40px; font-size:12.5px} }
+  @media (max-width:860px){
+    body{height:auto; overflow:auto}
+    .main{grid-template-columns:1fr}
+    .plot{height:300px; flex:none}
+    .lede{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="kick">Explainer</div>
+  <div class="task">Did the chains converge?</div>
+</div>
+<p class="lede">Four chains of a random-walk Metropolis sampler explore the same posterior. A healthy trace plot looks like a smooth caterpillar. R-hat compares the variance between chains with the variance within chains and should stay below 1.01 (Vehtari et al., 2021; older texts accept values up to 1.1). Autocorrelated draws carry less information than independent ones, which is what the effective sample size (ESS) counts.</p>
+
+<div class="main">
+  <div class="controls panel" role="group" aria-label="Sampler settings">
+    <div class="group">
+      <span class="lab" id="l-preset">Presets</span>
+      <div class="chips" role="group" aria-labelledby="l-preset" id="g-preset">
+        <button class="chip" data-preset="healthy">Healthy</button>
+        <button class="chip" data-preset="small">Step too small</button>
+        <button class="chip" data-preset="large">Step too large</button>
+        <button class="chip" data-preset="short">Too short</button>
+      </div>
+    </div>
+    <div class="group">
+      <div class="slide"><label class="lab" for="step">Proposal step size</label><output id="stepOut" for="step"></output></div>
+      <input type="range" id="step" min="0" max="100" step="1">
+      <div class="ends" aria-hidden="true"><span>far too small</span><span>about right</span><span>far too large</span></div>
+    </div>
+    <div class="group">
+      <span class="lab" id="l-start">Starting values</span>
+      <div class="chips" role="group" aria-labelledby="l-start" id="g-start">
+        <button class="chip" data-start="together">Together</button>
+        <button class="chip" data-start="far">Far apart</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="lab" id="l-n">Iterations per chain</span>
+      <div class="chips" role="group" aria-labelledby="l-n" id="g-n">
+        <button class="chip" data-n="200">200</button>
+        <button class="chip" data-n="1000">1,000</button>
+        <button class="chip" data-n="4000">4,000</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="lab" id="l-warm">Warm-up (first half)</span>
+      <div class="chips" role="group" aria-labelledby="l-warm" id="g-warmup">
+        <button class="chip" data-warmup="cut">Cut</button>
+        <button class="chip" data-warmup="keep">Kept</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="lab" id="l-thin">Thinning: keep every</span>
+      <div class="chips" role="group" aria-labelledby="l-thin" id="g-thin">
+        <button class="chip" data-thin="1">draw</button>
+        <button class="chip" data-thin="2">2nd</button>
+        <button class="chip" data-thin="4">4th</button>
+        <button class="chip" data-thin="10">10th</button>
+      </div>
+    </div>
+    <button id="again" type="button">Run again with new random numbers</button>
+  </div>
+
+  <div class="stage">
+    <div class="plot"><svg id="trace" role="img" aria-labelledby="traceDesc"><desc id="traceDesc"></desc></svg></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+
+  <div class="side panel" aria-label="Diagnostics">
+    <div class="read"><span class="lab">R-hat</span><span class="num" id="rhat"></span></div>
+    <div class="read"><span class="lab">Effective sample size</span><span class="num" id="ess"></span></div>
+    <div class="read"><span class="lab">Acceptance rate</span><span class="num" id="acc"></span></div>
+    <div class="acf">
+      <span class="lab">Autocorrelation, chain 1</span>
+      <svg id="acf" viewBox="0 0 190 104" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="acfDesc"><desc id="acfDesc"></desc></svg>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/base.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

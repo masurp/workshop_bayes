@@ -1,5 +1,5 @@
 ---
-pagetitle: "Multiverse Analysis in R"
+pagetitle: "Introduction to Bayesian Statistics"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -9,16 +9,15 @@ anchor-sections: false
 
 ::: {.bayes-hero}
 ::: {.bayes-eyebrow}
-Workshop · Specification curve analysis with specr
+Workshop · Bayesian data analysis in R with brms
 :::
 
-# Multiverse Analysis in R {.bayes-h1}
+# Introduction to Bayesian Statistics {.bayes-h1}
 
 ::: {.bayes-lede}
-Empirical results depend on the conceptual and analytical choices made by the
-researcher. This workshop aims to equip participants with the knowledge to
-meaningfully apply multiverse and specification curve analyses to their own
-research. This site contains the slides, exercises and all other materials.
+Welcome to the workshop on Bayesian statistics using R. In this workshop, you
+will receive an in-depth introduction to the Bayesian framework of data
+analysis. This site contains the slides, exercises and all other materials.
 :::
 
 <a class="bayes-cta" href="sessions/session-01.qmd">Start with Session 1
@@ -27,33 +26,30 @@ research. This site contains the slides, exercises and all other materials.
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
-THE ROUTE: FIVE SESSIONS, THREE EXERCISES
+THE ROUTE: NINE SESSIONS, FOUR EXERCISES
 :::
 
 {{< route base="sessions/" >}}
 
 ::: {.bayes-caption}
-The workshop covers (1) a theoretical introduction to the concept of
-researcher's degrees of freedom and the problem of undisclosed flexibility in
-data analyses, (2) an in-depth discussion of how multiverse approaches may help
-to establish better practices and more transparency in this regard, and (3)
-practical tutorial sessions illustrating how to use the package `specr` to
-conduct multiverse and specification curve analyses in R.
+The first day is about understanding: Bayes' theorem, distributions, and how a
+posterior is approximated by sampling. The second day is about doing: priors,
+regression models and multilevel models in R. The times of all sessions and
+exercises are on the [programme](programme.qmd).
 :::
 :::
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
-THE PROCEDURE: THREE STEPS, IN EVERY SESSION
+THE IDEA: THREE PARTS, IN EVERY SESSION
 :::
 
 {{< procedure >}}
 
 ::: {.bayes-caption}
-A specification curve analysis consists of three steps (Simonsohn et al.,
-2020), and `specr` has one function for each. You will meet these three steps
-in every session and exercise. The third step is only appropriate under
-conditions that we discuss in Session 4.
+Every Bayesian analysis combines a prior belief about a parameter with the
+data, and the result is a posterior belief. You will meet these three parts in
+every session and exercise, in the same three colours.
 :::
 :::
 
@@ -62,33 +58,24 @@ conditions that we discuss in Session 4.
 WHAT THIS WORKSHOP IS ABOUT
 :::
 
-Researchers need to decide how variables should be operationalized and
-estimated, which variables to control for, which observations to exclude, what
-to do with missing values, which functional form to assume, which subgroups to
-analyse, what model to choose and so on. When interpreting study outcomes, we
-seek genuine insights into the underlying relationships under scrutiny.
-Achieving this goal hinges on the premise that reported analyses accurately
-represent the pool of valid analyses that could have been conducted, a
-condition that is frequently unmet. One issue is that published results may
-hinge upon arbitrary decisions made by researchers. Another concern is the
-inclination of researchers to favor evidence that aligns with their assumptions
-rather than presenting contrary evidence.
+You will learn about the infamous "Bayes' theorem" and how it can be used for
+"Bayesian inference". More practically, you will further learn how to run
+(generalized) linear models using a Bayesian framework as implemented in the R
+package [`brms`](https://paulbuerkner.com/brms/) (Bürkner, 2017). You will
+learn how to specify models and appropriate priors, and how to interpret the
+respective results. Thereby we will get to know different methods to draw
+probabilistic inferences from posterior distributions, moving beyond standard
+frequentist null hypothesis testing.
 
-Multiverse-style methods (also known as specification curve analysis or
-vibration of effects) have been proposed as a possible solution to this
-dilemma. The idea is to estimate an effect across the entire set of possible
-specifications to expose the impact of hidden degrees of freedom and/or obtain
-robust, less biased estimates of the effect of interest. However, this does not
-come without potential pitfalls: if the investigated specifications are not
-truly arbitrary, multiverse-style analyses can produce misleading results,
-potentially hiding meaningful effects within a mass of poorly justified
-alternatives.
+The workshop assumes some experience with R and with regression models, but no
+prior knowledge of Bayesian statistics. What you should know and install
+beforehand is on the [preparation page](setup.qmd).
 :::
 
 ::: {.bayes-play-band}
 <div>
 ### Explainers {.bayes-play-title}
-Five small interactive pages on the concepts that are hardest to see on a slide: forking paths, false positives, the universe of specifications, the curve itself, and combinatorial explosion. They run in your browser.
+Eight small interactive pages on the concepts that are hardest to see on a slide, among them the geometry of Bayes' theorem, the coin toss, King Markov's journey, and partial pooling. They run in your browser.
 </div>
 [Open the explainers →](explainers.qmd)
 :::

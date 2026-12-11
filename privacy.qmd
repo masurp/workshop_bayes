@@ -35,8 +35,8 @@ THE SHORT VERSION
 :::
 
 The site has no analytics, no advertising, no tracking pixels and no cookies.
-It has no comments, logins or forms. Fonts, scripts, slides, explainers and
-datasets are all files served from this site, so no page asks a third party
+It has no comments, logins or forms. Fonts, scripts, the library that renders formulas, slides, explainers
+and datasets are all files served from this site, so no page asks a third party
 for anything.
 :::
 
@@ -81,13 +81,14 @@ site is built with.
 THINGS THAT ARE NOT THIS SITE
 :::
 
-- **Links that leave the site** (to a paper, the documentation of `specr`, a
+- **Links that leave the site** (to a paper, the documentation of `brms`, a
   video) take you to someone else's server on their terms.
 - **Installing R packages** in the exercises contacts CRAN, the package
-  repository of the R project, from your own R session.
-- **The datasets** used in the exercises contain no data about you. One is
-  synthetic, one is simulated, and one comes from a published experiment whose
-  authors anonymized it before sharing. Sources and licences are on the
+  repository of the R project, from your own R session. One task in
+  Exercise IV loads a dataset from the Open Science Framework in the same way.
+- **The datasets** used in the exercises contain no data about you. One comes
+  from a published experiment whose authors anonymized it before sharing, the
+  other from a public survey of 1982 that ships with R. Sources and licences are on the
   [Licence & citation](license.qmd) page.
 - **If the workshop is taught at your institution**, registration and
   communication are handled by the organizers, under their own privacy policy,
@@ -103,7 +104,7 @@ Open your browser's developer tools, load any page here with the network tab
 recording, and read the list of requests. You should see this site's own files
 and nothing else. If you see something else, that is a mistake; please report
 it as an issue in the
-[repository](https://github.com/masurp/workshop_specr/issues).
+[repository](https://github.com/masurp/workshop_bayes/issues).
 
 There is no e-mail address printed here on purpose, because an address on a
 public page is harvested within days.
