@@ -1,0 +1,629 @@
+---
+pagetitle: "Session 2 · Basics of Bayesian statistics"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#381819"}
+
+```{=html}
+<span class="bayes-era" data-era="1" hidden></span>
+```
+
+::: {.bayes-label}
+Session 2 · Introduction to Bayesian Statistics
+:::
+
+::: {.bayes-title}
+Basics of\
+Bayesian statistics
+:::
+
+::: {.bayes-take}
+Combining prior beliefs and data
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+
+# The schematic of the update, used twice in this session.
+schematic <- tibble(theta = seq(-4, 8, length.out = 600)) |>
+  mutate(prior = dnorm(theta, 0, 1.6),
+         likelihood = dnorm(theta, 4, 1.3),
+         posterior = dnorm(theta, 2.4, 1.0)) |>
+  pivot_longer(-theta, names_to = "key") |>
+  mutate(key = factor(key, levels = c("prior", "likelihood", "posterior"))) |>
+  ggplot(aes(theta, value, colour = key, fill = key)) +
+  geom_area(alpha = .12, position = "identity", linewidth = .9) +
+  scale_colour_bayes_trio() + scale_fill_bayes_trio() +
+  scale_y_continuous(NULL, breaks = NULL) +
+  scale_x_continuous(expression(theta), breaks = NULL) +
+  theme_bayes(base_size = 13, grid = "none") +
+  theme(legend.title = element_blank())
+```
+
+## Basic idea {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="42%"}
+$$prior \rightarrow data \rightarrow posterior$$
+
+$$p(\theta) \rightarrow D \rightarrow p(\theta|D)$$
+
+```{r}
+#| echo: false
+#| fig-width: 4.4
+#| fig-height: 2.7
+#| fig-alt: "Three overlapping curves: a wide grey prior, a blue likelihood to its right, and a narrower crimson posterior between the two."
+schematic
+```
+:::
+
+::: {.column width="58%"}
+::: {.incremental}
+- $\theta$ is the relevant parameter that we are interested in (e.g., an effect, a hypothesis, a model...)
+- Bayes Theorem allows us to update a priori assumptions/beliefs $p(\theta)$ about $\theta$ based on collected data $D$
+- The posterior probability $p(\theta|D)$ reflects the updated assumptions about $\theta$ given the (newly collected) data
+:::
+:::
+:::
+
+## What then is probability? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.bayes-label}
+Bayesian
+:::
+
+A subjective belief
+
+> Bayesian probability statements are thus about states of mind over states of the world, and not about states of the world per se. Indeed, whatever one believes about determinism or chance in social processes, the meaningful uncertainty is that which resides in our brains, upon which we will base decisions and actions.
+>
+> Jackman (2009, p. 7)
+:::
+
+::: {.column width="50%"}
+::: {.bayes-label}
+Frequentist
+:::
+
+A long-run frequency
+
+> At its core, frequentist statistics is about repeatability and gathering more data. The frequentist interpretation of probability is the long-run frequency of repeatable experiments. For example, saying that the probability of a coin landing heads being 0.5 means that if we were to flip the coin enough times, we would see heads 50% of the time.
+>
+> Dilipkumar (2021)
+:::
+:::
+
+## Frequentist statistics in short... {background-color="#faf8f4"}
+
+```{r}
+#| label: population
+#| include: false
+set.seed(42)
+pop <- round(rbeta(30000, 2, 8) * 1400 + 400)
+STP <- sample(pop, 50)
+STP.mean <- mean(STP)
+STP.sd <- sd(STP)
+sample1000 <- replicate(1000, (sample(pop, 50)))
+sample1000.mean <- apply(sample1000, 2, mean)
+sample1000.sd <- apply(sample1000, 2, sd)
+```
+
+::: {.columns}
+::: {.column width="48%"}
+- The "classic" statistical framework
+- Is based on the idea of repeated sampling from a population
+- Population parameters are fixed, actually exist
+- Probability refers to the long-run frequency of a given event
+- Data are random, result from sampling a fixed population distribution
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.5
+#| fig-alt: "Histogram of a right-skewed income distribution with a dashed line at the mean."
+ggplot(NULL, aes(x = pop)) +
+  geom_histogram(colour = "white", fill = bayes_blue(), bins = 30) +
+  geom_vline(xintercept = mean(pop), colour = bayes_light$ink, linetype = "dashed") +
+  labs(x = paste0("Income in EUR", " (M = ", round(mean(pop)), ")"), y = NULL,
+       title = "Income distribution of students in the population")
+```
+:::
+:::
+
+## Sampling from the population {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 4.6
+#| fig-alt: "Twenty small histograms, one for each of the first twenty samples, each with a vertical line at its sample mean."
+data.frame(sample1000[, 1:20]) |>
+  pivot_longer(everything(), names_to = "key") |>
+  mutate(facet = as.integer(str_remove(key, "X"))) |>
+  group_by(facet) |>
+  mutate(mean = mean(value)) |>
+  ggplot() +
+  geom_histogram(aes(value), fill = bayes_blue(), colour = "white", binwidth = 50) +
+  geom_vline(aes(xintercept = mean), colour = bayes_accent()) +
+  labs(title = "Income distribution of the first 20 samples (n = 50)",
+       x = "Income in EUR", y = "count") +
+  xlim(400, 1600) +
+  facet_wrap(~ facet, nrow = 3) +
+  theme_bayes(base_size = 11)
+```
+
+## Parameter distribution {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.6
+#| fig-alt: "Histogram of one thousand sample means, symmetric around the population mean."
+ggplot(data.frame(sample1000.mean)) +
+  geom_histogram(aes(sample1000.mean), fill = bayes_blue(), colour = "white", binwidth = 10) +
+  geom_vline(xintercept = mean(pop), colour = bayes_light$ink, linetype = "dashed") +
+  labs(title = "Means of 1000 samples with n = 50",
+       y = "Count",
+       x = paste0("Income (M = ", round(mean(pop), 0),
+                  ", SD = ", round(sd(sample1000.mean), 1), ")"))
+```
+:::
+
+::: {.column width="50%"}
+- According to the central limit theorem, the means are distributed around the true population parameter $M$ = `r round(mean(pop))`
+- The standard error, defined as $SE = SD(x)/\sqrt{n-1}$ and which we can compute based on a single sample, is an estimate for the variance of this mean distribution
+- In our first sample, the standard error is $SE$ = $`r round(STP.sd)`/\sqrt{50-1}$ = `r round(STP.sd/sqrt(49), 1)`
+:::
+:::
+
+## What is the p-value then? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- The p-value tells you how often you would expect to see a test statistic as extreme or more extreme than the one calculated by your statistical test if the null hypothesis of that test was true
+- We thus investigate the plausibility of the data given $H_0$, but NOT the plausibility of the hypothesis given the data!
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.5
+#| fig-alt: "A t distribution under the null hypothesis. The two tails beyond the observed test statistic are shaded; their area is the p-value."
+t_obs <- 2.1
+tibble(t = seq(-4, 4, length.out = 600), d = dt(t, df = 49)) |>
+  ggplot(aes(t, d)) +
+  geom_area(fill = bayes_light$hairline) +
+  geom_area(data = \(x) filter(x, t >= t_obs), fill = bayes_blue()) +
+  geom_area(data = \(x) filter(x, t <= -t_obs), fill = bayes_blue()) +
+  geom_vline(xintercept = t_obs, linetype = "dashed", colour = bayes_light$ink) +
+  annotate("text", x = t_obs + .1, y = .3, hjust = 0, size = 3.6,
+           label = "observed\ntest statistic", colour = bayes_light$ink_2, lineheight = .95) +
+  annotate("text", x = 3.1, y = .06, size = 3.6, label = "p / 2", colour = bayes_blue()) +
+  annotate("text", x = -3.1, y = .06, size = 3.6, label = "p / 2", colour = bayes_blue()) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = "Test statistic", title = expression(paste("Distribution of the test statistic if ", H[0], " is true")))
+```
+:::
+:::
+
+## (Critique of the) Frequentist approach {background-color="#faf8f4"}
+
+- Null hypothesis significance tests (NHST) focus on the wrong probability:
+  - $P(D|H_0)$ instead of $P(H|D)$
+  - Comparatively difficult (and thus often wrong) interpretation of the parameters of interest (p-values, confidence intervals)
+- No accumulation of knowledge in the statistical model (i.e., no incorporation of prior information)
+- The concept of Frequentist probability can only be applied to standardized, repeatable phenomena
+
+## Conceptual framework of Bayesian data analysis {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="42%"}
+$$prior \rightarrow data \rightarrow posterior$$
+
+$$p(\theta) \rightarrow D \rightarrow p(\theta|D)$$
+
+```{r}
+#| echo: false
+#| fig-width: 4.4
+#| fig-height: 2.7
+#| fig-alt: "The same three curves as before: prior, likelihood and posterior."
+schematic
+```
+:::
+
+::: {.column width="58%"}
+> Bayesian data analysis has two foundational ideas. The first idea is that Bayesian inference is *reallocation of credibility* across possibilities. The second foundational idea is that the possibilities, over which we allocate credibility, are *parameter values in meaningful mathematical models*.
+>
+> Kruschke (2015, p. 15)
+:::
+:::
+
+## Reallocation of probability: The classical coin toss {background-color="#faf8f4"}
+
+- We are going to use the classical coin toss example to exemplify the interaction between "prior" belief, data, and "posterior" belief
+- In Bayesian statistics, parameters of interest (such as the probability of heads) are treated as random variables, which can be described with a probability distribution (e.g., via $Beta(\alpha, \beta)$)
+
+::: {.bayes-take}
+The parameter $\theta$ is the probability of the coin showing heads. We do not know it, so we describe what we believe about it.
+:::
+
+## The coin toss: Prior assumptions {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+- We don't even need data to describe this distribution, the probability is simply our degree of belief
+- In this case, we could assume that a fair coin has a high probability of showing heads 50% of the time and a lesser probability to show heads or tails more often
+
+```{r}
+#| label: coin1
+#| echo: true
+#| eval: false
+# Computing a prior
+d1 <- tibble(prob = seq(0, 1, by = .001),
+             prior = dbeta(prob, 30, 30)) %>%
+  mutate(prior = prior/sum(prior))
+
+# Plot
+d1 %>%
+  ggplot(aes(x = prob, y = prior)) +
+  geom_line(color = "#8a8a80", linewidth = 1.25) +
+  labs(x = expr(theta), y = "",
+       title = "Prior", subtitle = "Beta(30, 30)")
+```
+:::
+
+::: {.column width="48%"}
+```{r}
+#| ref.label: coin1
+#| echo: false
+#| fig-width: 4.8
+#| fig-height: 3.6
+#| fig-alt: "A bell-shaped grey prior distribution centred on 0.5."
+```
+:::
+:::
+
+## The coin toss: Understanding the data {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+- We toss a coin and are interested in the probability of it showing "heads" (vs. "tails"). Let's imagine we toss it 10 times and heads comes up 4 times
+- Here, we denote y = 1 for "heads" (or success) and y = 0 for "tails" (failure)
+
+```{r}
+#| label: coin2
+#| echo: true
+#| eval: false
+# Coin toss
+set.seed(1)
+toss <- sample(c("tails", "heads"), size = 10, replace = T)
+
+# Frequency Plot
+ggplot(NULL, aes(x = toss)) +
+  geom_bar(fill = "#2f74b5", width = .5) +
+  scale_y_continuous(n.breaks = 5, limits = c(0, 8)) +
+  labs(x = "")
+```
+:::
+
+::: {.column width="48%"}
+```{r}
+#| ref.label: coin2
+#| echo: false
+#| fig-width: 4.8
+#| fig-height: 3.6
+#| fig-alt: "Bar chart: four heads and six tails."
+```
+:::
+:::
+
+## The coin toss: The likelihood {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="54%"}
+- The likelihood is a mathematical formula that specifies the plausibility of the data
+- In our example, the likelihood can be expressed as a binomial distribution:
+
+$$P(y|n, p) = \frac{n!}{y!(n-y)!}p^y(1-p)^{n-y}$$
+
+$$P(4|10, 0.5) = \frac{10!}{4!(10-4)!}0.5^4(1-0.5)^{10-4} = 0.2050781$$
+:::
+
+::: {.column width="46%"}
+```{r}
+#| echo: true
+dbinom(x = 4, size = 10, prob = 0.5)
+dbinom(x = 4, size = 10, prob = c(.25, .5, .75))
+```
+:::
+:::
+
+## The coin toss: The likelihood {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+```{r}
+#| label: coin3
+#| echo: true
+#| eval: false
+# Compute likelihood
+d1 <- d1 %>%
+  mutate(likelihood = dbinom(x = 4, size = 10, prob = prob),
+         likelihood = likelihood/sum(likelihood))
+
+# Plot
+d1 %>%
+  ggplot(aes(x = prob, y = likelihood)) +
+  geom_line(color = "#2f74b5", linewidth = 1.25) +
+  labs(x = expr(theta), y = "",
+       title = "Likelihood",
+       subtitle = expr(paste("Binomial(4, 10, ", theta, ")")))
+```
+:::
+
+::: {.column width="48%"}
+```{r}
+#| ref.label: coin3
+#| echo: false
+#| fig-width: 4.8
+#| fig-height: 3.6
+#| fig-alt: "A blue likelihood curve that peaks at 0.4."
+```
+:::
+:::
+
+## The coin toss: Computing the posterior distribution {background-color="#faf8f4"}
+
+$$Posterior \propto Prior \times Likelihood$$
+
+$$P(\theta|y) \propto P(\theta) \times P(y|\theta)$$
+
+$$P(\theta|y) \propto Beta(\alpha, \beta) \times Binomial(y, n, \theta)$$
+
+$$P(\theta|y) = Beta(y + \alpha, n - y + \beta)$$
+
+$$P(\theta|y) = Beta(4 + 30, 10 - 4 + 30)$$
+
+::: {.fragment}
+::: {.bayes-take}
+This works because beta and binomial distribution are from the same family of distributions. The beta distribution is what we call a "conjugate" prior to the binomial distribution!
+:::
+:::
+
+## The coin toss: Computing the posterior distribution {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+```{r}
+#| label: coin4
+#| echo: true
+#| eval: false
+d1 <- d1 %>%
+  mutate(posterior = (prior*likelihood)/sum(prior*likelihood))
+
+d1 %>%
+  gather(key, value, -prob) %>%
+  mutate(key = factor(key,
+         levels = c("prior", "likelihood", "posterior"))) %>%
+  ggplot(aes(x = prob, y = value, color = key)) +
+  geom_line(linewidth = 1.25) +
+  scale_color_manual(values = c("#8a8a80", "#2f74b5", "#a81132")) +
+  labs(x = expr(theta), y = "", color = "",
+       title = "Prior, likelihood, and posterior") +
+  theme(legend.position = "bottom")
+```
+:::
+
+::: {.column width="48%"}
+```{r}
+#| ref.label: coin4
+#| echo: false
+#| fig-width: 4.8
+#| fig-height: 3.8
+#| fig-alt: "Prior, likelihood and posterior in one plot. The posterior lies between prior and likelihood, close to the prior."
+```
+:::
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/coin-update/index.html"
+          title="Interactive explainer: choose a prior and toss a coin, and see prior, likelihood and posterior change"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## Influence of prior on posterior {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="34%"}
+- One of the benefits of Bayesian statistics is that we can use different priors and compare results
+- Differently *informative* priors have a differently strong influence on the posterior distribution
+:::
+
+::: {.column width="66%"}
+```{r}
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4.9
+#| fig-alt: "A grid of small plots: five different priors in the rows; prior, likelihood and posterior in the columns. The likelihood is the same in every row, the posterior differs."
+d2 <- tibble(prob = seq(0, 1, length.out = 1000),
+             prior1 = dbeta(prob, 1, 1),
+             prior2 = dbeta(prob, 1.5, 1.5),
+             prior3 = dbeta(prob, 20, 20),
+             prior4 = rep(0:1, each = 1000 / 2),
+             prior5 = exp(-abs(prob - .55) / .25) / (2 * .25),
+             likelihood = dbinom(x = 4, size = 10, prob = prob)) |>
+  pivot_longer(starts_with("prior"), names_to = "type", values_to = "prior") |>
+  group_by(type) |>
+  mutate(prior = prior / sum(prior),
+         likelihood = likelihood / sum(likelihood),
+         posterior = prior * likelihood / sum(prior * likelihood)) |>
+  ungroup() |>
+  mutate(type = recode(type, prior1 = "flat", prior2 = "almost flat", prior3 = "fair coin",
+                       prior4 = "only above .5", prior5 = "peaked at .55"),
+         type = fct_inorder(type))
+
+d2 |>
+  pivot_longer(c(prior, likelihood, posterior), names_to = "key") |>
+  mutate(key = factor(key, levels = c("prior", "likelihood", "posterior"))) |>
+  ggplot(aes(x = prob, y = value, colour = key)) +
+  geom_line(linewidth = .7) +
+  facet_grid(type ~ key, scales = "free_y") +
+  scale_colour_bayes_trio() +
+  scale_y_continuous(NULL, breaks = NULL) +
+  scale_x_continuous(expression(theta), breaks = c(0, .5, 1)) +
+  theme_bayes(base_size = 11, grid = "none") +
+  theme(legend.position = "none", strip.text.y = element_text(angle = 0)) +
+  labs(title = "Influence of different prior distributions")
+```
+:::
+:::
+
+## Influence of sample size {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="34%"}
+- When we collect larger samples, the influence of the prior will be overwhelmed by the data
+- Our estimation naturally thereby becomes more precise
+:::
+
+::: {.column width="66%"}
+```{r}
+#| echo: false
+#| fig-width: 7.2
+#| fig-height: 4.4
+#| fig-alt: "A grid of small plots: sample sizes of 10, 100 and 1000 in the rows; prior, likelihood and posterior in the columns. With more data, likelihood and posterior become narrower and the posterior moves to the likelihood."
+d3 <- tibble(prob = seq(0, 1, length.out = 1000),
+             prior = dbeta(prob, 20, 20),
+             `n = 10` = dbinom(x = 4, size = 10, prob = prob),
+             `n = 100` = dbinom(x = 40, size = 100, prob = prob),
+             `n = 1000` = dbinom(x = 400, size = 1000, prob = prob)) |>
+  pivot_longer(starts_with("n ="), names_to = "type", values_to = "likelihood") |>
+  group_by(type) |>
+  mutate(prior = prior / sum(prior),
+         likelihood = likelihood / sum(likelihood),
+         posterior = prior * likelihood / sum(prior * likelihood)) |>
+  ungroup() |>
+  mutate(type = fct_inorder(type))
+
+d3 |>
+  pivot_longer(c(prior, likelihood, posterior), names_to = "key") |>
+  mutate(key = factor(key, levels = c("prior", "likelihood", "posterior"))) |>
+  ggplot(aes(x = prob, y = value, colour = key)) +
+  geom_line(linewidth = .7) +
+  facet_grid(type ~ key) +
+  scale_colour_bayes_trio() +
+  scale_y_continuous(NULL, breaks = NULL) +
+  scale_x_continuous(expression(theta), breaks = c(0, .5, 1)) +
+  theme_bayes(base_size = 11, grid = "none") +
+  theme(legend.position = "none", strip.text.y = element_text(angle = 0)) +
+  labs(title = "Influence of the sample size",
+       subtitle = "40% heads in every row, prior Beta(20, 20)")
+```
+:::
+:::
+
+## What to do with the posterior distribution? {background-color="#faf8f4"}
+
+```{r}
+#| label: coin-all
+#| include: false
+d1 <- tibble(prob = seq(0, 1, by = .001), prior = dbeta(prob, 30, 30)) |>
+  mutate(prior = prior / sum(prior),
+         likelihood = dbinom(x = 4, size = 10, prob = prob),
+         likelihood = likelihood / sum(likelihood),
+         posterior = (prior * likelihood) / sum(prior * likelihood))
+```
+
+::: {.columns}
+::: {.column width="48%"}
+- Well, we can summarize it much like any distribution and thereby gain an understanding of our updated probability
+  - The most frequent $\theta$ value is the most probable value in the distribution
+  - We could define boundaries for the most probable values
+  - and many more things (more on that later)
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4.2
+#| fig-alt: "Two copies of the posterior. In the upper one the area above 0.5 is shaded, in the lower one the area below 0.5."
+p1 <- d1 |>
+  ggplot(aes(x = prob)) +
+  geom_ribbon(data = filter(d1, prob > .5),
+              aes(ymin = 0, ymax = posterior), fill = bayes_accent(), alpha = .85) +
+  geom_line(aes(y = posterior), colour = bayes_light$ink) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = "probability of the coin being biased toward heads",
+       subtitle = paste0("P(θ > .5) = ", round(sum(d1$posterior[d1$prob > .5]), 2)))
+
+p2 <- d1 |>
+  ggplot(aes(x = prob)) +
+  geom_ribbon(data = filter(d1, prob < .5),
+              aes(ymin = 0, ymax = posterior), fill = bayes_light$muted, alpha = .7) +
+  geom_line(aes(y = posterior), colour = bayes_light$ink) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = "probability of the coin being biased toward tails",
+       subtitle = paste0("P(θ < .5) = ", round(sum(d1$posterior[d1$prob < .5]), 2)))
+
+cowplot::plot_grid(p1, p2, nrow = 2)
+```
+:::
+:::
+
+## Summarizing the logic of Bayesian inference {background-color="#faf8f4"}
+
+- Bayesian inference is reallocation of credibility across possibilities
+- The distribution of credibility initially reflects prior knowledge about the possibilities (which can be quite vague or very specific)
+- When new data are observed, the credibility is re-allocated
+- Possibilities that are consistent with the data garner more credibility, while possibilities that are not consistent with the data lose credibility: we can hence test several prior beliefs
+- Bayesian analysis is the mathematics of re-allocating credibility in a logically coherent and precise way
+
+## Analytic challenges: Why can't we do it always like that? {background-color="#faf8f4"}
+
+- Many research applications are not analytically solvable
+- For example, when we investigate continuous data, the denominator in the Bayes Theorem is often not analytically solvable:
+
+$$P(\theta|y) = \frac{P(y|\theta)P(\theta)}{P(y)} = \frac{L(\theta,y)P(\theta)}{\int P(y|\theta)P(\theta)d\theta}$$
+
+- Different solutions exist:
+  - Conjugate priors (what we just did in the coin example, not very flexible)
+  - Numeric grid approximation of the integral (doesn't work if the model has many parameters)
+  - **Markov Chain Monte Carlo Methods**
+
+## Literature {background-color="#faf8f4"}
+
+::: {.bayes-aside}
+Dilipkumar, D. (2021). *Frequentist and Bayesian inference.* Towards Data Science.
+
+Jackman, S. (2009). *Bayesian analysis for the social sciences.* Wiley.
+
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+
+Kurz, A. S. (2023). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.1.0). <https://bookdown.org/content/3686/>
+
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::

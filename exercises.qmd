@@ -1,0 +1,60 @@
+---
+pagetitle: "Exercises"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Three practical sessions in R
+:::
+
+# Exercises
+
+::: {.bayes-lede}
+On this page, you will find all relevant materials for the practical sessions.
+The procedure is straightforward: open the respective exercise below. Each one
+contains comments and R code that we will go through together, and a script you
+can download and run yourself.
+:::
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="exercises/exercise-01.html" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Exercise I · after Session 2</div>
+  <h3>Basic mechanisms of multiverse analysis</h3>
+  <p>From simple robustness tests to a specification curve programmed by hand, without any dedicated package. This is what happens inside <code>specr</code>.</p>
+</a>
+<a class="bayes-toolcard" href="exercises/exercise-02.html" style="--bayes-accent:var(--bayes-era-4)">
+  <div class="bayes-toolcard__wk">Exercise II · after Session 4</div>
+  <h3>Multiverse analysis with specr</h3>
+  <p>A complete analysis on experimental data: setting up specifications, estimating all models, visualizing and summarizing the curve, and inference on the curve.</p>
+</a>
+<a class="bayes-toolcard" href="exercises/exercise-03.html" style="--bayes-accent:var(--bayes-era-5)">
+  <div class="bayes-toolcard__wk">Exercise III · after Session 5</div>
+  <h3>Advanced specifications</h3>
+  <p>Specific variable and model combinations, composite and latent variables, sets of covariates, subset analyses and outlier rules.</p>
+</a>
+```
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+HOW TO WORK WITH THEM
+:::
+
+Each exercise page shows the code together with its output. The same code is
+available as a plain R script (the download link is at the top of each page),
+so you can run it line by line in RStudio during the session. The tasks marked
+**Exercise** are yours to solve. A possible solution is included on the page,
+folded in below each task: try first, then open it.
+
+Before the first exercise, please check that your installation works. The
+[preparation page](setup.qmd) lists what you need.
+:::
+
+:::

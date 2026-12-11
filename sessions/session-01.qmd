@@ -1,0 +1,77 @@
+---
+pagetitle: "Session 1 · Statistical fortune-telling"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+{{< route variant="bar" active="1" >}}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Session 1 of 5 · Day 1
+:::
+
+# Statistical fortune-telling
+
+::: {.bayes-lede}
+Statistical procedures only acquire meaning from scientific models. We open with horoscopes and tea leaves, and with one dataset that supports two different conclusions.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SESSION
+:::
+
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-1)"}
+::: {.bayes-lecture__meta}
+60 minutes
+:::
+## Statistical fortune-telling
+
+Fortune-telling works by turning vague facts into vague advice that applies to any case. A flowchart for choosing a statistical test can be used in much the same way. Using a simulated study on social media use and mental health, we see how one (somewhat arbitrary) modelling choice changes the conclusion, and why a subjective responsibility cannot be offloaded to an objective procedure. The session ends with an overview of the workshop.
+
+{{< deck file="01_statistical-fortune-telling" base="../" >}}
+:::
+
+::: {.bayes-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- explain why a statistical procedure cannot justify the choices that give it meaning
+- describe how a single modelling choice (linear or curvilinear) can change the conclusion drawn from the same data
+- state why multiverse-style methods deserve the same caution as any other seemingly complex procedure
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+READINGS
+:::
+
+::: {.bayes-cards}
+::: {.bayes-card}
+::: {.bayes-card__label}
+Lecture
+:::
+### Statistical Rethinking 2023: Horoscopes
+The opening of this session is taken and adapted from this lecture.
+
+::: {.bayes-card__cite}
+McElreath, R. (2023). *Statistical Rethinking 2023: Horoscopes* [Video]. YouTube. <https://www.youtube.com/watch?v=qwF-st2NGTU>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="1" >}}
+
+:::

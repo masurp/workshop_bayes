@@ -1,0 +1,31 @@
+/*-- scss:defaults --*/
+// BAYES — dark mode base. Same type and hues, inverted ground; hues lift so contrast holds.
+
+
+$font-family-sans-serif: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif !default;
+
+$body-bg:        #381819 !default;
+$body-color:     #e7ebea !default;
+$primary:        #f17d83 !default;
+$link-color:     #f79195 !default;
+$link-hover-color: #feb2b3 !default;
+
+$navbar-bg:      #381819 !default;
+$navbar-fg:      #d8b2b2 !default;
+$footer-bg:      #381819 !default;
+$footer-fg:      #b98989 !default;
+
+$border-color:   #613436 !default;
+$border-radius:  9px !default;
+
+$headings-font-weight: 700 !default;
+$h1-font-size:   2.9rem !default;
+$h2-font-size:   1.45rem !default;
+$h3-font-size:   1.15rem !default;
+
+$code-color:     #ccd8d6 !default;
+$code-bg:        #261011 !default;
+// Code BLOCKS are a separate variable from inline code, and leaving it unset
+// fell back to Bootstrap's light grey at 65% under the dark syntax theme's
+// pale text: every code block on the site was cream on grey in dark mode.
+$code-block-bg:  #291213 !default;

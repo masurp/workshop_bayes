@@ -1,0 +1,136 @@
+# Expected values come from hand calculation, textbook values or an independent
+# reference, never from the functions under test. Each test says which.
+
+test_that("bayes_rule gives the probability from the introductory example", {
+  # Hand calculation: prevalence 4.8%, sensitivity and specificity 95%.
+  # true positives  .048 * .95 = .0456; false positives .952 * .05 = .0476
+  # .0456 / (.0456 + .0476) = .0456 / .0932 = 0.48927
+  expect_equal(bayes_rule(.048, .95, .95), 0.48927, tolerance = 1e-5)
+  # Hand calculation: 1% prevalence, 90% / 90%: .009 / (.009 + .099) = 1/12
+  expect_equal(bayes_rule(.01, .90, .90), 1 / 12, tolerance = 1e-12)
+})
+
+test_that("bayes_rule handles the boundaries", {
+  # A perfectly specific test has no false positives: a positive is certain.
+  expect_equal(bayes_rule(.2, .7, 1), 1)
+  # Nobody has the disease: a positive result is always a false positive.
+  expect_equal(bayes_rule(0, .95, .95), 0)
+  # A test that says nothing (sensitivity = 1 - specificity) returns the prior.
+  expect_equal(bayes_rule(.3, .6, .4), .3)
+})
+
+test_that("bayes_rule rejects values that are not probabilities", {
+  expect_error(bayes_rule(1.2, .9, .9), "probabilities between 0 and 1")
+  expect_error(bayes_rule(.1, -.1, .9), "probabilities between 0 and 1")
+  expect_error(bayes_rule(NA, .9, .9), "probabilities between 0 and 1")
+  expect_error(bayes_rule(0, .9, 1), "positive test is impossible")
+})
+
+test_that("beta_binomial_update follows the conjugate rule", {
+  # The coin toss of session 2: Beta(30, 30), 4 heads in 10 tosses
+  # gives Beta(4 + 30, 10 - 4 + 30) = Beta(34, 36).
+  expect_equal(unname(beta_binomial_update(30, 30, 4, 10)), c(34, 36))
+  # No data leaves the prior unchanged.
+  expect_equal(unname(beta_binomial_update(2, 5, 0, 0)), c(2, 5))
+  # Only failures: all tosses go to the second shape parameter.
+  expect_equal(unname(beta_binomial_update(1, 1, 0, 7)), c(1, 8))
+})
+
+test_that("beta_binomial_update rejects impossible input", {
+  expect_error(beta_binomial_update(0, 1, 1, 2), "must be positive")
+  expect_error(beta_binomial_update(1, 1, 5, 4), "between 0 and `n`")
+  expect_error(beta_binomial_update(1, 1, -1, 4), "between 0 and `n`")
+})
+
+test_that("posterior_grid multiplies and normalizes", {
+  # Hand calculation: flat prior, likelihood 1:2:1 gives .25, .5, .25.
+  g <- posterior_grid(c(.25, .5, .75), prior = c(1, 1, 1), likelihood = c(1, 2, 1))
+  expect_equal(g$posterior, c(.25, .5, .25))
+  expect_equal(g$prior, rep(1 / 3, 3))
+  # Hand calculation: prior 1:1:2, likelihood 2:1:1, product 2:1:2 gives .4, .2, .4.
+  g <- posterior_grid(c(.25, .5, .75), prior = c(1, 1, 2), likelihood = c(2, 1, 1))
+  expect_equal(g$posterior, c(.4, .2, .4))
+  expect_equal(g$likelihood, c(.5, .25, .25))
+})
+
+test_that("posterior_grid agrees with the analytic beta posterior", {
+  # Independent reference: the conjugate result Beta(34, 36), evaluated with
+  # dbeta() and normalized on the same grid.
+  theta <- seq(0, 1, by = .001)
+  g <- posterior_grid(theta, dbeta(theta, 30, 30), dbinom(4, 10, theta))
+  ref <- dbeta(theta, 34, 36)
+  expect_equal(g$posterior, ref / sum(ref), tolerance = 1e-10)
+  expect_equal(sum(g$posterior), 1)
+  expect_equal(nrow(g), length(theta))
+})
+
+test_that("posterior_grid rejects malformed input", {
+  expect_error(posterior_grid(numeric(0), numeric(0), numeric(0)), "must not be empty")
+  expect_error(posterior_grid(1:3, 1:2, 1:3), "same length")
+  expect_error(posterior_grid(1:2, c(1, NA), c(1, 1)), "must not contain NA")
+  expect_error(posterior_grid(1:2, c(1, -1), c(1, 1)), "must not be negative")
+  expect_error(posterior_grid(1:2, c(1, 0), c(0, 1)), "do not overlap")
+})
+
+test_that("hdi_of_icdf returns textbook intervals", {
+  # Standard normal: the 95% HDI is the central interval, +/- 1.959964.
+  expect_equal(hdi_of_icdf(qnorm, mean = 0, sd = 1), c(-1.959964, 1.959964), tolerance = 1e-5)
+  # Exponential(1): the density falls monotonically, so the 95% HDI starts at 0
+  # and ends at the 95% quantile, -log(.05) = 2.995732.
+  expect_equal(hdi_of_icdf(qexp, rate = 1), c(0, 2.995732), tolerance = 1e-4)
+  # 50% HDI of the standard normal: +/- 0.6744898 (the quartiles).
+  expect_equal(hdi_of_icdf(qnorm, width = .5), c(-0.6744898, 0.6744898), tolerance = 1e-5)
+  expect_error(hdi_of_icdf(qnorm, width = 1), "between 0 and 1")
+})
+
+test_that("metropolis_islands visits islands in proportion to their size", {
+  # Known truth: island i has relative population i, so the share of weeks
+  # spent there converges to i / 55. Monte Carlo error with 2e5 weeks and
+  # strong autocorrelation: a tolerance of .01 on each share.
+  set.seed(7)
+  pos <- metropolis_islands(2e5)
+  share <- as.vector(table(factor(pos, levels = 1:10))) / length(pos)
+  expect_equal(share, (1:10) / 55, tolerance = .01, scale = 1)
+})
+
+test_that("metropolis_islands only moves between adjacent islands", {
+  set.seed(1)
+  pos <- metropolis_islands(5000, n_islands = 7, start = 4)
+  expect_length(pos, 5000)
+  expect_equal(pos[1], 4)
+  expect_true(all(pos %in% 1:7))
+  step <- abs(diff(pos))
+  # 0 = stayed, 1 = neighbour, 6 = around the ring between islands 1 and 7
+  expect_true(all(step %in% c(0, 1, 6)))
+  expect_error(metropolis_islands(0), "at least 1")
+  expect_error(metropolis_islands(10, n_islands = 7, start = 8), "one of the islands")
+})
+
+test_that("load_norms returns the experiment with its two indices", {
+  d <- load_norms()
+  # 677 participants (Masur, DiFranzo & Bazarova, 2021)
+  expect_equal(nrow(d), 677)
+  expect_true(all(c("norm", "profile", "perceptions", "behavior") %in% names(d)))
+  # Items are on a 7-point scale, so a mean index stays between 1 and 7.
+  expect_true(all(d$perceptions >= 1 & d$perceptions <= 7, na.rm = TRUE))
+  expect_true(all(d$behavior >= 1 & d$behavior <= 7, na.rm = TRUE))
+  # Hand calculation for participant 1 from the csv:
+  raw <- read.csv(here::here("data", "norm-experiment.csv"))
+  nor <- unlist(raw[1, sprintf("ESL_NOR_%02d", 1:12)])
+  expect_equal(d$perceptions[1], sum(nor) / 12)
+  # Standardized across the full sample: mean 0, sd 1.
+  expect_equal(mean(d$perceptions_std, na.rm = TRUE), 0, tolerance = 1e-10)
+  expect_equal(sd(d$behavior_std, na.rm = TRUE), 1, tolerance = 1e-10)
+  beh <- unlist(raw[1, sprintf("ESL_BEH_%02d", 1:6)])
+  expect_equal(d$behavior[1], sum(beh) / 6)
+  # A participant with a missing item has no index (no silent partial mean).
+  miss <- which(is.na(raw$ESL_NOR_02))[1]
+  expect_true(is.na(d$perceptions[miss]))
+})
+
+test_that("the three update colours are distinct and named", {
+  expect_named(bayes_trio, c("prior", "likelihood", "posterior"))
+  expect_equal(length(unique(bayes_trio)), 3)
+  # The posterior is the workshop's primary colour (assets/light.scss).
+  expect_equal(bayes_trio[["posterior"]], bayes_light$primary)
+})

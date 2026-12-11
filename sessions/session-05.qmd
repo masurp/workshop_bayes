@@ -1,0 +1,125 @@
+---
+pagetitle: "Session 5 · A mass of poorly justified alternatives"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+{{< route variant="bar" active="5" >}}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Session 5 of 5 · Day 2
+:::
+
+# A mass of poorly justified alternatives
+
+::: {.bayes-lede}
+The main danger of multiverse-style methods lies in their potential for combinatorial explosion. We watch it happen, and draw conclusions for our own practice.
+:::
+:::
+
+{{< procedure active="1,2" >}}
+
+<div style="height:3rem"></div>
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SESSION
+:::
+
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-5)"}
+::: {.bayes-lecture__meta}
+45 minutes
+:::
+## A mass of poorly justified alternatives
+
+Just a few choices considered arbitrary can lead to a vast multiverse, overshadowing reasonable effect estimates with unjustified alternatives. We build four specification curves of growing size on the same example data and compare the curves and their variance decompositions. The explosion of unjustified specifications amplifies the appearance of comprehensiveness while it diminishes the informative portion of the multiverse. The workshop closes with what follows from this: a clear rationale for treating alternatives as equivalent, preregistration where possible, and a call for systematic exploratory multiverse analysis.
+
+{{< deck file="05_poorly-justified-alternatives" base="../" >}}
+:::
+
+::: {.bayes-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- explain combinatorial explosion and why a larger multiverse is not a more informative one
+- compare specification curves and variance decompositions of different size
+- formulate a rationale for which specifications to include in your own analysis
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE EXERCISE
+:::
+
+::: {.bayes-card style="--bayes-accent:var(--bayes-play)"}
+::: {.bayes-card__label}
+Exercise III · 60 minutes · R
+:::
+### Advanced specifications
+You use `setup()` for more complex analytical choices: specific variable and model combinations, latent variables, sets of covariates, subsets and outlier rules.
+:::
+
+[Open the exercise](../exercises/exercise-03.qmd){.bayes-cta}
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINERS
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../explainers/explosion/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-5)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <h3>Combinatorial explosion</h3>
+  <p>Count the specifications as you add choices, and see what share of them is justified.</p>
+</a>
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+READINGS
+:::
+
+::: {.bayes-cards .bayes-cards--2}
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### A traveler's guide to the multiverse
+The argument on combinatorial explosion that this session follows.
+
+::: {.bayes-card__cite}
+Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the multiverse: Promises, pitfalls, and a framework for the evaluation of analytic decisions. *Advances in Methods and Practices in Psychological Science, 4*(1). <https://doi.org/10.1177/2515245920954925>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Specification curve analysis
+The source of the closing quote.
+
+::: {.bayes-card__cite}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208–1214. <https://doi.org/10.1038/s41562-020-0912-z>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="5" >}}
+
+:::

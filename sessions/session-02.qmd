@@ -1,0 +1,138 @@
+---
+pagetitle: "Session 2 · A garden of forking paths"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+{{< route variant="bar" active="2" >}}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Session 2 of 5 · Day 1
+:::
+
+# A garden of forking paths
+
+::: {.bayes-lede}
+Every analysis is one path through a garden of forking paths. We look at what happens when many analysts walk through the same data, and at how undisclosed flexibility produces false positives.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SESSION
+:::
+
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-2)"}
+::: {.bayes-lecture__meta}
+60 minutes
+:::
+## A garden of forking paths
+
+From raw data to a result, a researcher decides on subsets, models, estimation and imputation, and each decision opens further paths. We discuss the study by Silberzahn et al. (2018), in which 29 teams analysed the same data and came to different conclusions, and the simulations by Simmons et al. (2011) on undisclosed flexibility. Two solutions follow: choosing one analytical pathway beforehand (preregistration), or examining all plausible pathways (specification curve or multiverse analysis). The session closes with Orben and Przybylski (2019) as a prominent application.
+
+{{< deck file="02_garden-of-forking-paths" base="../" >}}
+:::
+
+::: {.bayes-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- describe the garden of forking paths and the concept of researcher degrees of freedom
+- summarize what the many-analysts study and the false-positive simulations show
+- distinguish the two solutions: one preregistered pathway, or all theoretically plausible pathways
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE EXERCISE
+:::
+
+::: {.bayes-card style="--bayes-accent:var(--bayes-play)"}
+::: {.bayes-card__label}
+Exercise I · 60 minutes · R
+:::
+### Basic mechanisms of multiverse analysis
+Rather than using an existing package, you program a small specification curve yourself: from simple robustness tests to mapping across all combinations of analytical choices.
+:::
+
+[Open the exercise](../exercises/exercise-01.qmd){.bayes-cta}
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINERS
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../explainers/forking-paths/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <h3>The garden of forking paths</h3>
+  <p>One dataset, four decisions, and the single path that gets reported.</p>
+</a>
+<a class="bayes-toolcard" href="../explainers/false-positives/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <h3>Undisclosed flexibility</h3>
+  <p>Simulate how researcher degrees of freedom inflate the false-positive rate.</p>
+</a>
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+READINGS
+:::
+
+::: {.bayes-cards .bayes-cards--3}
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Many analysts, one data set
+Twenty-nine teams, one dataset, one question.
+
+::: {.bayes-card__cite}
+Silberzahn, R., Uhlmann, E. L., Martin, D. P., Anselmi, P., Aust, F., Awtrey, E., ... & Nosek, B. A. (2018). Many analysts, one data set: Making transparent how variations in analytic choices affect results. *Advances in Methods and Practices in Psychological Science, 1*(3), 337–356. <https://doi.org/10.1177/2515245917747646>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### False-positive psychology
+How flexibility in data collection and analysis allows presenting anything as significant.
+
+::: {.bayes-card__cite}
+Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant. *Psychological Science, 22*(11), 1359–1366. <https://doi.org/10.1177/0956797611417632>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Adolescent well-being and digital technology use
+A prominent application of specification curve analysis.
+
+::: {.bayes-card__cite}
+Orben, A., & Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. *Nature Human Behaviour, 3*(2), 173–182. <https://doi.org/10.1038/s41562-018-0506-1>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="2" >}}
+
+:::

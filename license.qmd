@@ -1,0 +1,114 @@
+---
+pagetitle: "Licence & citation"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Reuse · Citation · Data · Credits
+:::
+
+# Licence & citation
+
+::: {.bayes-lede}
+Everything written for this workshop (slides, exercises, explainers, pages) is
+free to reuse and adapt. This page says under which terms, how to cite the
+workshop, and which parts come from other people and keep their own terms.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+WORKSHOP MATERIALS
+:::
+
+Text, slides, figures and explainers: **© Philipp K. Masur, Vrije Universiteit
+Amsterdam**, released under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may reuse and
+adapt them, also for your own teaching, as long as you credit the source.
+
+The code (the R code in slides and exercises, and the code that builds this
+site) is released under the
+[MIT License](https://github.com/masurp/workshop_specr/blob/main/LICENSE-CODE).
+
+Both licences cover our own work only. The third-party material listed below
+keeps its own terms.
+
+::: {.bayes-note}
+::: {.bayes-note__label}
+CITE LIKE THIS
+:::
+Masur, P. K. (2026). *Multiverse analysis in R* \[Workshop materials\]. Vrije
+Universiteit Amsterdam. <https://masurp.github.io/workshop_specr/>
+:::
+
+The repository contains a
+[`CITATION.cff`](https://github.com/masurp/workshop_specr/blob/main/CITATION.cff)
+file, so that GitHub offers the citation in APA and BibTeX format ("Cite this
+repository").
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+CITING THE SOFTWARE
+:::
+
+If you use `specr` in your own research, please cite the package, not this
+workshop:
+
+::: {.bayes-note}
+::: {.bayes-note__label}
+THE PACKAGE
+:::
+Masur, P. K., & Scharkow, M. (2020). *specr: Conducting and visualizing
+specification curve analyses* (Version 1.1.0) \[R package\].
+<https://CRAN.R-project.org/package=specr>
+:::
+
+In R, `citation("specr")` prints the reference for the version you have
+installed.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+DATA USED IN THE WORKSHOP
+:::
+
+| Dataset | What it is | Source | Licence | Used in |
+|---|---|---|---|---|
+| Synthetic pairfam wave | 3,132 synthetic cases that resemble a subset of one wave of the German Family Panel (pairfam): media use, well-being and covariates. Synthetic, not survey data | [CCS Amsterdam R course material](https://github.com/ccs-amsterdam/r-course-material) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Session 3, Exercise I |
+| Norm experiment | 677 participants of an online experiment on social norms and self-disclosure, anonymized by the authors | Masur, DiFranzo & Bazarova (2021), [osf.io/qxjsp](https://osf.io/qxjsp/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Exercise II |
+| `example_data` | Simulated data that ships with the R package `specr` | Masur & Scharkow (2020) | GPL-3 (as the package) | Session 5, Exercise III |
+| Many analysts, one data set | Effect estimates of the 29 analysis teams | Silberzahn et al. (2018), [osf.io/gvm2z](https://osf.io/gvm2z/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Session 2 |
+
+::: {.bayes-caption}
+If you reuse one of these datasets, cite its original source, not this
+workshop.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+FIGURES AND IDEAS FROM OTHER WORK
+:::
+
+No page or slide reproduces a figure from a published paper. Where a slide
+shows results of other researchers, the figure is redrawn from the published
+numbers or from open data, and the slide names the source.
+
+| What | Where | Credit |
+|---|---|---|
+| The opening on horoscopes, tea leaves and statistics | Session 1 | Taken and adapted from McElreath (2023), *Statistical Rethinking 2023: Horoscopes* |
+| False-positive rates under researcher degrees of freedom | Session 2 and the explainer | Numbers from Table 1 in Simmons, Nelson & Simonsohn (2011); the explainer runs its own simulation of the same design |
+| Results of 29 analysis teams | Session 2 | Redrawn from the open data of Silberzahn et al. (2018), CC0 |
+| Types of decisions (E, N, U) | Session 4 | Framework by Del Giudice & Gangestad (2021) |
+| Formal representation and the three test statistics | Session 3 | Simonsohn, Simmons & Nelson (2020) |
+| Fonts | Whole site | Space Grotesk, Newsreader, IBM Plex Sans and IBM Plex Mono, each under the [SIL Open Font License 1.1](https://openfontlicense.org), served from this site |
+| Logo of Vrije Universiteit Amsterdam | Navigation bar, slides | © Vrije Universiteit Amsterdam; not covered by the licence of this site |
+:::
+
+:::

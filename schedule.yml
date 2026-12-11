@@ -1,0 +1,151 @@
+# =============================================================================
+# The timetable of the workshop, and its only source.
+#
+# The Programme page renders itself from this file ({{< programme >}} in
+# _extensions/bayes/components.lua). The default below is the two full days
+# the workshop was designed for. To run it in another format, change the times
+# and durations here; no page needs to be edited.
+#
+#   kind      session | exercise | discussion | break
+#   time      clock time, optional. Delete the line and only the duration shows.
+#   href      the page a row links to, relative to the site root.
+#   accent    a colour token: era-1 ... era-5, primary, play.
+#
+# ONE RULE: no double hyphens in any value. Pandoc reads these strings as
+# markdown and would turn them into a dash.
+# =============================================================================
+
+workshop:
+  name: "Introduction to Bayesian Statistics"
+  format: "Two days, about fourteen hours in total"
+
+days:
+
+  - label: "Day 1 · Understanding Bayesian statistics"
+    span: "7 hours"
+    accent: era-2
+    note: >
+      The first day is about understanding. We start with an introductory
+      example that shows how beliefs change in light of evidence, turn to the
+      basics of Bayesian statistics and the classical coin toss, and then look
+      at how Markov Chain Monte Carlo methods approximate a posterior
+      distribution. The day ends with a first Bayesian regression model, which
+      we compare to its frequentist counterpart.
+    blocks:
+      - kind: discussion
+        title: "Welcome"
+        time: "09:00 to 09:30"
+        duration: "30 min"
+      - kind: session
+        label: "Session 1"
+        title: "An introductory example"
+        time: "09:30 to 10:30"
+        duration: "60 min"
+        href: "sessions/session-01.html"
+      - kind: session
+        label: "Session 2"
+        title: "Basics of Bayesian statistics"
+        time: "10:30 to 12:00"
+        duration: "90 min"
+        href: "sessions/session-02.html"
+      - kind: exercise
+        label: "Exercise I"
+        title: "Bayesian basics and distributions"
+        time: "12:00 to 13:00"
+        duration: "60 min"
+        href: "exercises/exercise-01.html"
+      - kind: break
+        title: "Lunch break"
+        time: "13:00 to 14:00"
+        duration: "60 min"
+      - kind: session
+        label: "Session 3"
+        title: "Markov Chain Monte Carlo"
+        time: "14:00 to 14:45"
+        duration: "45 min"
+        href: "sessions/session-03.html"
+      - kind: session
+        label: "Session 4"
+        title: "Bayesian inference vs. NHST"
+        time: "14:45 to 15:30"
+        duration: "45 min"
+        href: "sessions/session-04.html"
+      - kind: break
+        title: "Coffee break"
+        time: "15:30 to 16:00"
+        duration: "30 min"
+      - kind: exercise
+        label: "Exercise II"
+        title: "A first model with brms"
+        time: "16:00 to 17:00"
+        duration: "60 min"
+        href: "exercises/exercise-02.html"
+
+  - label: "Day 2 · Doing Bayesian statistics in R"
+    span: "7 hours"
+    accent: era-4
+    note: >
+      The second day is about doing. We first look at the different ways of
+      drawing inferences from a posterior distribution and at how prior beliefs
+      can be quantified and updated across studies. We then fit simple,
+      multiple and multilevel regression models with brms, and close with a
+      summary of the steps of a Bayesian data analysis and how to report it.
+    blocks:
+      - kind: session
+        label: "Session 5"
+        title: "HDIs, ROPEs, percentages"
+        time: "09:00 to 09:30"
+        duration: "30 min"
+        href: "sessions/session-05.html"
+      - kind: session
+        label: "Session 6"
+        title: "Subjective beliefs and knowledge cumulation"
+        time: "09:30 to 10:15"
+        duration: "45 min"
+        href: "sessions/session-06.html"
+      - kind: break
+        title: "Coffee break"
+        time: "10:15 to 10:30"
+        duration: "15 min"
+      - kind: session
+        label: "Session 7"
+        title: "Simple and multiple regression"
+        time: "10:30 to 11:30"
+        duration: "60 min"
+        href: "sessions/session-07.html"
+      - kind: exercise
+        label: "Exercise III"
+        title: "Simple regression analysis in brms"
+        time: "11:30 to 13:00"
+        duration: "90 min"
+        href: "exercises/exercise-03.html"
+      - kind: break
+        title: "Lunch break"
+        time: "13:00 to 14:00"
+        duration: "60 min"
+      - kind: session
+        label: "Session 8"
+        title: "Multilevel regression"
+        time: "14:00 to 14:45"
+        duration: "45 min"
+        href: "sessions/session-08.html"
+      - kind: exercise
+        label: "Exercise IV"
+        title: "Multilevel modeling in brms"
+        time: "14:45 to 15:30"
+        duration: "45 min"
+        href: "exercises/exercise-04.html"
+      - kind: break
+        title: "Coffee break"
+        time: "15:30 to 16:00"
+        duration: "30 min"
+      - kind: session
+        label: "Session 9"
+        title: "Wrap up and conclusions"
+        time: "16:00 to 16:30"
+        duration: "30 min"
+        href: "sessions/session-09.html"
+      - kind: discussion
+        title: "Q&A"
+        time: "16:30 to 17:00"
+        duration: "30 min"

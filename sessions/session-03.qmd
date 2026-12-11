@@ -1,0 +1,126 @@
+---
+pagetitle: "Session 3 · Into the multiverse"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+{{< route variant="bar" active="3" >}}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Session 3 of 5 · Day 1
+:::
+
+# Into the multiverse
+
+::: {.bayes-lede}
+Specification curve analysis as a formalization of robustness tests: the formal problem, the general procedure, and all three steps in R with specr.
+:::
+:::
+
+{{< procedure active="1,2,3" >}}
+
+<div style="height:3rem"></div>
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SESSION
+:::
+
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-3)"}
+::: {.bayes-lecture__meta}
+30 minutes, continued after the discussion
+:::
+## Into the multiverse
+
+We start from the two seminal papers (Steegen et al., 2016; Simonsohn et al., 2020) and the long tradition of robustness tests they extend. A formal representation shows why the specifications reported in a paper are a small, non-random sample of all reasonable ones. We then go through the general procedure with `specr`: setting up specifications, estimating all models, describing and visualizing the curve, decomposing its variance, and testing the curve as a whole with `infer_curve()`. The session ends with a discussion round on your own projects.
+
+{{< deck file="03_into-the-multiverse" base="../" >}}
+:::
+
+::: {.bayes-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- explain the difference between the set of all reasonable specifications and the specifications reported in a paper
+- set up, estimate, summarize and plot a specification curve with `setup()`, `specr()`, `summary()` and `plot()`
+- describe how inference on the curve works (resampling under the null) and what the three test statistics mean
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINERS
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../explainers/specification-universe/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <h3>A universe of specifications</h3>
+  <p>All possible, valid and non-redundant specifications, and what one or two researchers report.</p>
+</a>
+<a class="bayes-toolcard" href="../explainers/curve-builder/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <h3>Build a specification curve</h3>
+  <p>Switch analytical choices on and off and watch the curve and the choice panel change.</p>
+</a>
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+READINGS
+:::
+
+::: {.bayes-cards .bayes-cards--3}
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Specification curve analysis
+The procedure in three steps, including the inference tests.
+
+::: {.bayes-card__cite}
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208–1214. <https://doi.org/10.1038/s41562-020-0912-z>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Increasing transparency through a multiverse analysis
+The data multiverse and the statistical multiverse.
+
+::: {.bayes-card__cite}
+Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. *Perspectives on Psychological Science, 11*(5), 702–712. <https://doi.org/10.1177/1745691616658637>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Software
+:::
+### specr
+Documentation and vignettes of the package.
+
+::: {.bayes-card__cite}
+Masur, P. K., & Scharkow, M. (2020). *specr: Conducting and visualizing specification curve analyses* (Version 1.1.0) [R package]. <https://CRAN.R-project.org/package=specr>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="3" >}}
+
+:::

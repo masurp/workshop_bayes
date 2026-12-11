@@ -1,0 +1,76 @@
+---
+pagetitle: "Info"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+About this workshop
+:::
+
+# Info
+
+::: {.bayes-lede}
+What the workshop is, who teaches it, and how to use these materials for a
+workshop or course of your own.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+FORMAT
+:::
+
+A mix of theoretical concepts and ideas and practical sessions in R, designed
+for two half-days (about nine hours in total). Five sessions introduce the
+concepts and three exercises put them into practice with the R package
+`specr`. Do ask questions at any time: the workshop works best as a discussion
+rather than a "me-telling-you-about-stuff" situation.
+
+The workshop is aimed at researchers in the social and behavioural sciences
+who analyse quantitative data. It assumes basic knowledge of R and of
+regression models; see [Preparation](setup.qmd).
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+INSTRUCTOR
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Vrije Universiteit Amsterdam
+:::
+### Dr. Philipp K. Masur
+Associate Professor at the Department of Communication Science, Vrije
+Universiteit Amsterdam, and developer of the R package `specr` (together with
+Michael Scharkow). His research covers online privacy, social influence and
+contagion, and media literacy. His methodological interests include test theory
+and scale development, Bayesian estimation, flexibility in data analysis, and
+computational methods.
+
+[philippmasur.de](https://www.philippmasur.de)
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+USING THESE MATERIALS
+:::
+
+Everything on this site may be reused and adapted under
+[CC BY 4.0](license.qmd), including for your own teaching. The site, the
+slides and the exercises are built from one public repository,
+[masurp/workshop_specr](https://github.com/masurp/workshop_specr), with
+[Quarto](https://quarto.org). Its README explains how to render the site and
+how to change the timetable.
+
+If you find an error or have a suggestion, please open an issue in the
+repository.
+:::
+
+:::

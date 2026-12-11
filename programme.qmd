@@ -1,0 +1,32 @@
+---
+pagetitle: "Programme"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Two half-days · five sessions · three exercises
+:::
+
+# Programme
+
+::: {.bayes-lede}
+A mix of theoretical concepts and ideas and practical sessions in R. Each
+exercise follows the session that prepares it. Questions are welcome at any
+time: the workshop is meant to be a discussion more than a lecture.
+:::
+:::
+
+{{< programme >}}
+
+::: {.bayes-caption}
+The times are those of the two half-days the workshop was designed for. The
+sessions and exercises do not depend on them, so the same material also fits a
+single long day.
+:::
+
+:::

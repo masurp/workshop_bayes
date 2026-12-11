@@ -1,0 +1,96 @@
+---
+pagetitle: "Multiverse Analysis in R"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-hero}
+::: {.bayes-eyebrow}
+Workshop · Specification curve analysis with specr
+:::
+
+# Multiverse Analysis in R {.bayes-h1}
+
+::: {.bayes-lede}
+Empirical results depend on the conceptual and analytical choices made by the
+researcher. This workshop aims to equip participants with the knowledge to
+meaningfully apply multiverse and specification curve analyses to their own
+research. This site contains the slides, exercises and all other materials.
+:::
+
+<a class="bayes-cta" href="sessions/session-01.qmd">Start with Session 1
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE ROUTE: FIVE SESSIONS, THREE EXERCISES
+:::
+
+{{< route base="sessions/" >}}
+
+::: {.bayes-caption}
+The workshop covers (1) a theoretical introduction to the concept of
+researcher's degrees of freedom and the problem of undisclosed flexibility in
+data analyses, (2) an in-depth discussion of how multiverse approaches may help
+to establish better practices and more transparency in this regard, and (3)
+practical tutorial sessions illustrating how to use the package `specr` to
+conduct multiverse and specification curve analyses in R.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE PROCEDURE: THREE STEPS, IN EVERY SESSION
+:::
+
+{{< procedure >}}
+
+::: {.bayes-caption}
+A specification curve analysis consists of three steps (Simonsohn et al.,
+2020), and `specr` has one function for each. You will meet these three steps
+in every session and exercise. The third step is only appropriate under
+conditions that we discuss in Session 4.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+WHAT THIS WORKSHOP IS ABOUT
+:::
+
+Researchers need to decide how variables should be operationalized and
+estimated, which variables to control for, which observations to exclude, what
+to do with missing values, which functional form to assume, which subgroups to
+analyse, what model to choose and so on. When interpreting study outcomes, we
+seek genuine insights into the underlying relationships under scrutiny.
+Achieving this goal hinges on the premise that reported analyses accurately
+represent the pool of valid analyses that could have been conducted, a
+condition that is frequently unmet. One issue is that published results may
+hinge upon arbitrary decisions made by researchers. Another concern is the
+inclination of researchers to favor evidence that aligns with their assumptions
+rather than presenting contrary evidence.
+
+Multiverse-style methods (also known as specification curve analysis or
+vibration of effects) have been proposed as a possible solution to this
+dilemma. The idea is to estimate an effect across the entire set of possible
+specifications to expose the impact of hidden degrees of freedom and/or obtain
+robust, less biased estimates of the effect of interest. However, this does not
+come without potential pitfalls: if the investigated specifications are not
+truly arbitrary, multiverse-style analyses can produce misleading results,
+potentially hiding meaningful effects within a mass of poorly justified
+alternatives.
+:::
+
+::: {.bayes-play-band}
+<div>
+### Explainers {.bayes-play-title}
+Five small interactive pages on the concepts that are hardest to see on a slide: forking paths, false positives, the universe of specifications, the curve itself, and combinatorial explosion. They run in your browser.
+</div>
+[Open the explainers →](explainers.qmd)
+:::
+
+:::

@@ -1,0 +1,276 @@
+<!-- BAYES deck chrome: fixed outside .reveal so it persists across every slide.
+     One white-on-transparent VU mark; a CSS filter darkens it on light slides
+     and it stays white on the dark title / section-divider slides. -->
+<div class="bayes-slide-strip">
+  <span class="on" style="background:var(--bayes-era-1)"></span>
+  <span style="background:var(--bayes-era-2)"></span>
+  <span style="background:var(--bayes-era-3)"></span>
+  <span style="background:var(--bayes-era-4)"></span>
+  <span style="background:var(--bayes-era-5)"></span>
+</div>
+<img class="bayes-slide-logo" src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam">
+
+<script>
+// ---------------------------------------------------------------------------
+// 0. WHICH ERA THIS DECK LIGHTS. A deck declares its week with
+//      <span class="bayes-era" data-era="2" hidden></span>
+//    anywhere on its title slide. That segment of the strip goes solid and
+//    --bayes-accent takes the era colour, so the take lines, display numbers
+//    and label ticks follow the strip. Without the tag: era 1, VU blue.
+// ---------------------------------------------------------------------------
+(function () {
+  var tag = document.querySelector(".bayes-era[data-era]");
+  var era = tag ? parseInt(tag.getAttribute("data-era"), 10) : 1;
+  if (!(era >= 1 && era <= 5)) era = 1;
+  var spans = document.querySelectorAll(".bayes-slide-strip > span");
+  for (var i = 0; i < spans.length; i++) spans[i].classList.toggle("on", i === era - 1);
+  if (era !== 1) document.documentElement.style.setProperty("--bayes-accent", "var(--bayes-era-" + era + ")");
+})();
+</script>
+
+<script>
+// ---------------------------------------------------------------------------
+// 1. FIXED TITLE. Wrap everything that is not the slide's own heading in a
+//    .bayes-body element, so theme.scss can pin the h2 at a constant top and
+//    vertically centre the rest underneath it. Pandoc emits the heading and
+//    the content as siblings, so without this wrapper there is nothing to
+//    centre independently of the title. Runs immediately, before Reveal's
+//    first layout.
+// ---------------------------------------------------------------------------
+(function () {
+  var sections = document.querySelectorAll(".reveal .slides section");
+  for (var i = 0; i < sections.length; i++) {
+    var s = sections[i];
+    if (s.querySelector(":scope > section")) continue;   // vertical stack wrapper
+    if (s.querySelector(":scope > .bayes-body")) continue;
+    var body = document.createElement("div");
+    body.className = "bayes-body";
+    var kids = Array.prototype.slice.call(s.children);
+    for (var k = 0; k < kids.length; k++) {
+      var el = kids[k];
+      var tag = el.tagName;
+      if (el === s.firstElementChild && (tag === "H1" || tag === "H2")) continue;
+      if (tag === "ASIDE" && el.classList.contains("notes")) continue;
+      body.appendChild(el);
+    }
+    if (body.childNodes.length) s.appendChild(body);
+  }
+})();
+
+// ---------------------------------------------------------------------------
+// 2. RESERVE THE REFERENCE'S OWN HEIGHT. theme.scss pins .bayes-ref to the
+//    bottom of the slide and reserves a FIXED band for it (--pad-bottom, 68px),
+//    which fits ONE line. A two or three line APA reference is taller than the
+//    band, so the vertically centred body — in practice the .bayes-take line —
+//    ran into it (Philipp, 2026-09-14; measured overlap of 2px on the
+//    fine-tuning slide of deck 4). The reference is absolutely positioned, so
+//    no flex rule can see its height: measure it and give that section the
+//    bottom padding it actually needs. The reference does not move — it is
+//    pinned to the bottom edge — the body is pushed up.
+//
+//    MEASURING IS THE WHOLE PROBLEM. reveal keeps every slide that is not on
+//    screen at display:none, so reading offsetHeight off the references
+//    themselves returns 0 for all but the current slide (the first version of
+//    this did exactly that and silently did nothing). Instead: one hidden probe
+//    INSIDE .reveal — so it inherits --fs-ref and the face — at the reference's
+//    own width, and every reference's markup is measured through it. Widths are
+//    layout pixels, which reveal's transform does not touch, so this is the
+//    design-pixel height. Runs once, before the first paint of any slide, and
+//    again when the webfont lands, because the wrap depends on it.
+//    `important` because the print-pdf rule sets padding with !important.
+// ---------------------------------------------------------------------------
+(function () {
+  var BOTTOM = 26, GAP = 20;   /* the .bayes-ref's own offset, and the clearance above it */
+  var reveal = document.querySelector(".reveal");
+  if (!reveal) return;
+  var refs = document.querySelectorAll(".reveal .slides section .bayes-ref");
+  if (!refs.length) return;
+
+  var probe = document.createElement("div");
+  probe.className = "bayes-ref";
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText = "position:absolute; visibility:hidden; pointer-events:none; left:-9999px; top:0; right:auto; bottom:auto;";
+  reveal.appendChild(probe);
+
+  function refWidth() {
+    var slides = document.querySelector(".reveal .slides");
+    var section = refs[0].closest("section");
+    var cs = getComputedStyle(section);
+    var padX = parseFloat(cs.paddingLeft) || 72;
+    /* .bayes-ref is left:var(--pad-x); right:calc(var(--pad-x) + 90px) against the
+       section's padding box, which is the full slide width (no border). */
+    return (slides ? slides.offsetWidth : 1280) - padX - (padX + 90);
+  }
+
+  function fit() {
+    var w = refWidth();
+    if (w > 0) probe.style.width = w + "px";
+    for (var i = 0; i < refs.length; i++) {
+      var r = refs[i], s = r.closest("section");
+      if (!s) continue;
+      probe.innerHTML = r.innerHTML;
+      var h = probe.offsetHeight;
+      if (h) s.style.setProperty("padding-bottom", (BOTTOM + h + GAP) + "px", "important");
+    }
+    probe.innerHTML = "";
+  }
+  /* ---------------------------------------------------------------------
+     AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height
+     is not enough on a slide whose body is TALLER than the band it is centred
+     in: the overflow is split top and bottom, so the take line still ends up
+     in the reference. Measured on deck 4: three slides overflow by 12 to 18
+     design pixels. The .bayes-take carries a 41.6px top margin — deliberately
+     generous, so the takeaway reads as an aside — and on exactly those slides
+     it is the one piece of air that can be spent. Trim it by the overflow,
+     never below FLOOR, and leave anything still too tall alone: that is an
+     editorial problem (cut a bullet), not one a stylesheet should hide.
+     Needs real layout, so it runs after reveal is ready; every slide is
+     forced to lay out behind visibility:hidden for the measurement, because
+     reveal keeps the ones off screen at display:none.
+     --------------------------------------------------------------------- */
+  var FLOOR = 16, GAP_MIN = 20;
+
+  /* AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height is
+     not enough on a slide whose body is TALLER than the band it is centred in:
+     the overflow is split top and bottom, so the take line still lands in the
+     reference. The .bayes-take carries a deliberately generous top margin, and on
+     exactly those slides it is the one piece of air that can be spent.
+
+     Two things this went through before it worked, both worth not repeating.
+     (1) Do not infer the problem from body.scrollHeight vs clientHeight:
+     content overflowing UPWARD out of a centred flex box is not counted in
+     scrollHeight, so a slide could overlap by 15px and report zero. Measure the
+     take's bottom edge against the reference's top edge — the thing we care
+     about. (2) Do not try to measure every slide at once behind a
+     visibility:hidden override: reveal positions off-screen slides differently
+     and the rects that come back are not the ones the viewer will see. Fit the
+     slide that is ON SCREEN, when it is shown. A figure inside it may also
+     still have been loading during any earlier pass, and this is the moment its
+     real height exists.
+
+     Iterated, because shrinking the margin changes what the flex box gives back.
+     Anything still tight after the floor is an editorial problem — cut a bullet
+     or shorten the figure — not something a stylesheet should paper over. */
+  function fitCurrent() {
+    var s = document.querySelector(".reveal .slides section.present");
+    if (!s) return;
+    var inner = s.querySelector("section.present"); if (inner) s = inner;
+    var t = s.querySelector(".bayes-take"), ref = s.querySelector(".bayes-ref");
+    if (!t || !ref) return;
+    t.style.removeProperty("margin-top");
+    for (var pass = 0; pass < 3; pass++) {
+      var gap = ref.getBoundingClientRect().top - t.getBoundingClientRect().bottom;
+      if (gap >= GAP_MIN) break;
+      var m = parseFloat(getComputedStyle(t).marginTop) || 0;
+      var trimmed = Math.max(FLOOR, m - (GAP_MIN - gap));
+      if (trimmed >= m) break;
+      t.style.setProperty("margin-top", trimmed.toFixed(1) + "px", "important");
+    }
+  }
+
+  function fitAll() { fit(); fitCurrent(); }
+  fit();
+  if (window.Reveal && Reveal.on) Reveal.on("ready", fitAll);
+  else { var tries = 0, iv = setInterval(function () { if (window.Reveal && Reveal.on) { clearInterval(iv); Reveal.on("ready", fitAll); } else if (++tries > 100) clearInterval(iv); }, 50); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  window.addEventListener("resize", fitAll);
+  /* A knitr figure is an <img> with no width or height attribute, so until it has
+     LOADED the browser lays it out at zero height and the body measures short — the
+     take line then gets no trim and lands on the reference (Philipp, 2026-09-14; it
+     looked like the earlier fix had failed, but the fix was running too early).
+     Re-fit as each figure arrives, and once more when the page is fully loaded. */
+  (function () {
+    var imgs = document.querySelectorAll(".reveal .slides section img");
+    var left = 0;
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete) continue;
+      left++;
+      imgs[i].addEventListener("load", function () { if (--left <= 0) fitAll(); else fitAll(); });
+      imgs[i].addEventListener("error", function () { if (--left <= 0) fitAll(); });
+    }
+    window.addEventListener("load", fitAll);
+  })();
+  /* Belt and braces: re-fit whenever a slide is shown. Reveal lays a slide out
+     only once it is displayed, and a figure inside it may still have been
+     loading when the earlier passes ran, so this is the one moment we can be
+     sure the real heights exist. Cheap, and it removes the timing dependence. */
+  (function () {
+    var pending = null;
+    /* twice: once as soon as the slide is marked present, once after the fade,
+       because a mid-transition layout can still report the old geometry */
+    function later() { clearTimeout(pending); pending = setTimeout(fitAll, 30); setTimeout(fitAll, 260); }
+    function bind() { if (!window.Reveal || !Reveal.on) return false; Reveal.on("slidechanged", later); return true; }
+    if (!bind()) { var n = 0, iv = setInterval(function () { if (bind() || ++n > 100) clearInterval(iv); }, 50); }
+  })();
+})();
+
+// ---------------------------------------------------------------------------
+// 3. Mark the body while a dark slide is showing, so the fixed chrome adapts.
+// ---------------------------------------------------------------------------
+(function () {
+  function current() {
+    var s = document.querySelector(".reveal .slides section.present");
+    if (s) { var inner = s.querySelector("section.present"); if (inner) s = inner; }
+    return s;
+  }
+  function sync() {
+    var s = current();
+    document.body.classList.toggle("bayes-dark-slide", !!(s && s.classList.contains("dark")));
+  }
+  function bind() {
+    if (!window.Reveal || !window.Reveal.on) return false;
+    Reveal.on("ready", sync);
+    Reveal.on("slidechanged", sync);
+    sync();
+    return true;
+  }
+  if (!bind()) {
+    var tries = 0;
+    var t = setInterval(function () { if (bind() || ++tries > 100) clearInterval(t); }, 50);
+  }
+})();
+</script>
+
+<div class="bayes-piecebar" aria-label="Full-screen piece">
+  <button type="button" data-go="prev" aria-label="Previous slide">&lsaquo; Back</button>
+  <span class="bayes-piecebar__title"></span>
+  <button type="button" data-go="next" aria-label="Next slide">Next slide &rsaquo;</button>
+</div>
+<script>
+// ---------------------------------------------------------------------------
+// FULL-SCREEN PIECES. A slide with `background-iframe` and `data-piece="..."`
+// shows a live page under a thin bar with the slide's title and two buttons.
+// The buttons matter: once someone clicks inside the page, the arrow keys go
+// to the page, and the deck would be stuck on that slide.
+// ---------------------------------------------------------------------------
+(function () {
+  var bar = document.querySelector(".bayes-piecebar");
+  if (!bar) return;
+  function sync() {
+    var s = Reveal.getCurrentSlide();
+    var name = s && s.getAttribute("data-piece");
+    document.body.classList.toggle("bayes-piece", !!name);
+    bar.querySelector(".bayes-piecebar__title").textContent = name || "";
+  }
+  bar.addEventListener("click", function (e) {
+    var go = e.target.getAttribute && e.target.getAttribute("data-go");
+    if (go === "prev") Reveal.prev();
+    if (go === "next") Reveal.next();
+    window.focus();
+  });
+  // The pieces hand the deck's keys back (see the top of each explainer).
+  window.addEventListener("message", function (e) {
+    var go = e.data && e.data.bayesDeck;
+    if (!document.body.classList.contains("bayes-piece")) return;
+    if (go === "next") Reveal.next();
+    if (go === "prev") Reveal.prev();
+    if (go) window.focus();
+  });
+  function start() {
+    if (!window.Reveal || !Reveal.isReady || !Reveal.isReady()) return setTimeout(start, 150);
+    Reveal.on("slidechanged", sync); sync();
+  }
+  start();
+})();
+</script>
+

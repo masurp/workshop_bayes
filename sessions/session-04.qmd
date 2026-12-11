@@ -1,0 +1,109 @@
+---
+pagetitle: "Session 4 · Arbitrary decisions"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+{{< route variant="bar" active="4" >}}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Session 4 of 5 · Day 2
+:::
+
+# Arbitrary decisions
+
+::: {.bayes-lede}
+The central notion of multiverse-style methods is that the included alternatives are arbitrary or equally reasonable. This session asks how to evaluate that.
+:::
+:::
+
+{{< procedure active="1" >}}
+
+<div style="height:3rem"></div>
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SESSION
+:::
+
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-4)"}
+::: {.bayes-lecture__meta}
+45 minutes
+:::
+## Arbitrary decisions
+
+There is little guidance or consensus on how to evaluate arbitrariness. We introduce the framework by Del Giudice and Gangestad (2021), which distinguishes decisions of principled equivalence (type E), principled non-equivalence (type N) and uncertainty (type U). From this follow two different uses of the method: obtaining robust estimates of an effect of interest, which is confirmatory and allows inference tests, and exposing the impact of hidden degrees of freedom, which is exploratory and descriptive. An example from a replication study (Masur & Ranzini, 2025) shows both side by side.
+
+{{< deck file="04_arbitrary-decisions" base="../" >}}
+:::
+
+::: {.bayes-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- classify analytical decisions as type E, type N or type U
+- decide which types of decisions may enter a multiverse, depending on its purpose
+- explain when inference tests on a specification curve are appropriate and when they are not
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE EXERCISE
+:::
+
+::: {.bayes-card style="--bayes-accent:var(--bayes-play)"}
+::: {.bayes-card__label}
+Exercise II · 60 minutes · R
+:::
+### Multiverse analysis with specr
+You run a complete specification curve analysis on data from an experiment on social norms and self-disclosure: setup, estimation, visualization, summary and inference.
+:::
+
+[Open the exercise](../exercises/exercise-02.qmd){.bayes-cta}
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+READINGS
+:::
+
+::: {.bayes-cards .bayes-cards--2}
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### A traveler's guide to the multiverse
+Promises, pitfalls, and the framework for evaluating analytic decisions.
+
+::: {.bayes-card__cite}
+Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the multiverse: Promises, pitfalls, and a framework for the evaluation of analytic decisions. *Advances in Methods and Practices in Psychological Science, 4*(1). <https://doi.org/10.1177/2515245920954925>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Privacy calculus, privacy paradox, and context collapse
+The replication from which the example in this session is taken.
+
+::: {.bayes-card__cite}
+Masur, P. K., & Ranzini, G. (2025). Privacy calculus, privacy paradox, and context collapse: A replication of three key studies in communication privacy research. *Journal of Communication*. <https://doi.org/10.1093/joc/jqaf007>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="4" >}}
+
+:::

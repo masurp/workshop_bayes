@@ -1,0 +1,130 @@
+# =============================================================================
+# Helper functions shared by the decks and the exercises.
+#
+#   posterior_grid()        prior x likelihood on a grid, normalized
+#   beta_binomial_update()  the conjugate update of the coin toss
+#   bayes_rule()            Bayes' theorem for a binary hypothesis and test
+#   hdi_of_icdf()           highest density interval of a known distribution
+#   metropolis_islands()    King Markov's travel route (McElreath, 2020)
+#   load_norms()            the experiment data, with the two mean indices
+#   plot_prior_post()       prior and posterior draws of one parameter
+#
+# The first five are pure functions and are tested in tests/testthat/.
+# =============================================================================
+
+# Posterior on a grid. `prior` and `likelihood` are evaluated at the same
+# parameter values. Returns a data frame in which each of the three columns
+# sums to 1, so that they can be drawn on one scale.
+posterior_grid <- function(theta, prior, likelihood) {
+  if (length(theta) == 0) stop("`theta` must not be empty.")
+  if (length(prior) != length(theta) || length(likelihood) != length(theta)) {
+    stop("`theta`, `prior` and `likelihood` must have the same length.")
+  }
+  if (anyNA(prior) || anyNA(likelihood)) stop("`prior` and `likelihood` must not contain NA.")
+  if (any(prior < 0) || any(likelihood < 0)) stop("`prior` and `likelihood` must not be negative.")
+  joint <- prior * likelihood
+  if (sum(joint) == 0) stop("Prior and likelihood do not overlap: the posterior is undefined.")
+  data.frame(
+    theta      = theta,
+    prior      = prior / sum(prior),
+    likelihood = likelihood / sum(likelihood),
+    posterior  = joint / sum(joint)
+  )
+}
+
+# Beta(a, b) prior and y successes in n trials give a Beta(y + a, n - y + b)
+# posterior. Returns the two shape parameters.
+beta_binomial_update <- function(a, b, y, n) {
+  if (any(c(a, b) <= 0)) stop("`a` and `b` must be positive.")
+  if (y < 0 || n < 0 || y > n) stop("`y` must lie between 0 and `n`.")
+  c(shape1 = a + y, shape2 = b + n - y)
+}
+
+# P(H | positive test) from the prevalence P(H), the sensitivity
+# P(positive | H) and the specificity P(negative | not H).
+bayes_rule <- function(prevalence, sensitivity, specificity) {
+  args <- c(prevalence, sensitivity, specificity)
+  if (anyNA(args) || any(args < 0) || any(args > 1)) {
+    stop("All three arguments must be probabilities between 0 and 1.")
+  }
+  true_pos  <- prevalence * sensitivity
+  false_pos <- (1 - prevalence) * (1 - specificity)
+  if (true_pos + false_pos == 0) stop("A positive test is impossible with these values.")
+  true_pos / (true_pos + false_pos)
+}
+
+# Highest density interval of a distribution with a known quantile function
+# (Kruschke, 2015; code after Kurz, 2023). `name` is the quantile function,
+# for example qbeta, and `...` are its parameters.
+hdi_of_icdf <- function(name, width = .95, tol = 1e-8, ...) {
+  if (width <= 0 || width >= 1) stop("`width` must lie between 0 and 1.")
+  incredible_mass <- 1.0 - width
+  interval_width <- function(low_tail_prob, name, width, ...) {
+    name(width + low_tail_prob, ...) - name(low_tail_prob, ...)
+  }
+  opt_info <- optimize(interval_width, c(0, incredible_mass),
+                       name = name, width = width, tol = tol, ...)
+  hdi_lower_tail_prob <- opt_info$minimum
+  c(name(hdi_lower_tail_prob, ...), name(width + hdi_lower_tail_prob, ...))
+}
+
+# King Markov's travel route: a Metropolis algorithm on a ring of islands whose
+# relative population sizes are 1, 2, ..., n_islands (McElreath, 2020, ch. 9).
+# Returns the island he is on in each week.
+metropolis_islands <- function(num_weeks, n_islands = 10, start = 10) {
+  if (num_weeks < 1) stop("`num_weeks` must be at least 1.")
+  if (start < 1 || start > n_islands) stop("`start` must be one of the islands.")
+  positions <- rep(0, num_weeks)
+  current <- start
+  for (i in seq_len(num_weeks)) {
+    # record current position
+    positions[i] <- current
+    # flip coin to generate proposal
+    proposal <- current + sample(c(-1, 1), size = 1)
+    # now make sure he loops around the archipelago
+    if (proposal < 1) proposal <- n_islands
+    if (proposal > n_islands) proposal <- 1
+    # move?
+    prob_move <- proposal / current
+    current <- ifelse(runif(1) < prob_move, proposal, current)
+  }
+  positions
+}
+
+# The experiment by Masur, DiFranzo & Bazarova (2021) with the two mean indices
+# used throughout the workshop, standardized across the full sample.
+load_norms <- function(path = here::here("data", "norm-experiment.csv")) {
+  d <- utils::read.csv(path, header = TRUE, na.strings = "NA")
+  d$perceptions <- rowMeans(d[grep("^ESL_NOR_", names(d))])
+  d$behavior    <- rowMeans(d[grep("^ESL_BEH_", names(d))])
+  d$perceptions_std <- as.vector(scale(d$perceptions))
+  d$behavior_std    <- as.vector(scale(d$behavior))
+  tibble::as_tibble(d[c("id", "norm", "profile", "perceptions", "behavior",
+                        "perceptions_std", "behavior_std")])
+}
+
+# Prior and posterior draws of one parameter as overlapping densities. The
+# model must have been fitted with sample_prior = TRUE.
+plot_prior_post <- function(model, effect) {
+  effect <- rlang::as_name(rlang::enquo(effect))
+  post <- posterior::as_draws_df(model)
+  prior_name <- if (effect %in% c("b_Intercept", "Intercept")) "prior_Intercept" else
+    if (startsWith(effect, "b_")) {
+      specific <- paste0("prior_", effect)
+      if (specific %in% names(post)) specific else "prior_b"
+    } else paste0("prior_", effect)
+  if (!prior_name %in% names(post)) {
+    stop("No prior draws for `", effect, "`. Fit the model with sample_prior = TRUE.")
+  }
+  draws <- rbind(
+    data.frame(value = post[[effect]],     type = "posterior"),
+    data.frame(value = post[[prior_name]], type = "prior")
+  )
+  draws$type <- factor(draws$type, levels = c("prior", "posterior"))
+  ggplot2::ggplot(draws, ggplot2::aes(x = value, fill = type, colour = type)) +
+    ggplot2::geom_density(alpha = .55, linewidth = .4) +
+    scale_fill_bayes_trio() +
+    scale_colour_bayes_trio() +
+    ggplot2::scale_y_continuous(NULL, breaks = NULL) +
+    ggplot2::labs(x = expression(theta), fill = NULL, colour = NULL)
+}

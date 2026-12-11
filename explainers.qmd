@@ -1,0 +1,53 @@
+---
+pagetitle: "Explainers"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-eyebrow}
+Explainers
+:::
+
+# Interactive explainers {.bayes-h1}
+
+::: {.bayes-lede}
+Some of the concepts in this workshop are easier to understand when you can
+change something and see what happens. The explainers run in your browser, so
+there is nothing to install. Use them during the session, or later when a
+concept is still unclear.
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="explainers/forking-paths/index.html" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Session 2 · Forking paths</div>
+  <h3>The garden of forking paths</h3>
+  <p>One dataset and four decisions: subset, model, estimation, imputation. Walk a path through the garden and see how many other paths lead to other results.</p>
+</a>
+<a class="bayes-toolcard" href="explainers/false-positives/index.html" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Session 2 · Undisclosed flexibility</div>
+  <h3>How flexibility creates false positives</h3>
+  <p>There is no effect in the data. Switch on researcher degrees of freedom, one at a time, and watch the share of "significant" studies rise above 5%.</p>
+</a>
+<a class="bayes-toolcard" href="explainers/specification-universe/index.html" style="--bayes-accent:var(--bayes-era-3)">
+  <div class="bayes-toolcard__wk">Session 3 · The formal problem</div>
+  <h3>A universe of specifications</h3>
+  <p>All possible specifications, the valid ones, the non-redundant ones, and the few that end up in a paper, for one researcher and for two who disagree.</p>
+</a>
+<a class="bayes-toolcard" href="explainers/curve-builder/index.html" style="--bayes-accent:var(--bayes-era-3)">
+  <div class="bayes-toolcard__wk">Session 3 · The method</div>
+  <h3>Build a specification curve</h3>
+  <p>Add and remove analytical choices and see the specification curve and its choice panel change. The same picture <code>plot()</code> draws in specr.</p>
+</a>
+<a class="bayes-toolcard" href="explainers/explosion/index.html" style="--bayes-accent:var(--bayes-era-5)">
+  <div class="bayes-toolcard__wk">Session 5 · Pitfalls</div>
+  <h3>Combinatorial explosion</h3>
+  <p>Every additional choice multiplies the number of specifications. Count them, and see how small the share of justified specifications becomes.</p>
+</a>
+```
+:::
+
+:::

@@ -1,0 +1,100 @@
+---
+pagetitle: "Preparation"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Before the workshop
+:::
+
+# Preparation
+
+::: {.bayes-lede}
+As we will run practical analyses in R, prior programming experience in R and
+familiarity with RStudio is an asset. This page lists what I expect you to
+have installed and to know.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+FOR THIS WORKSHOP, I EXPECT YOU
+:::
+
+1.  **to have R and RStudio installed.** You need R 4.1 or newer. If you
+    haven't done so yet, have a look at this
+    [getting started](https://github.com/ccs-amsterdam/r-course-material/blob/master/tutorials/R_basics_1_getting_started.md)
+    tutorial, which walks you through the installation and helps you get some
+    first hands-on experience using R.
+
+2.  **to have some basic knowledge of R and particularly data wrangling
+    skills** (at best, some knowledge about the `tidyverse`). If this is still
+    new to you, we have several videos and tutorials on our
+    [R course material GitHub page](https://github.com/ccs-amsterdam/r-course-material)
+    that can help you get started. I would suggest checking out the
+    tutorials on transforming, summarizing, visualizing and reshaping data in
+    the "data wrangling with the tidyverse" category.
+
+3.  **to have some basic knowledge of regression models** (e.g., linear
+    regression, logistic regression, multilevel linear regression).
+
+::: {.bayes-note .bayes-note--trap}
+::: {.bayes-note__label}
+NOTE
+:::
+The workshop will not provide an introduction to R.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+PACKAGES
+:::
+
+Please install the R package `specr`, which we will use to run multiverse
+analyses, together with the other packages the exercises use:
+
+```r
+install.packages(c("specr", "tidyverse", "psych", "texreg",
+                   "ggridges", "lavaan", "lme4"))
+```
+
+The workshop uses `specr` version 1.1.0 or newer, which introduced
+`infer_curve()` for inference on the specification curve. You can check your
+version, and whether everything works, with these four lines:
+
+```r
+library(specr)
+packageVersion("specr")     # should be 1.1.0 or higher
+
+specs <- setup(data = example_data, x = "x1", y = "y1", model = "lm")
+plot(specr(specs))          # a plot with a single specification
+```
+
+::: {.bayes-note}
+::: {.bayes-note__label}
+IF YOU USED THE DEVELOPMENT VERSION 1.0.1
+:::
+The function `boot_null()` of the development version 1.0.1 was removed in
+version 1.1.0. It produced *p*-values that were too small. Please update, use
+`infer_curve()` instead, and recompute any results obtained with `boot_null()`.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+DATA
+:::
+
+Nothing to download beforehand. The exercises use two datasets that are part
+of this site (see [Licence & citation](license.qmd) for their sources) and the
+`example_data` that comes with `specr`. Each exercise page says how to load
+its data.
+:::
+
+:::

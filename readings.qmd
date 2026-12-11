@@ -1,0 +1,74 @@
+---
+pagetitle: "Readings"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+The literature behind the workshop
+:::
+
+# Readings
+
+::: {.bayes-lede}
+All references used in the slides and exercises, grouped by what they are
+for. None of them has to be read before the workshop. If you read only two,
+read Simonsohn et al. (2020) and Del Giudice and Gangestad (2021).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE PROBLEM: FLEXIBILITY IN DATA ANALYSIS
+:::
+
+- Gelman, A., & Loken, E. (2014). The statistical crisis in science. *American Scientist, 102*(6), 460–465. <https://doi.org/10.1511/2014.111.460>
+- Silberzahn, R., Uhlmann, E. L., Martin, D. P., Anselmi, P., Aust, F., Awtrey, E., ... & Nosek, B. A. (2018). Many analysts, one data set: Making transparent how variations in analytic choices affect results. *Advances in Methods and Practices in Psychological Science, 1*(3), 337–356. <https://doi.org/10.1177/2515245917747646>
+- Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-positive psychology: Undisclosed flexibility in data collection and analysis allows presenting anything as significant. *Psychological Science, 22*(11), 1359–1366. <https://doi.org/10.1177/0956797611417632>
+- Aczel, B., Szaszi, B., Clelland, H. T., Kovacs, M., Holzmeister, F., van Ravenzwaaij, D., ... & Nosek, B. A. (2026). Investigating the analytical robustness of the social and behavioural sciences. *Nature*. <https://doi.org/10.1038/s41586-025-09844-9>
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE METHOD: MULTIVERSE AND SPECIFICATION CURVE ANALYSIS
+:::
+
+- Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W. (2016). Increasing transparency through a multiverse analysis. *Perspectives on Psychological Science, 11*(5), 702–712. <https://doi.org/10.1177/1745691616658637>
+- Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour, 4*, 1208–1214. <https://doi.org/10.1038/s41562-020-0912-z>
+- Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the multiverse: Promises, pitfalls, and a framework for the evaluation of analytic decisions. *Advances in Methods and Practices in Psychological Science, 4*(1). <https://doi.org/10.1177/2515245920954925>
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+APPLICATIONS
+:::
+
+- Orben, A., & Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use. *Nature Human Behaviour, 3*(2), 173–182. <https://doi.org/10.1038/s41562-018-0506-1>
+- Masur, P. K. (2023). Understanding the effects of conceptual and analytical choices on 'finding' the privacy paradox: A specification curve analysis of large-scale survey data. *Information, Communication & Society, 26*(3), 584–602. <https://doi.org/10.1080/1369118X.2021.1963460>
+- Masur, P. K., & Ranzini, G. (2025). Privacy calculus, privacy paradox, and context collapse: A replication of three key studies in communication privacy research. *Journal of Communication*. <https://doi.org/10.1093/joc/jqaf007>
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+SOFTWARE AND DATA
+:::
+
+- Masur, P. K., & Scharkow, M. (2020). *specr: Conducting and visualizing specification curve analyses* (Version 1.1.0) [R package]. <https://CRAN.R-project.org/package=specr>
+- Masur, P. K., DiFranzo, D. J., & Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. *PLOS ONE, 16*(7), e0254670. <https://doi.org/10.1371/journal.pone.0254670>
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+FURTHER MATERIAL
+:::
+
+- McElreath, R. (2023). *Statistical Rethinking 2023: Horoscopes* [Video]. YouTube. <https://www.youtube.com/watch?v=qwF-st2NGTU>
+- Eisenberg, L. (2018). *The tree of life*. <https://www.evogeneao.com/en>
+- The [website of specr](https://masurp.github.io/specr/) has several extra tutorials, for example on parallelization, on inference, and on incorporating structural equation models, multilevel models and Bayesian estimation.
+:::
+
+:::

@@ -1,0 +1,77 @@
+/* ============================================================================
+   Shared look of the explainers.
+
+   An explainer is a self-contained page that the site and the decks embed in
+   an iframe. An iframe cannot inherit the parent's CSS variables, so this file
+   carries its own copy of the palette from assets/_bayes-components.scss and
+   assets/_bayes-workshop.scss. When a token changes there, change it here.
+
+   Light by default; `?dark` in the address (or class="dark" on <body>) gives
+   the dark ground used on {.dark} slides. shared/base.js sets the class.
+
+   The three update colours (--prior, --lik, --post) mean prior, likelihood
+   and posterior, as in every figure of the workshop. Do not use them for
+   anything else.
+   ========================================================================= */
+@import url("../../assets/fonts/fonts.css");
+
+:root{
+  --ink:#1a1a17; --ink-2:#3a3a34; --ink-3:#5a5a52; --muted:#7a7a70; --faint:#9a9a90;
+  --hair:#e7e3d9; --border:#e0dcd0; --surface:#ffffff; --strip:#f2f0ea; --paper:#faf8f4;
+  --accent:#a81132; --accent-deep:#800121; --accent-tint:#fae7e7;
+  --play:#1d7480; --play-tint:#e2f1f2;
+  --prior:#8a8a80; --lik:#2f74b5; --post:#a81132;
+  --era-1:#ce646a; --era-2:#bd5059; --era-3:#ac3e49; --era-4:#96323c; --era-5:#7f2630;
+  --font:"Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body:"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-sm:7px; --r-md:9px; --r-lg:12px;
+}
+body.dark{
+  --ink:#f2e6e6; --ink-2:#e2cdcd; --ink-3:#d8b2b2; --muted:#b98989; --faint:#a97879;
+  --hair:#613436; --border:#613436; --surface:#492123; --strip:#492123; --paper:#381819;
+  --accent:#f17d83; --accent-deep:#ffa4a6; --accent-tint:#552528;
+  --play:#6fc3cc; --play-tint:#1e3c40;
+  --prior:#b8b0a8; --lik:#7fb4e6; --post:#f17d83;
+}
+*{box-sizing:border-box}
+html,body{margin:0; height:100%}
+body{font-family:var(--body); background:var(--paper); color:var(--ink);
+     -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent}
+body.embedded{background:transparent}   /* inside a deck: the slide is the ground */
+h1,h2,h3,.kick,.num,button,label,.chip{font-family:var(--font)}
+svg text{font-family:var(--font); fill:var(--ink)}
+code,.mono{font-family:var(--mono)}
+
+/* the header every tool page starts with */
+.head{padding:16px 22px 6px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+.kick{font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent)}
+.task{font-size:15px; font-weight:700; color:var(--ink-2)}
+.lede{padding:0 22px 10px; max-width:70ch; font-size:14px; line-height:1.55; color:var(--ink-3)}
+
+/* controls */
+button, .btn{
+  font-size:13px; font-weight:700; padding:.5rem .85rem; border-radius:var(--r-sm);
+  border:1px solid var(--border); background:var(--surface); color:var(--ink-2); cursor:pointer;
+}
+button:hover{border-color:var(--accent); color:var(--accent)}
+button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+button.primary:hover{background:var(--accent-deep); color:#fff}
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.chip{
+  display:inline-flex; align-items:center; gap:.4rem; font-size:12.5px; font-weight:500;
+  padding:.36rem .7rem; border-radius:999px; border:1px solid var(--border);
+  background:var(--surface); color:var(--ink-2); cursor:pointer; user-select:none;
+}
+.chip.on{background:var(--accent-tint); border-color:var(--accent); color:var(--accent-deep); font-weight:700}
+body.dark .chip.on{color:var(--ink)}
+.panel{background:var(--surface); border:1px solid var(--hair); border-radius:var(--r-lg)}
+.num{font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.note{font-size:12.5px; line-height:1.5; color:var(--muted)}
+.lab{font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+
+/* step counter of the click-through explainers (shared/stepnav.js) */
+.step{font-size:11px; fill:var(--faint)}
+.stepnav{cursor:pointer}
+.fade{transition:opacity .45s ease}
+.hid{opacity:0; pointer-events:none}
