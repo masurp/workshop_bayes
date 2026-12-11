@@ -105,6 +105,17 @@ test("shapeDensity: three shapes, each integrating to 1, unknown shape rejected"
   assert.throws(() => M.shapeDensity("round", G, 0, 1), /unknown shape: round/);
 });
 
+test("shapeDensity: the returned density itself integrates to 1 (not only its shares)", () => {
+  // Invariant: "normalised on that grid". A plain Riemann sum of density * step
+  // (step .001) must give 1; massBetween divides by the total, so it could not
+  // reveal an unnormalised density.
+  const h = G[1] - G[0];
+  for (const s of M.SHAPES) {
+    const d = M.shapeDensity(s, G, 0.4, 0.1);
+    close(d.reduce((acc, v) => acc + v * h, 0), 1, 1e-6, s);
+  }
+});
+
 /* ---------- HDI ---------- */
 
 test("hdi: water level on a 5-point grid, by hand", () => {
@@ -210,6 +221,19 @@ test("eti: uniform density by hand", () => {
   close(e2[1], 0.75, 1e-9);
 });
 
+test("quantile: inverse of the cumulative integral, smallest x with F(x) >= p", () => {
+  // grid 0..3, density 1, 0, 0, 1: trapezoid cells .5, 0, .5, so F = 0, .5, .5, 1 (total 1).
+  // F(x) reaches .5 first at x = 1, the left end of the empty gap (definition: inf{x: F(x) >= p}).
+  const g = [0, 1, 2, 3], d = [1, 0, 0, 1];
+  close(M.quantile(g, d, 0.5), 1, 1e-12);
+  // inside a cell F is interpolated linearly between its grid values (the documented rule;
+  // the exact trapezoid inverse would give .5 here, the difference is O(step)):
+  // F(0) = 0, F(1) = .5, so F = .375 lies 3/4 of the way -> x = .75
+  close(M.quantile(g, d, 0.375), 0.75, 1e-12);
+  // flat density: F(x) = x / 3 on 0..3 -> quantile(.9) = 2.7
+  close(M.quantile([0, 1, 2, 3], [1, 1, 1, 1], 0.9), 2.7, 1e-12);
+});
+
 /* ---------- mass ---------- */
 
 test("massBetween: textbook areas of the standard normal", () => {
@@ -226,6 +250,13 @@ test("massBetween: between grid points, by hand", () => {
   close(M.massBetween([0, 1, 2], [0.5, 0.5, 0.5], 0.25, 1.5), 0.625, 1e-12);
   // triangle 0, 1, 0 on 0, 1, 2: area up to .5 is .5 * .5 * .5 = .125
   close(M.massBetween([0, 1, 2], [0, 1, 0], 0, 0.5), 0.125, 1e-12);
+});
+
+test("massBetween: a limit one floating-point step below the last grid point", () => {
+  // grid 0, 1/3, 2/3, 1 with density 1 (area 1). The limit 0.9999999999999999 is below
+  // the last point, so the share is 1 up to 1e-15 (not NaN from indexing past the grid).
+  const g = M.makeGrid(0, 1, 4), d = [1, 1, 1, 1];
+  close(M.massBetween(g, d, 0, 0.9999999999999999), 1, 1e-12);
 });
 
 test("massBetween: limits in the wrong order", () => {
@@ -253,6 +284,15 @@ test("pd: N(1.645, 1) is 95% positive, N(-1.645, 1) is 95% negative", () => {
   close(other.pd, 0.975, 1e-4);
   assert.equal(other.direction, "negative");
   assert.throws(() => M.pd(G, Z, NaN), /null value must be a finite number/);
+});
+
+test("pd: a null value outside the grid puts all mass on one side", () => {
+  // N(0, 1) lies completely above -100 and completely below 100 (grid is -8..8)
+  const lowNull = M.pd(G, Z, -100), highNull = M.pd(G, Z, 100);
+  close(lowNull.pd, 1, 1e-12);
+  assert.equal(lowNull.direction, "positive");
+  close(highNull.pd, 1, 1e-12);
+  assert.equal(highNull.direction, "negative");
 });
 
 test("pFromPd: p = 2 * (1 - pd)", () => {
