@@ -168,3 +168,22 @@ details.bayes-solution > summary + * { margin-top: .9rem; }
   .bayes-proc__step[data-op]::after { top: auto; bottom: -2rem; right: 50%; transform: translateX(50%); }
   .bayes-routebar__t { display: none; }
 }
+
+/* -------------------------------------------------------- explainer icons */
+/* A small ggplot per explainer (R/make-explainer-icons.R), in the update
+   colours. Four classes, to beat the gallery frame for images under /img/. */
+.bayes-toolcard__icon {
+  float: right; width: 56px; height: 56px; margin: -4px -6px 4px 12px;
+}
+.bayes-page .bayes-toolgrid .bayes-toolcard__icon img {
+  display: block; width: 100%; height: 100%; border: 0; border-radius: 0;
+}
+.bayes-page .bayes-toolgrid .bayes-toolcard__icon img.bayes-icon--dark { display: none; }
+body.quarto-dark .bayes-page .bayes-toolgrid .bayes-toolcard__icon img.bayes-icon--light { display: none; }
+body.quarto-dark .bayes-page .bayes-toolgrid .bayes-toolcard__icon img.bayes-icon--dark  { display: block; }
+
+/* The band is dark in both colour schemes, so it always shows the dark set. */
+.bayes-play-icons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.bayes-page .bayes-play-band .bayes-play-icons img {
+  width: 44px; height: 44px; border: 0; border-radius: 0; display: block;
+}

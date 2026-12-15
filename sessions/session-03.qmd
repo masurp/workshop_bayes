@@ -67,11 +67,13 @@ EXPLAINERS
 ::: {.bayes-toolgrid}
 ```{=html}
 <a class="bayes-toolcard" href="../explainers/posterior-summaries/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/posterior-summaries-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/posterior-summaries-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>Summarizing a posterior</h3>
   <p>Equal-tailed interval, HDI, ROPE and probability of direction, all on one posterior that you can reshape.</p>
 </a>
 <a class="bayes-toolcard" href="../explainers/sequential-updating/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/sequential-updating-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/sequential-updating-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>Yesterday's posterior is today's prior</h3>
   <p>Add data in batches and see how each posterior becomes the prior of the next step.</p>

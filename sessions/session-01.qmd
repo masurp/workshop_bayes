@@ -83,11 +83,13 @@ EXPLAINERS
 ::: {.bayes-toolgrid}
 ```{=html}
 <a class="bayes-toolcard" href="../explainers/belief-geometry/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-1)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/belief-geometry-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/belief-geometry-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>The geometry of changing beliefs</h3>
   <p>A population as a square: prevalence, sensitivity and specificity cut it into four areas, and the posterior is a ratio of two of them.</p>
 </a>
 <a class="bayes-toolcard" href="../explainers/coin-update/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-1)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/coin-update-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/coin-update-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>Updating a belief about a coin</h3>
   <p>Choose a prior, toss the coin, and watch prior, likelihood and posterior change with every toss.</p>

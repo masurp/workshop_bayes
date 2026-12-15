@@ -88,6 +88,7 @@ EXPLAINER
 ::: {.bayes-toolgrid}
 ```{=html}
 <a class="bayes-toolcard" href="../explainers/partial-pooling/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-4)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/partial-pooling-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/partial-pooling-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>Complete, no and partial pooling</h3>
   <p>Group estimates under three models, and how much each group shrinks towards the overall mean.</p>

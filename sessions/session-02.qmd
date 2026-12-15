@@ -83,16 +83,19 @@ EXPLAINERS
 ::: {.bayes-toolgrid}
 ```{=html}
 <a class="bayes-toolcard" href="../explainers/sampling/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/sampling-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/sampling-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>From samples to a distribution</h3>
   <p>Draw samples from a distribution and see how their histogram approaches its shape, mean and intervals.</p>
 </a>
 <a class="bayes-toolcard" href="../explainers/king-markov/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/king-markov-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/king-markov-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>King Markov and the Metropolis algorithm</h3>
   <p>Follow the king from island to island and see how a simple rule makes the visits proportional to the population.</p>
 </a>
 <a class="bayes-toolcard" href="../explainers/chains/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/chains-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/chains-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>Good chains, bad chains</h3>
   <p>What trace plots, R-hat and the effective sample size look like when chains mix well and when they do not.</p>

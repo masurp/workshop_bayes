@@ -71,6 +71,9 @@ ignore the script.
   page and the session pages are drawn with ggplot by
   `Rscript R/make-procedure-figures.R` (light and dark versions in
   `assets/img/procedure/`).
+- **Explainer icons:** the small icons on the explainer cards are drawn by
+  `Rscript R/make-explainer-icons.R` (light and dark versions in
+  `assets/img/explainers/`).
 - **Exercises:** the R scripts in `exercises/files/` are generated from the
   exercise pages. After changing a page, run
   `Rscript _scripts/make-exercise-scripts.R`.

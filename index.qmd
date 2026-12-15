@@ -80,6 +80,10 @@ beforehand is on the [preparation page](setup.qmd).
 <div>
 ### Explainers {.bayes-play-title}
 Eight small interactive pages on the concepts that are hardest to see on a slide, among them the geometry of Bayes' theorem, the coin toss, King Markov's journey, and partial pooling. They run in your browser.
+
+```{=html}
+<div class="bayes-play-icons"><img src="assets/img/explainers/belief-geometry-dark.png" alt=""><img src="assets/img/explainers/coin-update-dark.png" alt=""><img src="assets/img/explainers/sampling-dark.png" alt=""><img src="assets/img/explainers/king-markov-dark.png" alt=""><img src="assets/img/explainers/chains-dark.png" alt=""><img src="assets/img/explainers/posterior-summaries-dark.png" alt=""><img src="assets/img/explainers/sequential-updating-dark.png" alt=""><img src="assets/img/explainers/partial-pooling-dark.png" alt=""></div>
+```
 </div>
 [Open the explainers →](explainers.qmd)
 :::
