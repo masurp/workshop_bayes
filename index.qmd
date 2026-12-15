@@ -48,8 +48,12 @@ THE IDEA: THREE PARTS, IN EVERY SESSION
 
 ::: {.bayes-caption}
 Every Bayesian analysis combines a prior belief about a parameter with the
-data, and the result is a posterior belief. You will meet these three parts in
-every session and exercise, in the same three colours.
+data, and the result is a posterior belief. The figures show this for the coin
+toss of Session 1: a broad prior about the probability of heads, seven heads in
+ten tosses, and a posterior that lies between both and is narrower than either.
+You will meet these three parts in every session and exercise, always in the
+same three colours: grey for the prior, blue for the data, crimson for the
+posterior.
 :::
 :::
 

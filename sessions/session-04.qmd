@@ -21,7 +21,7 @@ The complete workflow for regression models in brms, from a single predictor to 
 :::
 :::
 
-{{< procedure active="1,2,3" >}}
+{{< procedure active="1,2,3" base="../" >}}
 
 <div style="height:3rem"></div>
 

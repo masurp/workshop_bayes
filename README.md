@@ -67,6 +67,10 @@ ignore the script.
   loads the packages, the figure theme and the helper functions for all decks.
 - **Models:** the models shown in several decks are defined once, in
   `R/models.R`.
+- **Prior, data, posterior figures:** the three small figures on the home
+  page and the session pages are drawn with ggplot by
+  `Rscript R/make-procedure-figures.R` (light and dark versions in
+  `assets/img/procedure/`).
 - **Exercises:** the R scripts in `exercises/files/` are generated from the
   exercise pages. After changing a page, run
   `Rscript _scripts/make-exercise-scripts.R`.

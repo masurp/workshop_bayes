@@ -21,7 +21,7 @@ A positive rapid test, a coin toss, and Bayes' theorem in between: how beliefs c
 :::
 :::
 
-{{< procedure active="1,2,3" >}}
+{{< procedure active="1,2,3" base="../" >}}
 
 <div style="height:3rem"></div>
 

@@ -21,7 +21,7 @@ What we have learned, what speaks for and against the Bayesian framework, and wh
 :::
 :::
 
-{{< procedure active="1,2,3" >}}
+{{< procedure active="1,2,3" base="../" >}}
 
 <div style="height:3rem"></div>
 

@@ -42,14 +42,17 @@ local SESSIONS = {
 -- The update that every session returns to: prior -> data -> posterior.
 local STEPS = {
   { n = '1', key = 'prior',     label = 'Prior',
-    fn = 'p(θ)',
-    note = 'what we believe about the parameter before seeing the data' },
+    fn = 'p(θ)', op = '×',
+    note = 'what we believe about the parameter before seeing the data',
+    alt = 'A broad grey distribution over the probability of heads, centred on .5.' },
   { n = '2', key = 'data',      label = 'Data',
-    fn = 'p(D | θ)',
-    note = 'the likelihood: how plausible the data are for each parameter value' },
+    fn = 'p(D | θ)', op = '∝',
+    note = 'the likelihood: how plausible the data are for each parameter value',
+    alt = 'Ten coin tosses shown as dots, seven of them filled for heads, above a blue likelihood curve that peaks at .7.' },
   { n = '3', key = 'posterior', label = 'Posterior',
     fn = 'p(θ | D)',
-    note = 'the updated belief, which we summarize to draw inferences' }
+    note = 'the updated belief, which we summarize to draw inferences',
+    alt = 'A narrower crimson distribution between the dashed prior and likelihood, with its 95% highest density interval as a bar underneath.' }
 }
 
 local function opt(kwargs, name, default)
@@ -131,13 +134,22 @@ local function procedure(args, kwargs)
   local spec = opt(kwargs, 'active', nil)
   local on = spec and active_set(spec) or { true, true, true }
   local note = opt(kwargs, 'note', nil)
+  local base = opt(kwargs, 'base', '')
   local parts = {}
   for i, s in ipairs(STEPS) do
+    local img = base .. 'assets/img/procedure/' .. s.key
     table.insert(parts, table.concat({
-      '<div class="bayes-proc__step', on[i] and ' is-on' or '', '">',
+      '<div class="bayes-proc__step bayes-proc__step--', s.key, on[i] and ' is-on' or '', '"',
+      s.op and (' data-op="' .. s.op .. '"') or '', '>',
+      '<div class="bayes-proc__head">',
       '<span class="bayes-proc__n">', s.n, '</span>',
       '<span class="bayes-proc__label">', s.label, '</span>',
       '<code class="bayes-proc__fn">', s.fn, '</code>',
+      '</div>',
+      '<div class="bayes-proc__fig">',
+      '<img class="bayes-proc__light" src="', img, '-light.png" alt="', s.alt, '" loading="lazy">',
+      '<img class="bayes-proc__dark" src="', img, '-dark.png" alt="', s.alt, '" loading="lazy">',
+      '</div>',
       '<span class="bayes-proc__note">', s.note, '</span>',
       '</div>'
     }))

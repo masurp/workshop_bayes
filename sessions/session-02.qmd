@@ -21,7 +21,7 @@ For most models the posterior cannot be computed exactly, but we can draw sample
 :::
 :::
 
-{{< procedure active="2,3" >}}
+{{< procedure active="2,3" base="../" >}}
 
 <div style="height:3rem"></div>
 

@@ -68,32 +68,53 @@ a.bayes-routebar__stop.is-here {
 /* ------------------------------------------------------------ the procedure */
 
 .bayes-proc {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem;
 }
+/* One card per term of Bayes' rule. The operator between two cards (× and ∝)
+   sits in the gap, so that the row reads as prior × likelihood ∝ posterior. */
 .bayes-proc__step {
   position: relative;
-  display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; row-gap: .15rem;
-  align-items: baseline;
-  padding: .95rem 1.05rem 1rem;
+  display: flex; flex-direction: column; gap: .55rem;
+  padding: .95rem 1.05rem 1.05rem;
   background: var(--bayes-surface);
   border: 1px solid var(--bayes-hairline); border-radius: var(--bayes-r-lg);
-  opacity: .5;
+  border-top: 4px solid var(--bayes-step, var(--bayes-primary));
+  opacity: .55;
 }
-.bayes-proc__step.is-on {
-  opacity: 1; border: 2px solid var(--bayes-primary);
-  background: color-mix(in oklab, var(--bayes-primary) 6%, var(--bayes-surface));
+.bayes-proc__step--prior     { --bayes-step: var(--bayes-prior); }
+.bayes-proc__step--data      { --bayes-step: var(--bayes-lik); }
+.bayes-proc__step--posterior { --bayes-step: var(--bayes-post); }
+.bayes-proc__step.is-on { opacity: 1; }
+.bayes-proc__step[data-op]::after {
+  content: attr(data-op);
+  position: absolute; top: 50%; right: -1.6rem; transform: translateY(-50%);
+  width: 1rem; text-align: center;
+  /* the UI fonts have no ∝; KaTeX's math font has both operators */
+  font-family: KaTeX_Main, "Cambria Math", "STIX Two Math", serif;
+  font-size: 1.9rem; font-weight: 400; line-height: 1; color: var(--bayes-muted);
 }
+.bayes-proc__head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
 .bayes-proc__n {
-  grid-row: 1 / span 3; align-self: start;
-  font-size: 1.9rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
-  color: var(--bayes-primary);
+  font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--bayes-step);
 }
 .bayes-proc__label { font-size: 1.02rem; font-weight: 700; color: var(--bayes-ink); }
 .bayes-proc__fn {
-  justify-self: start; font-size: .78rem;
+  margin-left: auto; font-size: .78rem;
   background: var(--bayes-strip); color: var(--bayes-ink-2);
   padding: .1rem .4rem; border-radius: 5px;
 }
+/* The PNGs are drawn at 3.2 x 1.55in; reserving the ratio keeps the cards
+   from jumping while the lazy images load. */
+/* Four classes, to beat the gallery frame for images under /img/
+   (.bayes-page > .bayes-block img[src*="/img/"], three classes). */
+.bayes-page .bayes-proc .bayes-proc__fig img {
+  display: block; width: 100%; height: auto; aspect-ratio: 320 / 155;
+  border: 0; border-radius: 0;
+}
+.bayes-page .bayes-proc .bayes-proc__fig img.bayes-proc__dark { display: none; }
+body.quarto-dark .bayes-page .bayes-proc .bayes-proc__fig img.bayes-proc__light { display: none; }
+body.quarto-dark .bayes-page .bayes-proc .bayes-proc__fig img.bayes-proc__dark  { display: block; }
 .bayes-proc__note { font-size: .82rem; line-height: 1.45; color: var(--bayes-ink-3); }
 .bayes-proc__caption { margin-top: .55rem; font-size: .8rem; color: var(--bayes-muted); }
 
@@ -143,6 +164,7 @@ details.bayes-solution > summary + * { margin-top: .9rem; }
 
 @media (max-width: 900px) {
   .bayes-route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bayes-proc { grid-template-columns: 1fr; }
+  .bayes-proc { grid-template-columns: 1fr; gap: 2.4rem; }
+  .bayes-proc__step[data-op]::after { top: auto; bottom: -2rem; right: 50%; transform: translateX(50%); }
   .bayes-routebar__t { display: none; }
 }
