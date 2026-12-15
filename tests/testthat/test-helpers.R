@@ -27,7 +27,7 @@ test_that("bayes_rule rejects values that are not probabilities", {
 })
 
 test_that("beta_binomial_update follows the conjugate rule", {
-  # The coin toss of session 2: Beta(30, 30), 4 heads in 10 tosses
+  # The coin toss of session 1: Beta(30, 30), 4 heads in 10 tosses
   # gives Beta(4 + 30, 10 - 4 + 30) = Beta(34, 36).
   expect_equal(unname(beta_binomial_update(30, 30, 4, 10)), c(34, 36))
   # No data leaves the prior unchanged.

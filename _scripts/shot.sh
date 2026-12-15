@@ -3,7 +3,7 @@
 # so that no browser has to run on the laptop. The path is relative to the
 # project folder on the Studio (see studio.sh; sync or render first).
 #
-#   _scripts/shot.sh "_site/slides/02_basics.html#/3" out.png [width] [height]
+#   _scripts/shot.sh "_site/slides/01_basics.html#/3" out.png [width] [height]
 #   _scripts/shot.sh "explainers/coin-update/index.html" out.png 1100 560
 set -e
 DIR=${STUDIO_DIR:-projects/workshop-bayes}

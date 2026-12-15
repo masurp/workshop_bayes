@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 5 · HDIs, ROPEs, percentages"
+pagetitle: "Session 5 · Wrap up and conclusions"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,17 +11,17 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 5 of 9 · Day 2
+Session 5 of 5 · Day 2
 :::
 
-# HDIs, ROPEs, percentages
+# Wrap up and conclusions
 
 ::: {.bayes-lede}
-A posterior distribution contains everything we know about a parameter. This session is about how to summarize it and how to draw inferences from it.
+What we have learned, what speaks for and against the Bayesian framework, and where to go from here.
 :::
 :::
 
-{{< procedure active="3" >}}
+{{< procedure active="1,2,3" >}}
 
 <div style="height:3rem"></div>
 
@@ -30,15 +30,15 @@ A posterior distribution contains everything we know about a parameter. This ses
 THE SESSION
 :::
 
-::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-3)"}
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-5)"}
 ::: {.bayes-lecture__meta}
 30 minutes
 :::
-## HDIs, ROPEs, percentages
+## Wrap up and conclusions
 
-Once we have a posterior distribution, we can describe it in several ways. We look at point estimates (mean, median, mode), at the highest density interval (HDI) as an expression of uncertainty, at the region of practical equivalence (ROPE) as a way to decide whether an effect is large enough to matter, and at the probability of direction. All of them are available in the package `bayestestR`.
+We summarize the two days and weigh the advantages of Bayesian data analysis against its disadvantages. We also point to topics that this workshop only touches, such as Bayes factors and prior predictive checks, and to guidelines on how to report a Bayesian analysis in a paper. The remaining time is for your questions.
 
-{{< deck file="05_hdi-rope" base="../" >}}
+{{< deck file="05_wrap-up" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -51,25 +51,9 @@ The slides open in their own tab, so you can keep them beside this page. Press `
 AFTER THIS SESSION, YOU CAN
 :::
 
-- summarize a posterior with a point estimate and a highest density interval
-- define a region of practical equivalence and use it to accept or reject a null value
-- compute and interpret the probability of direction
-:::
-
-::: {.bayes-block}
-::: {.bayes-section-label}
-EXPLAINER
-:::
-
-::: {.bayes-toolgrid}
-```{=html}
-<a class="bayes-toolcard" href="../explainers/posterior-summaries/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
-  <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>Summarizing a posterior</h3>
-  <p>Equal-tailed interval, HDI, ROPE and probability of direction, all on one posterior that you can reshape.</p>
-</a>
-```
-:::
+- summarize the main advantages and disadvantages of Bayesian data analysis
+- name the information a report of a Bayesian analysis should contain
+- find resources to continue learning
 :::
 
 ::: {.bayes-block}
@@ -82,11 +66,11 @@ READINGS
 ::: {.bayes-card__label}
 Article
 :::
-### Rejecting or accepting parameter values
-The decision rule based on HDI and ROPE.
+### Bayesian analysis reporting guidelines
+What to report, step by step.
 
 ::: {.bayes-card__cite}
-Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian estimation. *Advances in Methods and Practices in Psychological Science, 1*(2), 270–280. <https://doi.org/10.1177/2515245918771304>
+Kruschke, J. K. (2021). Bayesian analysis reporting guidelines. *Nature Human Behaviour, 5*, 1282–1291. <https://doi.org/10.1038/s41562-021-01177-7>
 :::
 :::
 
@@ -94,23 +78,23 @@ Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian esti
 ::: {.bayes-card__label}
 Article
 :::
-### Indices of effect existence and significance
-A comparison of the indices, including the probability of direction.
+### Bayesian statistics and modelling
+A primer on the whole workflow.
 
 ::: {.bayes-card__cite}
-Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019). Indices of effect existence and significance in the Bayesian framework. *Frontiers in Psychology, 10*, 2767. <https://doi.org/10.3389/fpsyg.2019.02767>
+van de Schoot, R., Depaoli, S., King, R., Kramer, B., Märtens, K., Tadesse, M. G., Vannucci, M., Gelman, A., Veen, D., Willemsen, J., & Yau, C. (2021). Bayesian statistics and modelling. *Nature Reviews Methods Primers, 1*, 1. <https://doi.org/10.1038/s43586-020-00001-2>
 :::
 :::
 
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Software
+Preprint
 :::
-### bayestestR
-The package we use to describe posterior distributions.
+### Bayesian workflow
+Model building as an iterative process.
 
 ::: {.bayes-card__cite}
-Makowski, D., Ben-Shachar, M. S., & Lüdecke, D. (2019). bayestestR: Describing effects and their uncertainty, existence and significance within the Bayesian framework. *Journal of Open Source Software, 4*(40), 1541. <https://doi.org/10.21105/joss.01541>
+Gelman, A., Vehtari, A., Simpson, D., Margossian, C. C., Carpenter, B., Yao, Y., Kennedy, L., Gabry, J., Bürkner, P.-C., & Modrák, M. (2020). *Bayesian workflow*. arXiv. <https://arxiv.org/abs/2011.01808>
 :::
 :::
 :::

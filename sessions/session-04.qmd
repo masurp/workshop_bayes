@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 4 · Bayesian inference vs. NHST"
+pagetitle: "Session 4 · Regression models in brms"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,17 +11,17 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 4 of 9 · Day 1
+Session 4 of 5 · Day 2
 :::
 
-# Bayesian inference vs. NHST
+# Regression models in brms
 
 ::: {.bayes-lede}
-One research question, two frameworks: a linear regression estimated with lm() and with brms, and what each result allows us to say.
+The complete workflow for regression models in brms, from a single predictor to students nested in schools. Taught in two parts, each followed by its exercise.
 :::
 :::
 
-{{< procedure active="2,3" >}}
+{{< procedure active="1,2,3" >}}
 
 <div style="height:3rem"></div>
 
@@ -30,15 +30,17 @@ One research question, two frameworks: a linear regression estimated with lm() a
 THE SESSION
 :::
 
-::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-2)"}
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-4)"}
 ::: {.bayes-lecture__meta}
-45 minutes
+105 minutes, in two parts, each followed by an exercise
 :::
-## Bayesian inference vs. NHST
+## Regression models in brms
 
-We estimate the same simple regression model twice, on data from an experiment on social norms and self-disclosure: once in the frequentist framework and once with `brms`. The estimates are almost identical, but what we can conclude from them differs. A *p*-value is a statement about the data under a null hypothesis. A posterior distribution is a statement about the parameter. We also learn how to check whether the chains have converged before we interpret anything.
+In the first part, we bring everything together in a regression analysis from start to finish. Using the data of the norm experiment, we specify a model with one and then with several predictors, choose priors, fit the model, check the chains and the fit to the data, and summarize and visualize the posterior distributions of the coefficients. Exercise III follows directly.
 
-{{< deck file="04_inference-vs-nhst" base="../" >}}
+After lunch, the second part turns to nested data. We use a sample of students in schools to compare three ways of dealing with it: ignoring the groups (complete pooling), estimating each group separately (no pooling), and the multilevel model in between (partial pooling). In `brms`, a multilevel model needs only one more term in the formula, and the posterior gives us the uncertainty of the variance components, which is hard to obtain in the frequentist framework. Exercise IV follows directly.
+
+{{< deck file="04_regression" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -51,9 +53,10 @@ The slides open in their own tab, so you can keep them beside this page. Press `
 AFTER THIS SESSION, YOU CAN
 :::
 
-- fit a simple regression model with `brm()` and read its summary
-- judge convergence from trace plots, R-hat and the effective sample size
-- explain the difference between a *p*-value and a statement based on the posterior distribution
+- specify, fit and check simple and multiple regression models with `brm()`
+- report and visualize the posterior distributions of regression coefficients
+- explain complete pooling, no pooling and partial pooling, and what shrinkage means
+- fit models with varying intercepts and varying slopes and interpret group-level standard deviations
 :::
 
 ::: {.bayes-block}
@@ -63,9 +66,14 @@ PRACTICE
 
 ::: {.bayes-toolgrid}
 ```{=html}
-<a class="bayes-toolcard" href="../exercises/exercise-02.html" style="--bayes-accent:var(--bayes-era-2)">
-  <div class="bayes-toolcard__wk">Exercise II · after this session</div>
-  <h3>A first model with brms</h3>
+<a class="bayes-toolcard" href="../exercises/exercise-03.html" style="--bayes-accent:var(--bayes-era-4)">
+  <div class="bayes-toolcard__wk">Exercise III · after part 1</div>
+  <h3>Simple regression analysis in brms</h3>
+  <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
+</a>
+<a class="bayes-toolcard" href="../exercises/exercise-04.html" style="--bayes-accent:var(--bayes-era-4)">
+  <div class="bayes-toolcard__wk">Exercise IV · after part 2</div>
+  <h3>Multilevel modeling in brms</h3>
   <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
 </a>
 ```
@@ -79,10 +87,10 @@ EXPLAINER
 
 ::: {.bayes-toolgrid}
 ```{=html}
-<a class="bayes-toolcard" href="../explainers/chains/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+<a class="bayes-toolcard" href="../explainers/partial-pooling/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-4)">
   <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>Good chains, bad chains</h3>
-  <p>What trace plots, R-hat and the effective sample size look like when chains mix well and when they do not.</p>
+  <h3>Complete, no and partial pooling</h3>
+  <p>Group estimates under three models, and how much each group shrinks towards the overall mean.</p>
 </a>
 ```
 :::
@@ -96,37 +104,37 @@ READINGS
 ::: {.bayes-cards .bayes-cards--3}
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Article
-:::
-### brms
-The paper that introduces the package and its formula syntax.
-
-::: {.bayes-card__cite}
-Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using Stan. *Journal of Statistical Software, 80*(1), 1–28. <https://doi.org/10.18637/jss.v080.i01>
-:::
-:::
-
-::: {.bayes-card}
-::: {.bayes-card__label}
-Article
-:::
-### The Bayesian new statistics
-Estimation and hypothesis testing in both frameworks, side by side.
-
-::: {.bayes-card__cite}
-Kruschke, J. K., & Liddell, T. M. (2018). The Bayesian new statistics: Hypothesis testing, estimation, meta-analysis, and power analysis from a Bayesian perspective. *Psychonomic Bulletin & Review, 25*, 178–206. <https://doi.org/10.3758/s13423-016-1221-4>
-:::
-:::
-
-::: {.bayes-card}
-::: {.bayes-card__label}
 Book
 :::
-### Doing Bayesian data analysis
-Chapter 11 on null hypothesis significance testing.
+### Statistical rethinking
+Chapters 4 and 5 on linear models, chapters 13 and 14 on multilevel models.
 
 ::: {.bayes-card__cite}
-Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Online book
+:::
+### Statistical rethinking in brms
+The same chapters with brms and tidyverse code.
+
+::: {.bayes-card__cite}
+Kurz, A. S. (2023b). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition* (version 0.4.0). <https://bookdown.org/content/4857/>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Advanced multilevel modeling with brms
+The extended formula syntax for multilevel models.
+
+::: {.bayes-card__cite}
+Bürkner, P.-C. (2018). Advanced Bayesian multilevel modeling with the R package brms. *The R Journal, 10*(1), 395–411. <https://doi.org/10.32614/RJ-2018-017>
 :::
 :::
 :::

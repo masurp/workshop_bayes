@@ -26,7 +26,7 @@ FORMAT
 :::
 
 A mix of theoretical concepts and practical sessions in R, designed for two
-full days (about fourteen hours including breaks). Nine sessions introduce the
+full days (about fourteen hours including breaks). Five sessions introduce the
 concepts and four exercises put them into practice with the R package `brms`.
 Do ask questions at any time: the workshop works best as a discussion
 rather than a "me-telling-you-about-stuff" situation.

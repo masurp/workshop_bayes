@@ -9,7 +9,7 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Two days · nine sessions · four exercises
+Two days · five sessions · four exercises
 :::
 
 # Programme

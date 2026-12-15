@@ -38,16 +38,10 @@ days:
         duration: "30 min"
       - kind: session
         label: "Session 1"
-        title: "An introductory example"
-        time: "09:30 to 10:30"
-        duration: "60 min"
+        title: "Bayesian basics"
+        time: "09:30 to 12:00"
+        duration: "150 min"
         href: "sessions/session-01.html"
-      - kind: session
-        label: "Session 2"
-        title: "Basics of Bayesian statistics"
-        time: "10:30 to 12:00"
-        duration: "90 min"
-        href: "sessions/session-02.html"
       - kind: exercise
         label: "Exercise I"
         title: "Bayesian basics and distributions"
@@ -59,17 +53,11 @@ days:
         time: "13:00 to 14:00"
         duration: "60 min"
       - kind: session
-        label: "Session 3"
-        title: "Markov Chain Monte Carlo"
-        time: "14:00 to 14:45"
-        duration: "45 min"
-        href: "sessions/session-03.html"
-      - kind: session
-        label: "Session 4"
-        title: "Bayesian inference vs. NHST"
-        time: "14:45 to 15:30"
-        duration: "45 min"
-        href: "sessions/session-04.html"
+        label: "Session 2"
+        title: "Sampling and inference"
+        time: "14:00 to 15:30"
+        duration: "90 min"
+        href: "sessions/session-02.html"
       - kind: break
         title: "Coffee break"
         time: "15:30 to 16:00"
@@ -92,27 +80,21 @@ days:
       summary of the steps of a Bayesian data analysis and how to report it.
     blocks:
       - kind: session
-        label: "Session 5"
-        title: "HDIs, ROPEs, percentages"
-        time: "09:00 to 09:30"
-        duration: "30 min"
-        href: "sessions/session-05.html"
-      - kind: session
-        label: "Session 6"
-        title: "Subjective beliefs and knowledge cumulation"
-        time: "09:30 to 10:15"
-        duration: "45 min"
-        href: "sessions/session-06.html"
+        label: "Session 3"
+        title: "Inference and prior beliefs"
+        time: "09:00 to 10:15"
+        duration: "75 min"
+        href: "sessions/session-03.html"
       - kind: break
         title: "Coffee break"
         time: "10:15 to 10:30"
         duration: "15 min"
       - kind: session
-        label: "Session 7"
-        title: "Simple and multiple regression"
+        label: "Session 4.1"
+        title: "Regression models in brms, part 1: simple and multiple regression"
         time: "10:30 to 11:30"
         duration: "60 min"
-        href: "sessions/session-07.html"
+        href: "sessions/session-04.html"
       - kind: exercise
         label: "Exercise III"
         title: "Simple regression analysis in brms"
@@ -124,11 +106,11 @@ days:
         time: "13:00 to 14:00"
         duration: "60 min"
       - kind: session
-        label: "Session 8"
-        title: "Multilevel regression"
+        label: "Session 4.2"
+        title: "Regression models in brms, part 2: multilevel regression"
         time: "14:00 to 14:45"
         duration: "45 min"
-        href: "sessions/session-08.html"
+        href: "sessions/session-04.html"
       - kind: exercise
         label: "Exercise IV"
         title: "Multilevel modeling in brms"
@@ -140,11 +122,11 @@ days:
         time: "15:30 to 16:00"
         duration: "30 min"
       - kind: session
-        label: "Session 9"
+        label: "Session 5"
         title: "Wrap up and conclusions"
         time: "16:00 to 16:30"
         duration: "30 min"
-        href: "sessions/session-09.html"
+        href: "sessions/session-05.html"
       - kind: discussion
         title: "Q&A"
         time: "16:30 to 17:00"

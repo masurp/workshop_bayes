@@ -23,7 +23,7 @@ options(width = 90, mc.cores = 4)
 ::: {.bayes-pagehead}
 <!-- page-only -->
 ::: {.bayes-eyebrow}
-Exercise III · after Session 7
+Exercise III · after Session 4, part 1
 :::
 <!-- /page-only -->
 

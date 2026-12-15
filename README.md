@@ -18,7 +18,7 @@ schedule.yml        the timetable: days, blocks, times (single source for the pr
 index.qmd           home
 programme.qmd       programme, rendered from schedule.yml
 sessions/           one page per session: slides, learning goals, explainers, readings
-slides/             nine revealjs decks, one per session (same theme as the site)
+slides/             five revealjs decks, one per session (same theme as the site)
 exercises/          four exercise pages with output and solutions
 exercises/files/    the same exercises as plain R scripts, with and without solutions
 explainers/         self-contained interactive figures (plain HTML and JavaScript)

@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 1 · An introductory example"
+pagetitle: "Session 1 · Bayesian basics"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,13 +11,13 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 1 of 9 · Day 1
+Session 1 of 5 · Day 1
 :::
 
-# An introductory example
+# Bayesian basics
 
 ::: {.bayes-lede}
-A rapid test comes back positive. How likely is it that you are actually infected? An example of how beliefs change in light of evidence.
+A positive rapid test, a coin toss, and Bayes' theorem in between: how beliefs change in light of evidence, first as single probabilities and then as distributions.
 :::
 :::
 
@@ -32,13 +32,15 @@ THE SESSION
 
 ::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-1)"}
 ::: {.bayes-lecture__meta}
-60 minutes
+150 minutes, in two parts
 :::
-## An introductory example
+## Bayesian basics
 
-After the welcome and some organizational things, we start with an example that most of us have experienced: a positive rapid test. We will see that the probability of being infected depends on more than the accuracy of the test. It also depends on what we believed before we took it. From this example we derive Bayes' theorem, look at the Naive Bayes classifier as one of its applications, and end with a short history of Thomas Bayes and the theorem that carries his name.
+After the welcome and some organizational things, we start with an example that most of us have experienced: a positive rapid test. We will see that the probability of being infected depends on more than the accuracy of the test. It also depends on what we believed before we took it. From this example we derive Bayes' theorem, look at the Naive Bayes classifier as one of its applications, and end the first part with a short history of Thomas Bayes and the theorem that carries his name.
 
-{{< deck file="01_introductory-example" base="../" >}}
+In the second part, the prior and the posterior are no longer single numbers but distributions over all values a parameter can take. We use the classical coin toss to see how a prior distribution and the likelihood of the data combine into a posterior distribution, how the prior and the sample size influence the result, and how we can compute a posterior ourselves with a grid approximation in R.
+
+{{< deck file="01_basics" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -52,13 +54,30 @@ AFTER THIS SESSION, YOU CAN
 :::
 
 - explain why a positive result of an accurate test can still leave the probability of being infected below 50%
-- name the parts of Bayes' theorem and say what each of them stands for in the example
-- compute a posterior probability from prevalence, sensitivity and specificity
+- name the parts of Bayes' theorem and compute a posterior probability from prevalence, sensitivity and specificity
+- describe prior, likelihood and posterior as distributions over parameter values
+- explain how the strength of the prior and the amount of data shape the posterior, and compute a posterior with a grid approximation in R
 :::
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
-EXPLAINER
+PRACTICE
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../exercises/exercise-01.html" style="--bayes-accent:var(--bayes-era-1)">
+  <div class="bayes-toolcard__wk">Exercise I · after this session</div>
+  <h3>Bayesian basics and distributions</h3>
+  <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
+</a>
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINERS
 :::
 
 ::: {.bayes-toolgrid}
@@ -67,6 +86,11 @@ EXPLAINER
   <div class="bayes-toolcard__wk">Explainer</div>
   <h3>The geometry of changing beliefs</h3>
   <p>A population as a square: prevalence, sensitivity and specificity cut it into four areas, and the posterior is a ratio of two of them.</p>
+</a>
+<a class="bayes-toolcard" href="../explainers/coin-update/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-1)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <h3>Updating a belief about a coin</h3>
+  <p>Choose a prior, toss the coin, and watch prior, likelihood and posterior change with every toss.</p>
 </a>
 ```
 :::
@@ -83,7 +107,7 @@ READINGS
 Book
 :::
 ### Doing Bayesian data analysis
-Chapter 5 introduces Bayes' rule with a similar example.
+Chapters 4 to 6: probability, Bayes' rule, and inferring a binomial probability.
 
 ::: {.bayes-card__cite}
 Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
@@ -95,7 +119,7 @@ Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, 
 Book
 :::
 ### Statistical rethinking
-Chapters 1 to 3 give the motivation for Bayesian data analysis.
+Chapters 1 to 3 give the motivation and build a first model with grid approximation.
 
 ::: {.bayes-card__cite}
 McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.

@@ -6,7 +6,7 @@
   bayes-cta) are the same ones the course sites use, so the shared stylesheet
   (assets/_bayes-components.scss) applies unchanged.
 
-    {{< route >}}        the nine sessions as cards (home page)
+    {{< route >}}        the five sessions as cards (home page)
     {{< procedure >}}    prior, data, posterior
     {{< stepchip >}}     one step of the update, as a chip
     {{< programme >}}    the timetable, from schedule.yml
@@ -19,36 +19,24 @@
   does not turn ".qmd" into ".html" in shortcode output.
 ========================================================================== ]]
 
--- The nine sessions. Titles are the section titles of the original deck; the
--- two regression sessions had a slot in the programme but no slides before.
+-- The five sessions. Sessions 1 to 3 each join two sections of the original
+-- deck; session 4 is taught in two parts, each followed by its exercise.
 local SESSIONS = {
-  { n = '1', title = 'An introductory example',
-    meta = 'The geometry of changing beliefs',
+  { n = '1', title = 'Bayesian basics',
+    meta = 'An introductory example &middot; Basics of Bayesian statistics &middot; Exercise I',
     href = 'session-01.html', era = '1' },
-  { n = '2', title = 'Basics of Bayesian statistics',
-    meta = 'Combining prior beliefs and data &middot; Exercise I',
-    href = 'session-02.html', era = '1' },
-  { n = '3', title = 'Markov Chain Monte Carlo',
-    meta = 'Simulating caterpillars',
-    href = 'session-03.html', era = '2' },
-  { n = '4', title = 'Bayesian inference vs. NHST',
-    meta = 'Summarizing the posterior &middot; Exercise II',
-    href = 'session-04.html', era = '2' },
-  { n = '5', title = 'HDIs, ROPEs, percentages',
-    meta = 'Drawing inferences from the posterior',
-    href = 'session-05.html', era = '3' },
-  { n = '6', title = 'Subjective beliefs and knowledge cumulation',
-    meta = 'Understanding and quantifying prior beliefs',
-    href = 'session-06.html', era = '3' },
-  { n = '7', title = 'Simple and multiple regression',
-    meta = 'Fitting models with brms &middot; Exercise III',
-    href = 'session-07.html', era = '4' },
-  { n = '8', title = 'Multilevel regression',
-    meta = 'Partial pooling &middot; Exercise IV',
-    href = 'session-08.html', era = '4' },
-  { n = '9', title = 'Wrap up and conclusions',
+  { n = '2', title = 'Sampling and inference',
+    meta = 'Markov Chain Monte Carlo &middot; Bayesian inference vs. NHST &middot; Exercise II',
+    href = 'session-02.html', era = '2' },
+  { n = '3', title = 'Inference and prior beliefs',
+    meta = 'HDIs, ROPEs, percentages &middot; Subjective beliefs and knowledge cumulation',
+    href = 'session-03.html', era = '3' },
+  { n = '4', title = 'Regression models in brms',
+    meta = 'Simple and multiple regression &middot; Multilevel regression &middot; Exercises III and IV',
+    href = 'session-04.html', era = '4' },
+  { n = '5', title = 'Wrap up and conclusions',
     meta = 'What are we talking about?',
-    href = 'session-09.html', era = '5' }
+    href = 'session-05.html', era = '5' }
 }
 
 -- The update that every session returns to: prior -> data -> posterior.

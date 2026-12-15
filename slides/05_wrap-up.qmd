@@ -1,0 +1,235 @@
+---
+pagetitle: "Session 5 · Wrap up and conclusions"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#381819"}
+
+```{=html}
+<span class="bayes-era" data-era="5" hidden></span>
+```
+
+::: {.bayes-label}
+Session 5 · Introduction to Bayesian Statistics
+:::
+
+::: {.bayes-title}
+Wrap up and\
+conclusions
+:::
+
+::: {.bayes-take}
+What are we talking about?
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(brms)
+library(tidybayes)
+
+d <- load_norms()
+m_bay <- fit_m_bay(d)
+draws <- as_draws_df(m_bay)
+```
+
+## Summary: Steps of Bayesian data analysis {background-color="#faf8f4"}
+
+1. Identify the **data relevant to the research questions**. What are the measurement scales of the data? Which data variables are to be predicted, and which data variables are supposed to act as predictors?
+2. Define a **descriptive model** (likelihood) for the relevant data. The mathematical form and its parameters should be meaningful and appropriate to the theoretical purposes of the analysis.
+3. Specify **prior distributions** for the parameters. The prior must pass muster with the audience of the analysis, such as skeptical scientists. In case of doubt, a weakly informative prior is always a good choice.
+4. Use Bayesian inference to **re-allocate credibility** across parameter values. Interpret the posterior distribution with respect to theoretically meaningful issues (Estimation Approach).
+5. Check whether **MCMC chains converged** and that the **posterior predictions** mimic the data with reasonable accuracy. If not, then consider a different descriptive model.
+
+## Bayes benefits I: Prior beliefs {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="44%"}
+```{r}
+#| echo: false
+#| fig-width: 4.6
+#| fig-height: 3.6
+#| fig-alt: "Three different prior distributions: a wide one centred on zero, a narrower one centred on 0.5, and a skewed one with its peak near 0.7."
+x <- seq(-4, 4, by = .001)
+
+tibble(x,
+       y = dnorm(x, 0, .5),
+       z = dnorm(x, .5, .2),
+       a = dbeta(x, 20, 10)) %>%
+  gather(key, value, -x) %>%
+  mutate(key = factor(key, levels = c("y", "z", "a"))) %>%
+  ggplot(aes(x = x, y = value, color = key)) +
+  geom_line(linewidth = .9) +
+  scale_color_manual(values = c("#c9c6bd", bayes_trio[["prior"]], bayes_light$ink_3)) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  xlim(-.5, 1) +
+  labs(x = expr(theta), color = "") +
+  theme_bayes(base_size = 13, grid = "none") +
+  theme(legend.position = "none")
+```
+:::
+
+::: {.column width="56%"}
+- It makes us think more clearly about our prior beliefs
+- Specifying priors for our parameters of interest forces us to scrutinize our own assumptions
+  - How strongly do you believe in your own hypothesis? Enough to quantify it as a strong prior?
+  - Is there indeed sufficient (high-quality) previous research to justify the hypothesis/prior?
+- Forces us to consider the state of prior knowledge
+- Allows for cumulative knowledge creation (so far not really done!)
+:::
+:::
+
+## Bayes benefits II: Few constraints for model specification {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="44%"}
+- Bayesian modelling is less bound to particular assumptions than many Frequentist procedures: likelihood, link function and priors are chosen to fit the data (yet the assumptions of the chosen model still have to be checked)
+- Particularly `brms` supports a wide (and I mean really wide!) set of models and families
+- When `lmer()` fails to converge, `brm()` often still gives a usable result, because priors regularise the model
+:::
+
+::: {.column width="56%"}
+```{r}
+#| echo: true
+#| eval: false
+# Ordinal outcome
+brm(rating ~ condition + (1 | id),
+    family = cumulative(), data = d)
+
+# Count outcome with overdispersion
+brm(n_posts ~ condition + (1 | id),
+    family = negbinomial(), data = d)
+
+# Distributional model: the condition predicts
+# the mean and the residual standard deviation
+brm(bf(y ~ condition, sigma ~ condition),
+    family = gaussian(), data = d)
+```
+:::
+:::
+
+## Bayes benefits III: Thinking more clearly about our inferences {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "Histogram of the posterior draws of the slope with the 90% and 95% highest density intervals marked below it."
+draws %>%
+  ggplot(aes(x = b_perceptions_std, y = 0)) +
+  stat_histinterval(point_interval = mode_hdi, .width = c(.9, .95),
+                    fill = bayes_accent(), slab_color = bayes_light$paper,
+                    breaks = 40, slab_linewidth = .2, outline_bars = TRUE) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(title = "Highest density intervals",
+       x = expression(theta)) +
+  theme_bayes(base_size = 13, grid = "none") +
+  theme(plot.margin = margin(4, 10, 4, 12))
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "Histogram of the posterior draws of the slope with a shaded band from -0.1 to 0.1, the region of practical equivalence. Only very few draws fall inside the band."
+draws %>%
+  mutate(col = ifelse(b_perceptions_std < .1, "inside", "outside")) %>%
+  ggplot(aes(x = b_perceptions_std, fill = col)) +
+  annotate("rect", xmin = -.1, xmax = .1, ymin = 0, ymax = Inf,
+           fill = bayes_light$hairline) +
+  geom_histogram(color = bayes_light$paper, bins = 100) +
+  scale_fill_manual(values = c(inside = bayes_light$deep, outside = bayes_accent())) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = bayes_light$ink_3) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(title = "Region of practical equivalence",
+       x = expression(theta)) +
+  theme_bayes(base_size = 13, grid = "none") +
+  theme(legend.position = "none")
+```
+:::
+:::
+
+## Conclusion {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.bayes-label}
+Advantages
+:::
+
+- Intuitive approach to expressing and quantifying uncertainty
+- Ability to incorporate prior information
+- More modeling flexibility
+- Posterior distributions of parameters
+- Cumulative knowledge creation and thus natural propagation of uncertainty
+:::
+
+::: {.column width="50%"}
+::: {.bayes-label}
+Disadvantages
+:::
+
+- Slow in estimating models (but soon we all work with super computers anyways, no?)
+- With sparse data, results can depend on the prior, which has to be justified and checked
+- More decisions to make and to report
+- Convergence has to be checked, and the diagnostics have to be learned
+:::
+:::
+
+## How to report Bayesian results {background-color="#faf8f4"}
+
+- Overall similar to standard model reporting, but additionally consider:
+- Justify the use of Bayesian methods (reiterate benefits over other approaches, motivate the use of priors)
+- Clearly describe data structure, model, and parameters
+- Sufficiently describe the chosen priors and justify them
+- Report MCMC details (convergence of chains, length of chains, ESS)
+- Comprehensive interpretation of the posterior (driven by research questions/hypotheses)
+
+::: {.bayes-ref}
+A detailed checklist is provided by the Bayesian Analysis Reporting Guidelines (Kruschke, 2021).
+:::
+
+## {.center .dark background-color="#381819"}
+
+::: {.bayes-title}
+Let's practice in R!
+:::
+
+::: {.bayes-take}
+Perhaps it will turn you into a "Bayesian"...
+:::
+
+## Literature {background-color="#faf8f4"}
+
+::: {.bayes-aside}
+Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using Stan. *Journal of Statistical Software, 80*(1), 1–28.
+
+Dilipkumar, D. (2021). *Frequentist and Bayesian inference.* Towards Data Science.
+
+Jackman, S. (2009). *Bayesian analysis for the social sciences.* Wiley.
+
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+
+Kruschke, J. K. (2021). Bayesian analysis reporting guidelines. *Nature Human Behaviour, 5*(10), 1282–1291.
+
+Kurz, A. S. (2023). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.1.0). <https://bookdown.org/content/3686/>
+
+Kurz, A. S. (2023). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition* (version 0.4.0). <https://bookdown.org/content/4857/>
+
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::

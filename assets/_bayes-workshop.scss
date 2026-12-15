@@ -1,8 +1,8 @@
 /* ============================================================================
    What the workshop site adds to the shared design system.
 
-     .bayes-route      the nine sessions, in order (home page)
-     .bayes-routebar   the same nine as a thin strip on a session page
+     .bayes-route      the five sessions, in order (home page)
+     .bayes-routebar   the same five as a thin strip on a session page
      .bayes-proc       prior, data, posterior: the update every session returns to
      .bayes-prog       the timetable rows inside a day
      .bayes-sign       the three colours of a Bayesian update
@@ -27,7 +27,7 @@ body.quarto-dark {
 /* ---------------------------------------------------------------- the route */
 
 .bayes-route {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem;
 }
 a.bayes-stop {
   display: flex; flex-direction: column; gap: .35rem;
@@ -47,9 +47,8 @@ a.bayes-stop:hover { transform: translateY(-2px); border-color: var(--bayes-acce
 .bayes-stop__name { font-size: 1rem; font-weight: 700; line-height: 1.25; }
 .bayes-stop__meta { font-size: .78rem; line-height: 1.45; color: var(--bayes-ink-3); }
 
-/* Nine sessions do not fit nine titles: only the current one is spelled out. */
 .bayes-routebar {
-  display: flex; gap: 6px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
   margin: 0 0 2.2rem;
 }
 a.bayes-routebar__stop {
@@ -65,9 +64,6 @@ a.bayes-routebar__stop.is-here {
   font-weight: 700;
 }
 .bayes-routebar__n { font-weight: 700; }
-a.bayes-routebar__stop { flex: 1 1 0; min-width: 2rem; }
-a.bayes-routebar__stop.is-here { flex: 6 1 0; }
-a.bayes-routebar__stop:not(.is-here) .bayes-routebar__t { display: none; }
 
 /* ------------------------------------------------------------ the procedure */
 
@@ -148,4 +144,5 @@ details.bayes-solution > summary + * { margin-top: .9rem; }
 @media (max-width: 900px) {
   .bayes-route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bayes-proc { grid-template-columns: 1fr; }
+  .bayes-routebar__t { display: none; }
 }

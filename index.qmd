@@ -26,7 +26,7 @@ analysis. This site contains the slides, exercises and all other materials.
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
-THE ROUTE: NINE SESSIONS, FOUR EXERCISES
+THE ROUTE: FIVE SESSIONS, FOUR EXERCISES
 :::
 
 {{< route base="sessions/" >}}

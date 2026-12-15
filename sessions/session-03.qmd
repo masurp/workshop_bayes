@@ -1,5 +1,5 @@
 ---
-pagetitle: "Session 3 · Markov Chain Monte Carlo"
+pagetitle: "Session 3 · Inference and prior beliefs"
 page-layout: full
 toc: false
 anchor-sections: false
@@ -11,17 +11,17 @@ anchor-sections: false
 
 ::: {.bayes-pagehead}
 ::: {.bayes-eyebrow}
-Session 3 of 9 · Day 1
+Session 3 of 5 · Day 2
 :::
 
-# Markov Chain Monte Carlo
+# Inference and prior beliefs
 
 ::: {.bayes-lede}
-For most models, the posterior cannot be computed exactly. We can still draw samples from it, and the story of King Markov shows how.
+How to summarize a posterior and draw inferences from it, and how to set priors, the most debated part of a Bayesian analysis and the one that lets knowledge accumulate.
 :::
 :::
 
-{{< procedure active="3" >}}
+{{< procedure active="1,3" >}}
 
 <div style="height:3rem"></div>
 
@@ -30,15 +30,17 @@ For most models, the posterior cannot be computed exactly. We can still draw sam
 THE SESSION
 :::
 
-::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-2)"}
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-3)"}
 ::: {.bayes-lecture__meta}
-45 minutes
+75 minutes, in two parts
 :::
-## Markov Chain Monte Carlo
+## Inference and prior beliefs
 
-A grid approximation works for one parameter and breaks down quickly when a model has many. Markov Chain Monte Carlo (MCMC) methods solve this by drawing samples from the posterior without ever computing it in full. We first see why a large enough sample tells us everything we need to know about a distribution. Then we follow King Markov on his journey across his islands (McElreath, 2020), which is the Metropolis algorithm in the form of a story, and program it in a few lines of R.
+Once we have a posterior distribution, we can describe it in several ways. We look at point estimates (mean, median, mode), at the highest density interval (HDI) as an expression of uncertainty, at the region of practical equivalence (ROPE) as a way to decide whether an effect is large enough to matter, and at the probability of direction. All of them are available in the package `bayestestR`.
 
-{{< deck file="03_mcmc" base="../" >}}
+So far, we have mostly let `brms` choose the priors. In the second part, we set them ourselves. We compare uninformative, weakly informative and informative priors, see how much (or how little) they change the posterior, and learn how to inspect them before fitting a model. Finally, we use the posterior of one analysis as the prior of the next, and watch the estimate become more precise with every batch of data.
+
+{{< deck file="03_inference-priors" base="../" >}}
 :::
 
 ::: {.bayes-caption}
@@ -51,9 +53,10 @@ The slides open in their own tab, so you can keep them beside this page. Press `
 AFTER THIS SESSION, YOU CAN
 :::
 
-- explain why we approximate the posterior with samples and what we can learn from them
-- describe the steps of the Metropolis algorithm in your own words
-- relate the algorithm to what happens when brms fits a model with Stan
+- summarize a posterior with a point estimate and a highest density interval
+- use a region of practical equivalence and the probability of direction to draw inferences
+- specify priors in `brms` with `prior()` and explain when they influence the posterior strongly
+- use the posterior of one analysis as the prior of the next
 :::
 
 ::: {.bayes-block}
@@ -63,15 +66,15 @@ EXPLAINERS
 
 ::: {.bayes-toolgrid}
 ```{=html}
-<a class="bayes-toolcard" href="../explainers/sampling/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+<a class="bayes-toolcard" href="../explainers/posterior-summaries/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
   <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>From samples to a distribution</h3>
-  <p>Draw samples from a distribution and see how their histogram approaches its shape, mean and intervals.</p>
+  <h3>Summarizing a posterior</h3>
+  <p>Equal-tailed interval, HDI, ROPE and probability of direction, all on one posterior that you can reshape.</p>
 </a>
-<a class="bayes-toolcard" href="../explainers/king-markov/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+<a class="bayes-toolcard" href="../explainers/sequential-updating/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
   <div class="bayes-toolcard__wk">Explainer</div>
-  <h3>King Markov and the Metropolis algorithm</h3>
-  <p>Follow the king from island to island and see how a simple rule makes the visits proportional to the population.</p>
+  <h3>Yesterday's posterior is today's prior</h3>
+  <p>Add data in batches and see how each posterior becomes the prior of the next step.</p>
 </a>
 ```
 :::
@@ -85,37 +88,37 @@ READINGS
 ::: {.bayes-cards .bayes-cards--3}
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Book
+Article
 :::
-### Statistical rethinking
-Chapter 9 tells the story of King Markov and introduces Hamiltonian Monte Carlo.
+### Rejecting or accepting parameter values
+The decision rule based on HDI and ROPE.
 
 ::: {.bayes-card__cite}
-McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian estimation. *Advances in Methods and Practices in Psychological Science, 1*(2), 270–280. <https://doi.org/10.1177/2515245918771304>
 :::
 :::
 
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Book
+Article
 :::
-### Doing Bayesian data analysis
-Chapter 7 introduces the Metropolis algorithm with a travelling politician.
+### Indices of effect existence and significance
+A comparison of the indices, including the probability of direction.
 
 ::: {.bayes-card__cite}
-Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019). Indices of effect existence and significance in the Bayesian framework. *Frontiers in Psychology, 10*, 2767. <https://doi.org/10.3389/fpsyg.2019.02767>
 :::
 :::
 
 ::: {.bayes-card}
 ::: {.bayes-card__label}
-Online book
+Article
 :::
-### Statistical rethinking in brms
-Chapter 9 with brms and tidyverse code.
+### The prior in the context of the likelihood
+Why a prior cannot be judged in isolation.
 
 ::: {.bayes-card__cite}
-Kurz, A. S. (2023b). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition* (version 0.4.0). <https://bookdown.org/content/4857/>
+Gelman, A., Simpson, D., & Betancourt, M. (2017). The prior can often only be understood in the context of the likelihood. *Entropy, 19*(10), 555. <https://doi.org/10.3390/e19100555>
 :::
 :::
 :::

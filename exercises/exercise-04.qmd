@@ -24,7 +24,7 @@ options(width = 90, mc.cores = 4)
 ::: {.bayes-pagehead}
 <!-- page-only -->
 ::: {.bayes-eyebrow}
-Exercise IV · after Session 8
+Exercise IV · after Session 4, part 2
 :::
 <!-- /page-only -->
 
@@ -93,7 +93,7 @@ head(d)
 
 ```{r}
 #| include: false
-# The data of the exercise are the data of the slides of session 8.
+# The data of the exercise are the data of the slides of session 4, part 2.
 stopifnot(identical(d, load_schools()))
 ```
 

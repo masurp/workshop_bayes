@@ -9,7 +9,7 @@
 # Introduction ===============================================================
 
 # If you are new to Bayesian statistics, consider working through the slides
-# of Session 2, which introduce the basic concepts and exemplify Bayesian
+# of Session 1, which introduce the basic concepts and exemplify Bayesian
 # analysis based on real-world data.
 
 # For a more practical tutorial on how to use the package `brms` to fit

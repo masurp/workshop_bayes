@@ -2,7 +2,7 @@
 # Render on the Mac Studio, where Stan is fast, and bring the results back.
 #
 #   _scripts/studio.sh                        render the whole site
-#   _scripts/studio.sh slides/02_basics.qmd   render one document
+#   _scripts/studio.sh slides/01_basics.qmd    render one document
 #   _scripts/studio.sh --sync                 only copy the project over
 #
 # The project is copied to ~/projects/workshop-bayes on the Studio (ssh host

@@ -28,37 +28,37 @@ concept is still unclear.
   <p>A population as a square: prevalence, sensitivity and specificity cut it into four areas, and the posterior is a ratio of two of them.</p>
 </a>
 <a class="bayes-toolcard" href="explainers/coin-update/index.html" style="--bayes-accent:var(--bayes-era-1)">
-  <div class="bayes-toolcard__wk">Session 2 · Prior, likelihood, posterior</div>
+  <div class="bayes-toolcard__wk">Session 1 · Prior, likelihood, posterior</div>
   <h3>Updating a belief about a coin</h3>
   <p>Choose a prior, toss the coin, and watch prior, likelihood and posterior change with every toss.</p>
 </a>
 <a class="bayes-toolcard" href="explainers/sampling/index.html" style="--bayes-accent:var(--bayes-era-2)">
-  <div class="bayes-toolcard__wk">Session 3 · Why sampling works</div>
+  <div class="bayes-toolcard__wk">Session 2 · Why sampling works</div>
   <h3>From samples to a distribution</h3>
   <p>Draw samples from a distribution and see how their histogram approaches its shape, mean and intervals.</p>
 </a>
 <a class="bayes-toolcard" href="explainers/king-markov/index.html" style="--bayes-accent:var(--bayes-era-2)">
-  <div class="bayes-toolcard__wk">Session 3 · The Metropolis algorithm</div>
+  <div class="bayes-toolcard__wk">Session 2 · The Metropolis algorithm</div>
   <h3>King Markov and the Metropolis algorithm</h3>
   <p>Follow the king from island to island and see how a simple rule makes the visits proportional to the population.</p>
 </a>
 <a class="bayes-toolcard" href="explainers/chains/index.html" style="--bayes-accent:var(--bayes-era-2)">
-  <div class="bayes-toolcard__wk">Session 4 · Convergence diagnostics</div>
+  <div class="bayes-toolcard__wk">Session 2 · Convergence diagnostics</div>
   <h3>Good chains, bad chains</h3>
   <p>What trace plots, R-hat and the effective sample size look like when chains mix well and when they do not.</p>
 </a>
 <a class="bayes-toolcard" href="explainers/posterior-summaries/index.html" style="--bayes-accent:var(--bayes-era-3)">
-  <div class="bayes-toolcard__wk">Session 5 · Inference from the posterior</div>
+  <div class="bayes-toolcard__wk">Session 3 · Inference from the posterior</div>
   <h3>Summarizing a posterior</h3>
   <p>Equal-tailed interval, HDI, ROPE and probability of direction, all on one posterior that you can reshape.</p>
 </a>
 <a class="bayes-toolcard" href="explainers/sequential-updating/index.html" style="--bayes-accent:var(--bayes-era-3)">
-  <div class="bayes-toolcard__wk">Session 6 · Knowledge cumulation</div>
+  <div class="bayes-toolcard__wk">Session 3 · Knowledge cumulation</div>
   <h3>Yesterday's posterior is today's prior</h3>
   <p>Add data in batches and see how each posterior becomes the prior of the next step.</p>
 </a>
 <a class="bayes-toolcard" href="explainers/partial-pooling/index.html" style="--bayes-accent:var(--bayes-era-4)">
-  <div class="bayes-toolcard__wk">Session 8 · Multilevel models</div>
+  <div class="bayes-toolcard__wk">Session 4 · Multilevel models</div>
   <h3>Complete, no and partial pooling</h3>
   <p>Group estimates under three models, and how much each group shrinks towards the overall mean.</p>
 </a>

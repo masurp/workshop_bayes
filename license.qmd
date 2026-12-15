@@ -81,8 +81,8 @@ DATA USED IN THE WORKSHOP
 
 | Dataset | What it is | Source | Licence | Used in |
 |---|---|---|---|---|
-| Norm experiment | 677 participants of an online experiment on social norms and self-disclosure, anonymized by the authors. The file on this site is a subset of the variables | Masur, DiFranzo & Bazarova (2021), [osf.io/kfm6x](https://osf.io/kfm6x) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Sessions 4 to 7, Exercise III |
-| `MathAchieve` | Mathematics achievement and socio-economic status of 7,185 students in 160 schools, from the 1982 High School and Beyond survey. The workshop uses a random sample of 20 schools | R package `nlme`; Raudenbush & Bryk (2002) | GPL (as the package) | Session 8, Exercise IV |
+| Norm experiment | 677 participants of an online experiment on social norms and self-disclosure, anonymized by the authors. The file on this site is a subset of the variables | Masur, DiFranzo & Bazarova (2021), [osf.io/kfm6x](https://osf.io/kfm6x) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Sessions 2 to 5, Exercise III |
+| `MathAchieve` | Mathematics achievement and socio-economic status of 7,185 students in 160 schools, from the 1982 High School and Beyond survey. The workshop uses a random sample of 20 schools | R package `nlme`; Raudenbush & Bryk (2002) | GPL (as the package) | Session 4, Exercise IV |
 
 ::: {.bayes-caption}
 If you reuse one of these datasets, cite its original source, not this
@@ -101,9 +101,9 @@ follow the textbooks the workshop is based on, and the slides name them.
 
 | What | Where | Credit |
 |---|---|---|
-| The coin toss, and the influence of prior and sample size | Session 2 and the explainer | Examples in Kruschke (2015), chapters 5 and 6 |
-| King Markov and his islands | Session 3 and the explainer | The story is told by McElreath (2020), chapter 9; Kruschke (2015) tells it with a politician |
-| HDI and ROPE as a decision rule | Session 5 | Kruschke (2018) |
+| The coin toss, and the influence of prior and sample size | Session 1 and the explainer | Examples in Kruschke (2015), chapters 5 and 6 |
+| King Markov and his islands | Session 2 and the explainer | The story is told by McElreath (2020), chapter 9; Kruschke (2015) tells it with a politician |
+| HDI and ROPE as a decision rule | Session 3 | Kruschke (2018) |
 | Translation of textbook code to `brms` | Several sessions | Kurz (2023a, 2023b) |
 | Portrait said to show Thomas Bayes | Session 1 | Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thomas_Bayes.gif). Whether it shows Bayes is doubtful |
 | KaTeX | Formulas on all pages | © Khan Academy and other contributors, [MIT License](https://github.com/KaTeX/KaTeX/blob/main/LICENSE), served from this site |
