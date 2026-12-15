@@ -47,6 +47,14 @@ code,.mono{font-family:var(--mono)}
 .head{padding:16px 22px 6px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
 .kick{font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent)}
 .task{font-size:15px; font-weight:700; color:var(--ink-2)}
+/* the explainer's icon (R/make-explainer-icons.R), the same as on its card;
+   left out inside a deck, where the slide already says what the tool is */
+.head__icon{flex:0 0 auto; align-self:center; width:34px; height:34px; margin-right:-2px}
+.head__icon img{display:block; width:100%; height:100%}
+.head__icon .icon-dark{display:none}
+body.dark .head__icon .icon-light{display:none}
+body.dark .head__icon .icon-dark{display:block}
+body.embedded .head__icon{display:none}
 .lede{padding:0 22px 10px; max-width:70ch; font-size:14px; line-height:1.55; color:var(--ink-3)}
 
 /* controls */
