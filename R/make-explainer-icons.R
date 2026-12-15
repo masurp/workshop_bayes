@@ -1,13 +1,15 @@
 # =============================================================================
 # Small icons for the eight explainers, shown on the explainer cards (the
-# explainers page, the session pages) and in the explainer band on the home
-# page.
+# explainers page, the session pages), in the explainer band on the home page
+# and in the header of each explainer; and for the four exercises, shown on
+# the exercise cards.
 #
 #   Rscript R/make-explainer-icons.R
 #
 # Each icon is a tiny ggplot in the colours of a Bayesian update (grey prior,
 # blue likelihood, crimson posterior), without axes or text, so that it reads
-# at 56 pixels. Written in a light and a dark version to assets/img/explainers/.
+# at 56 pixels. Written in a light and a dark version to assets/img/explainers/
+# and assets/img/exercises/.
 # =============================================================================
 
 library(ggplot2)
@@ -125,13 +127,66 @@ icons <- list(
   }
 )
 
+exercise_icons <- list(
+
+  # Exercise I: distributions in R. A uniform, a normal and a beta density.
+  "exercise-01" = function(tr, tk) {
+    x <- seq(0, 1, length.out = 300)
+    d <- rbind(
+      data.frame(x = x, y = dnorm(x, .4, .14) / 1.4, k = "likelihood"),
+      data.frame(x = x, y = dbeta(x, 9, 3) / 1.6, k = "posterior"))
+    ggplot(d, aes(x, y, colour = k)) +
+      annotate("rect", xmin = .04, xmax = .96, ymin = 0, ymax = .8,
+               fill = tr[["prior"]], alpha = .35) +
+      geom_line(linewidth = lw) +
+      scale_colour_manual(values = tr, guide = "none") + blank
+  },
+
+  # Exercise II: a first model. Data and the fitted line.
+  "exercise-02" = function(tr, tk) {
+    set.seed(8)
+    x <- runif(28, 0, 1); y <- .2 + .6 * x + rnorm(28, 0, .1)
+    ggplot(data.frame(x, y), aes(x, y)) +
+      geom_point(colour = tr[["likelihood"]], size = 2.6, alpha = .85) +
+      geom_abline(intercept = .2, slope = .6, colour = tr[["posterior"]], linewidth = lw) +
+      coord_cartesian(xlim = c(-.05, 1.05), ylim = c(0, 1)) + blank
+  },
+
+  # Exercise III: several coefficients, each a posterior summarized by its
+  # estimate and interval.
+  "exercise-03" = function(tr, tk) {
+    d <- data.frame(k = 1:4, est = c(.55, .1, .35, -.2), w = c(.18, .22, .14, .2))
+    ggplot(d, aes(y = k)) +
+      geom_vline(xintercept = 0, colour = tr[["prior"]], linewidth = 1, linetype = "22") +
+      geom_segment(aes(x = est - w, xend = est + w, yend = k),
+                   colour = tr[["posterior"]], linewidth = 2.2, lineend = "round") +
+      geom_point(aes(x = est), colour = tr[["posterior"]], size = 5) +
+      coord_cartesian(xlim = c(-.55, .85), ylim = c(.4, 4.6)) + blank
+  },
+
+  # Exercise IV: one line per school around the overall line.
+  "exercise-04" = function(tr, tk) {
+    set.seed(5)
+    d <- data.frame(a = rnorm(7, 0, .18), b = .55 + rnorm(7, 0, .2))
+    ggplot(d) +
+      geom_abline(aes(intercept = .25 + a, slope = b), colour = tr[["likelihood"]],
+                  linewidth = 1.3, alpha = .75) +
+      geom_abline(intercept = .25, slope = .55, colour = tr[["posterior"]], linewidth = lw) +
+      coord_cartesian(xlim = c(0, 1), ylim = c(0, 1)) + blank
+  }
+)
+
 for (dark in c(FALSE, TRUE)) {
   tr <- if (dark) bayes_trio_dark else bayes_trio
   tk <- bayes_tokens(dark)
-  for (nm in names(icons)) {
-    ggsave(file.path(out, sprintf("%s-%s.png", nm, if (dark) "dark" else "light")),
-           icons[[nm]](tr, tk), device = ragg::agg_png,
-           width = 1.4, height = 1.4, dpi = 200, bg = "transparent")
+  for (set in list(list(icons, out),
+                   list(exercise_icons, here::here("assets", "img", "exercises")))) {
+    dir.create(set[[2]], recursive = TRUE, showWarnings = FALSE)
+    for (nm in names(set[[1]])) {
+      ggsave(file.path(set[[2]], sprintf("%s-%s.png", nm, if (dark) "dark" else "light")),
+             set[[1]][[nm]](tr, tk), device = ragg::agg_png,
+             width = 1.4, height = 1.4, dpi = 200, bg = "transparent")
+    }
   }
 }
-message("Wrote ", length(list.files(out)), " icons to ", out)
+message("Wrote the explainer and exercise icons")

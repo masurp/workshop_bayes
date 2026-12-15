@@ -25,22 +25,26 @@ can download and run yourself.
 ::: {.bayes-toolgrid}
 ```{=html}
 <a class="bayes-toolcard" href="exercises/exercise-01.html" style="--bayes-accent:var(--bayes-era-1)">
-  <div class="bayes-toolcard__wk">Exercise I · after Session 1</div>
+  <div class="bayes-toolcard__wk">Exercise I · Session 1</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="assets/img/exercises/exercise-01-light.png" alt=""><img class="bayes-icon--dark" src="assets/img/exercises/exercise-01-dark.png" alt=""></span>
   <h3>Bayesian basics and distributions</h3>
   <p>Bayes' theorem by hand, probability distributions in R, and a first posterior distribution computed with a grid approximation.</p>
 </a>
 <a class="bayes-toolcard" href="exercises/exercise-02.html" style="--bayes-accent:var(--bayes-era-2)">
-  <div class="bayes-toolcard__wk">Exercise II · after Session 2</div>
+  <div class="bayes-toolcard__wk">Exercise II · Session 2</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="assets/img/exercises/exercise-02-light.png" alt=""><img class="bayes-icon--dark" src="assets/img/exercises/exercise-02-dark.png" alt=""></span>
   <h3>A first model with brms</h3>
   <p>Installing <code>brms</code> and its dependencies, checking that Stan compiles on your computer, and fitting a first small model.</p>
 </a>
 <a class="bayes-toolcard" href="exercises/exercise-03.html" style="--bayes-accent:var(--bayes-era-4)">
-  <div class="bayes-toolcard__wk">Exercise III · after Session 4, part 1</div>
+  <div class="bayes-toolcard__wk">Exercise III · Session 4.1</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="assets/img/exercises/exercise-03-light.png" alt=""><img class="bayes-icon--dark" src="assets/img/exercises/exercise-03-dark.png" alt=""></span>
   <h3>Simple regression analysis in brms</h3>
   <p>A complete analysis of experimental data: priors, model fitting, diagnostics, and inferences from the posterior with HDI, ROPE and probability of direction.</p>
 </a>
 <a class="bayes-toolcard" href="exercises/exercise-04.html" style="--bayes-accent:var(--bayes-era-4)">
-  <div class="bayes-toolcard__wk">Exercise IV · after Session 4, part 2</div>
+  <div class="bayes-toolcard__wk">Exercise IV · Session 4.2</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="assets/img/exercises/exercise-04-light.png" alt=""><img class="bayes-icon--dark" src="assets/img/exercises/exercise-04-dark.png" alt=""></span>
   <h3>Multilevel modeling in brms</h3>
   <p>Students in schools: complete pooling, no pooling and partial pooling, varying intercepts and slopes, and how to interpret them.</p>
 </a>

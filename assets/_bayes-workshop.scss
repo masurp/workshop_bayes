@@ -173,7 +173,7 @@ details.bayes-solution > summary + * { margin-top: .9rem; }
 /* A small ggplot per explainer (R/make-explainer-icons.R), in the update
    colours. Four classes, to beat the gallery frame for images under /img/. */
 .bayes-toolcard__icon {
-  float: right; width: 56px; height: 56px; margin: -4px -6px 4px 12px;
+  float: right; width: 56px; height: 56px; margin: .5rem -6px 4px 12px;
 }
 .bayes-page .bayes-toolgrid .bayes-toolcard__icon img {
   display: block; width: 100%; height: 100%; border: 0; border-radius: 0;
@@ -187,3 +187,7 @@ body.quarto-dark .bayes-page .bayes-toolgrid .bayes-toolcard__icon img.bayes-ico
 .bayes-page .bayes-play-band .bayes-play-icons img {
   width: 44px; height: 44px; border: 0; border-radius: 0; display: block;
 }
+
+/* A card grid that stands directly on the page (exercises, explainers) keeps
+   the same distance to what follows as a block does. */
+.bayes-page > .bayes-toolgrid { margin-bottom: 4.2rem; }

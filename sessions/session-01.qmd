@@ -68,6 +68,7 @@ PRACTICE
 ```{=html}
 <a class="bayes-toolcard" href="../exercises/exercise-01.html" style="--bayes-accent:var(--bayes-era-1)">
   <div class="bayes-toolcard__wk">Exercise I · after this session</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/exercises/exercise-01-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/exercises/exercise-01-dark.png" alt=""></span>
   <h3>Bayesian basics and distributions</h3>
   <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
 </a>
@@ -83,14 +84,14 @@ EXPLAINERS
 ::: {.bayes-toolgrid}
 ```{=html}
 <a class="bayes-toolcard" href="../explainers/belief-geometry/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-1)">
-  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/belief-geometry-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/belief-geometry-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/belief-geometry-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/belief-geometry-dark.png" alt=""></span>
   <h3>The geometry of changing beliefs</h3>
   <p>A population as a square: prevalence, sensitivity and specificity cut it into four areas, and the posterior is a ratio of two of them.</p>
 </a>
 <a class="bayes-toolcard" href="../explainers/coin-update/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-1)">
-  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/coin-update-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/coin-update-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/coin-update-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/coin-update-dark.png" alt=""></span>
   <h3>Updating a belief about a coin</h3>
   <p>Choose a prior, toss the coin, and watch prior, likelihood and posterior change with every toss.</p>
 </a>

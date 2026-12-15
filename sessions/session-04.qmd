@@ -68,11 +68,13 @@ PRACTICE
 ```{=html}
 <a class="bayes-toolcard" href="../exercises/exercise-03.html" style="--bayes-accent:var(--bayes-era-4)">
   <div class="bayes-toolcard__wk">Exercise III · after part 1</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/exercises/exercise-03-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/exercises/exercise-03-dark.png" alt=""></span>
   <h3>Simple regression analysis in brms</h3>
   <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
 </a>
 <a class="bayes-toolcard" href="../exercises/exercise-04.html" style="--bayes-accent:var(--bayes-era-4)">
   <div class="bayes-toolcard__wk">Exercise IV · after part 2</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/exercises/exercise-04-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/exercises/exercise-04-dark.png" alt=""></span>
   <h3>Multilevel modeling in brms</h3>
   <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
 </a>
@@ -88,8 +90,8 @@ EXPLAINER
 ::: {.bayes-toolgrid}
 ```{=html}
 <a class="bayes-toolcard" href="../explainers/partial-pooling/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-4)">
-  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/partial-pooling-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/partial-pooling-dark.png" alt=""></span>
   <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/partial-pooling-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/partial-pooling-dark.png" alt=""></span>
   <h3>Complete, no and partial pooling</h3>
   <p>Group estimates under three models, and how much each group shrinks towards the overall mean.</p>
 </a>
