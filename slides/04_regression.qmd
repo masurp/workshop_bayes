@@ -1,0 +1,1815 @@
+---
+pagetitle: "Session 4 · Regression models in brms"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="4" hidden></span>
+```
+
+::: {.bayes-label}
+Session 4 · Introduction to Bayesian Statistics
+:::
+
+::: {.bayes-title}
+Regression models\
+in brms
+:::
+
+::: {.bayes-take}
+Simple and multiple regression · Multilevel regression
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(brms)
+library(bayestestR)
+library(bayesplot)
+library(tidybayes)
+bayesplot_theme_set(theme_bayes(base_size = 12, grid = "none"))
+
+num <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+interval <- function(x) { h <- bayestestR::hdi(x, ci = .95); paste0("[", num(h$CI_low), ", ", num(h$CI_high), "]") }
+
+# The two indices from load_norms() plus the socio-demographics, which the
+# helper does not return. The manipulations become factors with 0% as the
+# reference category.
+d <- load_norms() |>
+  left_join(read.csv(here::here("data", "norm-experiment.csv")) |>
+              select(id, age, gender, edu),
+            by = "id") |>
+  mutate(norm    = factor(norm, levels = c("n0", "n20", "n80")),
+         profile = factor(profile, levels = c("p0", "p20", "p80")))
+
+# All models of this session, estimated once and cached in fits/.
+m1 <- brm(behavior ~ perceptions, data = d,
+          seed = 7, refresh = 0, file = fit_path("m7_simple"))
+
+my_priors <- c(
+  prior(normal(0, 10), class = "Intercept"),
+  prior(normal(0.2, 1), class = "b"),
+  prior(cauchy(0, 1), class = "sigma")
+)
+m2 <- brm(behavior_std ~ perceptions_std, data = d,
+          prior = my_priors, sample_prior = TRUE,
+          seed = 7, refresh = 0, file = fit_path("m7_prior"))
+
+m_main <- brm(behavior ~ norm + profile, data = d,
+              seed = 7, refresh = 0, file = fit_path("m7_main"))
+m_int <- brm(behavior ~ norm * profile + age, data = d,
+             seed = 7, refresh = 0, file = fit_path("m7_int"))
+
+# Prior sensitivity: the same model with two other priors on the effects.
+# The first one is the model of the example report in session 5.
+m_wide <- brm(behavior ~ norm + profile, data = d,
+              prior = prior(normal(0, 1), class = "b"),
+              seed = 7, refresh = 0, file = fit_path("m9_report"))
+m_skeptical <- brm(behavior ~ norm + profile, data = d,
+                   prior = prior(normal(0, 0.2), class = "b"),
+                   seed = 7, refresh = 0, file = fit_path("m7_skeptical"))
+
+# One single item instead of the mean of six, for the ordinal model.
+d <- d |>
+  left_join(read.csv(here::here("data", "norm-experiment.csv")) |>
+              select(id, item = ESL_BEH_01), by = "id")
+m_item_normal <- brm(item ~ norm + profile, data = d,
+                     seed = 7, refresh = 0, file = fit_path("m7_item_normal"))
+m_item_ordinal <- brm(item ~ norm + profile, data = d, family = cumulative("logit"),
+                      seed = 7, refresh = 0, file = fit_path("m7_item_ordinal"))
+```
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="4" hidden></span>
+```
+
+::: {.bayes-label}
+Session 4 · Part 1
+:::
+
+::: {.bayes-title}
+Simple and multiple\
+regression
+:::
+
+::: {.bayes-take}
+Fitting models with brms
+:::
+
+## Where we are {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--model}
+::: {.bayes-term .is-prior data-op="×"}
+::: {.bayes-term__label}
+Prior
+:::
+
+$$\textcolor{#7a7a70}{P(\beta_0, \beta_1, \sigma)}$$
+
+What we assume about every parameter before we see the data
+:::
+
+::: {.bayes-term .is-lik data-op="∝"}
+::: {.bayes-term__label}
+Likelihood
+:::
+
+$$\textcolor{#b85410}{y_i \sim Normal(\mu_i, \sigma)}$$
+
+$$\textcolor{#b85410}{\mu_i = \beta_0 + \beta_1 x_i}$$
+
+The model that describes the data
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Posterior
+:::
+
+$$\textcolor{#00757f}{P(\beta_0, \beta_1, \sigma \mid y)}$$
+
+What we know about every parameter afterwards
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$y_i$ outcome of person $i$]{} [$\mu_i$ expected value]{} [$\beta_0$ intercept]{} [$\beta_1$ slope]{} [$\sigma$ residual standard deviation]{}
+:::
+
+<div style="height:1.4rem"></div>
+
+::: {.bayes-terms .bayes-terms--steps}
+::: {.bayes-term .is-prior data-op="→"}
+::: {.bayes-term__label}
+1 · Specify
+:::
+
+`prior()`
+:::
+
+::: {.bayes-term .is-lik data-op="→"}
+::: {.bayes-term__label}
+2 · Fit
+:::
+
+`brm()`
+:::
+
+::: {.bayes-term .is-post data-op="→"}
+::: {.bayes-term__label}
+3 · Check
+:::
+
+`summary()`, `pp_check()`
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+4 · Interpret
+:::
+
+`describe_posterior()`
+:::
+
+:::
+
+## From `lm()` to `brm()` {background-color="#faf8f4"}
+
+::: {.bayes-eqrows}
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+**The model**
+:::
+
+$$\textcolor{#b85410}{behavior_i \sim Normal(\beta_0 + \beta_1\, perceptions_i,\; \sigma)}$$
+:::
+
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+**The formula in R**
+:::
+
+$$\texttt{behavior} \sim \texttt{1 + perceptions}$$
+:::
+
+:::
+
+<div style="height:1rem"></div>
+
+::: {.columns}
+::: {.column width="50%"}
+- The formula names only the variables: the coefficients, the intercept (`1`, can be left out) and $\sigma$ are added automatically
+- We replace `lm()` with `brm()`, and the rest stays the same
+- `brms` translates the model into Stan (Bürkner, 2017). Fitting takes longer, as MCMC chains have to be simulated
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: true
+#| eval: false
+library(brms)
+
+# Frequentist
+m_freq <- lm(behavior ~ perceptions, data = d)
+
+# Bayesian
+m1 <- brm(behavior ~ perceptions, data = d)
+```
+:::
+:::
+
+## Formula and equation {background-color="#faf8f4"}
+
+::: {.bayes-eqrows}
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+`y ~ x`<br>One predictor
+:::
+
+$$\mu_i = \beta_0 + \beta_1 x_i$$
+:::
+
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+`y ~ x1 + x2`<br>Several predictors
+:::
+
+$$\mu_i = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i}$$
+:::
+
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+`y ~ x1 * x2`<br>With their interaction
+:::
+
+$$\mu_i = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i} + \textcolor{#00757f}{\beta_3\, x_{1i}\, x_{2i}}$$
+:::
+
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+`y ~ x + (1 | g)`<br>Varying intercepts
+:::
+
+$$\mu_{ij} = (\beta_0 + \textcolor{#00757f}{u_{0j}}) + \beta_1 x_{ij}$$
+:::
+
+:::
+
+::: {.bayes-take}
+We write down the variables, and `brms` adds the coefficients. Varying intercepts are the topic of part 2.
+:::
+
+## What `summary()` shows {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="37%"}
+- Each row under *Regression Coefficients* summarizes a whole posterior distribution
+- `Estimate` is the mean and `Est.Error` the standard deviation of the posterior draws
+- `l-95% CI` and `u-95% CI` are the 2.5% and 97.5% quantiles (an equal-tailed interval, which is not an HDI)
+- `summary(m1, robust = TRUE)` reports the median instead of the mean
+:::
+
+::: {.column width="63%"}
+```{r}
+#| echo: false
+# Only the tables: the header and the footnote are left out to fit the slide.
+out <- capture.output(summary(m1))
+out <- out[grep("^Regression Coefficients", out):(grep("^Draws were sampled", out) - 1)]
+cat(out[seq_len(max(which(nzchar(out))))], sep = "\n")
+```
+
+::: {.bayes-aside}
+Output of `summary(m1)`, shortened. With `Rhat` and the two ESS columns, we also get a first idea about whether the MCMC chains converged (remember: values close to 1 suggest convergence).
+:::
+:::
+:::
+
+## Which priors does the model have? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="45%"}
+- The `get_prior()` function returns a table in which each row corresponds to one model parameter
+- *prior* tells you which prior distributions are set as default by brms: (flat) for the predictor terms, Student-t distributions for the intercept and sigma
+- *class* indicates the type of model parameter: `Intercept` is the model intercept, `b` indicates a predictor term, and `sigma` the model's residual standard deviation
+- *coef* indicates to which model predictor the prior is assigned
+:::
+
+::: {.column width="55%"}
+```{r}
+#| echo: true
+#| eval: false
+get_prior(behavior ~ perceptions, data = d)
+```
+
+```{r}
+#| echo: false
+#| warning: false
+gp <- get_prior(behavior ~ perceptions, data = d)
+print(as.data.frame(gp)[, c("prior", "class", "coef", "lb", "source")],
+      row.names = FALSE)
+```
+
+::: {.bayes-aside}
+Empty columns of the output are left out. `default_prior()` is the newer name of the same function.
+:::
+:::
+:::
+
+## Setting priors {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--compact}
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Intercept
+:::
+
+$$\textcolor{#7a7a70}{\beta_0 \sim Normal(0, 10)}$$
+
+Almost no information
+:::
+
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Effect
+:::
+
+$$\textcolor{#7a7a70}{\beta_1 \sim Normal(0.2, 1)}$$
+
+Probably small and positive, but we are very unsure
+:::
+
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Residual standard deviation
+:::
+
+$$\textcolor{#7a7a70}{\sigma \sim Cauchy^{+}(0, 1)}$$
+
+Positive, rather small, large values possible
+:::
+
+:::
+
+<div style="height:1rem"></div>
+
+::: {.columns}
+::: {.column width="54%"}
+```{r}
+#| echo: true
+#| eval: false
+my_priors <- c(
+  prior(normal(0, 10), class = "Intercept"),
+  prior(normal(0.2, 1), class = "b"),
+  prior(cauchy(0, 1), class = "sigma")
+)
+m2 <- brm(behavior_std ~ perceptions_std,
+          prior = my_priors,
+          sample_prior = TRUE,
+          data = d)
+```
+:::
+
+::: {.column width="46%"}
+- Each line of the code is one of the cards above
+- We use standardized variables, because we have a better feeling for standardized effects
+- `sample_prior = TRUE` also stores draws from the priors, so that we can plot them
+:::
+:::
+
+## How the data updated our prior assumption {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| label: priorpost
+#| echo: true
+#| eval: false
+# Get prior and posterior samples
+draws <- as_draws_df(m2)
+
+# Plot
+ggplot(draws) +
+  geom_density(aes(x = prior_b),
+               fill = "#8a8a80", alpha = .6) +
+  geom_density(aes(x = b_perceptions_std),
+               fill = "#00757f", alpha = .6) +
+  coord_cartesian(xlim = c(-2, 2)) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = expr(theta), y = "")
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| ref.label: priorpost
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.6
+#| fig-alt: "A wide and flat grey prior distribution centred on 0.2 and a narrow petrol posterior distribution at about 0.55."
+```
+
+::: {.bayes-aside}
+With `sample_prior = TRUE`, the draws contain the columns `prior_Intercept`, `prior_b` and `prior_sigma`. The posterior mean of the effect is `r sprintf("%.2f", fixef(m2)["perceptions_std", "Estimate"])`.
+:::
+:::
+:::
+
+## Important arguments of `brm()` {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+```{r}
+#| echo: true
+#| eval: false
+m2 <- brm(behavior_std ~ perceptions_std,
+          data = d,
+          prior = my_priors,
+          chains = 4,         # MCMC chains (default: 4)
+          iter = 4000,        # draws per chain (default: 2000)
+          warmup = 1000,      # of which warmup (default: iter/2)
+          cores = 4,          # chains in parallel (default: 1)
+          seed = 42,          # for replicability
+          backend = "rstan",  # or "cmdstanr"
+          file = "fits/m2")   # save the fit to fits/m2.rds
+```
+:::
+
+::: {.column width="40%"}
+- More draws give a more precise estimation: here $4 \times (4000 - 1000) = 12000$ draws remain after warmup
+- With `file`, the model is estimated once and loaded from the file in every later run
+- A saved model is not estimated again when the formula, the data or the priors change, unless we set `file_refit = "on_change"`
+:::
+:::
+
+## First check, then interpret {background-color="#faf8f4"}
+
+```{r}
+#| include: false
+color_scheme_set(c("#b5dde1", "#7bbfc7", "#3899a4", "#00757f", "#004f57", "#01373c"))
+p_trace <- mcmc_trace(m1, pars = "b_perceptions") +
+  theme(legend.position = "none") + labs(title = "Did the chains converge?", y = NULL)
+color_scheme_set(c("#7bbfc7", "#7bbfc7", "#00757f", "#00757f", bayes_lik(), bayes_lik()))
+set.seed(4)
+p_ppc <- pp_check(m1, ndraws = 100) + labs(title = "Does the model fit the data?")
+```
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: true
+#| eval: false
+mcmc_plot(m1, variable = "b_perceptions",
+          type = "trace")
+```
+
+```{r}
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 2.5
+#| fig-alt: "Trace plot of the slope: the four chains overlap completely and look like a hairy caterpillar."
+p_trace
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: true
+#| eval: false
+pp_check(m1, ndraws = 100)
+
+```
+
+```{r}
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 2.5
+#| fig-alt: "Posterior predictive check: densities of data simulated from the model in petrol and the density of the observed answers on the scale from 1 to 7 in orange."
+p_ppc
+```
+:::
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+The chains
+:::
+
+They overlap and show no trend. R-hat is at most `r num(max(summary(m1)$fixed$Rhat), 3)`, and the effective sample size is at least `r format(round(min(summary(m1)$fixed[, c("Bulk_ESS", "Tail_ESS")])), big.mark = ",")`
+:::
+
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+The fit
+:::
+
+The normal model also predicts answers below 1 and above 7, which the scale does not allow. We return to this at the end of this part
+:::
+
+:::
+
+## The experiment {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- An online experiment with a 3x3 between-subject design that manipulated the prevailing *collective norm* in relation to visual disclosure (Masur, DiFranzo & Bazarova, 2021)
+- Participants were confronted with a realistic, but controlled social media feed of ~50 posts
+- The feeds differed with regard to the number of a) posts (`norm`) and b) profile pictures (`profile`) in which the (fake) user showed his or her face (0%, 20%, 80%)
+- Afterwards, participants indicated their intention to disclose themselves (`behavior`)
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.9
+#| fig-alt: "Mean intention to disclose in the nine groups, with the single answers as faint points. In all three profile conditions, the mean rises from about 3 in the 0% norm condition to about 4 or more in the 80% norm condition."
+d |>
+  filter(!is.na(behavior)) |>
+  mutate(norm = fct_recode(norm, "0%" = "n0", "20%" = "n20", "80%" = "n80"),
+         profile = fct_recode(profile, "profile: 0%" = "p0",
+                              "profile: 20%" = "p20", "profile: 80%" = "p80")) |>
+  ggplot(aes(norm, behavior)) +
+  geom_jitter(width = .18, height = .05, alpha = .18, size = .8, colour = bayes_lik()) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), colour = bayes_lik(), linewidth = .7) +
+  stat_summary(fun = mean, geom = "point", colour = bayes_lik(), size = 2.6) +
+  facet_wrap(~ profile) +
+  scale_y_continuous(breaks = 1:7) +
+  theme_bayes(base_size = 11) +
+  labs(x = "Posts with visual disclosure (norm)", y = "Intention to disclose",
+       title = "Group means in the nine conditions",
+       subtitle = paste0("N = ", sum(!is.na(d$behavior)), ", at least ",
+                         min(table(d$norm, d$profile)), " participants per group"))
+```
+:::
+:::
+
+## Categorical predictors {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\mu_i = \beta_0 + \textcolor{#00757f}{\beta_1}\, norm20_i + \textcolor{#00757f}{\beta_2}\, norm80_i$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+0% condition (reference)
+:::
+
+$$\mu = \beta_0$$
+
+Both dummies are 0
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+20% condition
+:::
+
+$$\mu = \beta_0 + \textcolor{#00757f}{\beta_1}$$
+
+$\beta_1$ (`normn20`): difference between 20% and 0%
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+80% condition
+:::
+
+$$\mu = \beta_0 + \textcolor{#00757f}{\beta_2}$$
+
+$\beta_2$ (`normn80`): difference between 80% and 0%
+:::
+
+:::
+
+<div style="height:1rem"></div>
+
+::: {.columns}
+::: {.column width="56%"}
+- As in `lm()`, a factor with three levels enters the model as two dummy variables. The first level is the reference category
+- `profile` works in the same way and adds two more coefficients
+- The difference between 80% and 20% is not in the output, but we can compute it: $\beta_2 - \beta_1$
+:::
+
+::: {.column width="44%"}
+```{r}
+#| echo: true
+contrasts(d$norm)
+```
+:::
+:::
+
+## From simple to multiple regression {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="48%"}
+- Similar to Frequentist linear regression, we can use a stepwise approach: start with simpler models first and then gradually add predictors
+
+```{r}
+#| echo: true
+#| eval: false
+# Both manipulations
+m_main <- brm(behavior ~ norm + profile,
+              data = d, seed = 7)
+
+# Their interaction and a control variable
+m_int <- brm(behavior ~ norm * profile + age,
+             data = d, seed = 7)
+
+round(fixef(m_int), 2)
+```
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: false
+round(fixef(m_int), 2)
+```
+:::
+:::
+
+## What an interaction means {background-color="#faf8f4"}
+
+```{r}
+#| include: false
+di <- as_draws_df(m_int)
+at <- list(p0  = di$b_normn80,
+           p20 = di$b_normn80 + di$`b_normn80:profilep20`,
+           p80 = di$b_normn80 + di$`b_normn80:profilep80`)
+```
+
+::: {.bayes-eq}
+$$\text{effect of } norm80 = \textcolor{#00757f}{\beta_{norm80}} + \textcolor{#b85410}{\beta_{norm80 \times profile20}}\, profile20_i + \textcolor{#b85410}{\beta_{norm80 \times profile80}}\, profile80_i$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+0% of the profile pictures show a face
+:::
+
+$$\textcolor{#00757f}{`r num(median(at$p0))`}$$
+
+95% HDI `r interval(at$p0)`
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+20% of the profile pictures show a face
+:::
+
+$$\textcolor{#00757f}{`r num(median(at$p20))`}$$
+
+95% HDI `r interval(at$p20)`
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+80% of the profile pictures show a face
+:::
+
+$$\textcolor{#00757f}{`r num(median(at$p80))`}$$
+
+95% HDI `r interval(at$p80)`
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [norm80 effect = difference between the 80% and the 0% norm condition]{}
+:::
+
+::: {.bayes-take}
+With an interaction in the model, the coefficient `normn80` is no longer "the" effect. It is the effect in the reference category of `profile` only.
+:::
+
+## Plotting the interaction {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+- Nine coefficients are hard to read. `conditional_effects()` shows what the model expects for each group
+- Points are posterior medians, the bars are 95% intervals (2.5% and 97.5% quantiles)
+- Other predictors are held at their mean (here: `age`)
+
+```{r}
+#| echo: true
+#| eval: false
+conditional_effects(m_int,
+                    effects = "norm:profile")
+```
+:::
+
+::: {.column width="54%"}
+```{r}
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 3.9
+#| fig-alt: "Expected intention to disclose for the three norm conditions, with one point and interval per profile condition. The expected values rise from about 3 at 0% to about 4 at 20% and 80%, and the intervals of the three profile conditions overlap."
+ce <- conditional_effects(m_int, effects = "norm:profile")
+plot(ce, plot = FALSE)[[1]] +
+  scale_colour_manual(values = c("#57b6c0", "#00757f", "#01373c"), labels = c("0%", "20%", "80%")) +
+  scale_fill_manual(values = c("#57b6c0", "#00757f", "#01373c"), guide = "none") +
+  scale_x_discrete(labels = c("0%", "20%", "80%")) +
+  labs(x = "Posts that showed faces (norm)", y = "Intention to disclose", colour = "Profile pictures")
+```
+:::
+:::
+
+## Summarizing the posterior distributions {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+describe_posterior(m_main, ci_method = "hdi", rope_range = c(-.1, .1),
+                   diagnostic = NULL)
+```
+
+- `describe_posterior()` from `bayestestR` (Makowski et al., 2019) reports the median, an interval, the probability of direction (pd) and the percentage of the interval inside the ROPE
+- Its default interval is equal-tailed (`ci_method = "eti"`). We have to ask for the HDI
+- The coefficients are differences on the 7-point scale of `behavior`. The ROPE has to be set on that scale
+
+## All posterior distributions in one plot {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="66%"}
+```{r}
+#| echo: false
+#| fig-width: 7.6
+#| fig-height: 4.9
+#| fig-alt: "Posterior distributions of the four effects, one per row, with the region of practical equivalence from -0.1 to 0.1 as a grey band. The distributions of the two norm effects lie far to the right of the band. Those of the two profile effects overlap with it."
+effects <- as_draws_df(m_main) |>
+  as_tibble() |>
+  select(`Norm: 20%` = b_normn20, `Norm: 80%` = b_normn80,
+         `Profile: 20%` = b_profilep20, `Profile: 80%` = b_profilep80)
+plot_effects(effects) +
+  labs(x = "Difference to the 0% condition (scale points)")
+```
+:::
+
+::: {.column width="34%"}
+- Grey band: ROPE from -0.1 to 0.1
+- Dark area and line: 95% HDI
+
+**Norm:** both HDIs lie outside the ROPE. We reject the null value
+
+**Profile:** both HDIs overlap with the ROPE. We are undecided, which is not the same as "no effect"
+:::
+:::
+
+## The code for this plot {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+```{r}
+#| label: allpost
+#| echo: true
+#| eval: false
+library(tidybayes)
+
+m_main %>%
+  gather_draws(`b_(norm|profile).*`, regex = TRUE) %>%
+  ggplot(aes(x = .value, y = fct_rev(.variable))) +
+  # the ROPE
+  annotate("rect", xmin = -.1, xmax = .1,
+           ymin = -Inf, ymax = Inf,
+           fill = "grey50", alpha = .25) +
+  # the posterior distributions with their HDIs
+  stat_halfeye(point_interval = median_hdi,
+               .width = .95, fill = "#00757f") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(x = "Difference to the 0% condition", y = NULL)
+```
+:::
+
+::: {.column width="48%"}
+```{r}
+#| ref.label: allpost
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4
+#| fig-alt: "The same four posterior distributions and the region of practical equivalence, drawn with tidybayes."
+```
+
+::: {.bayes-aside}
+`gather_draws()` collects the draws of all parameters whose names match. `median_hdi` adds the median and the 95% HDI.
+:::
+:::
+:::
+
+## Testing a hypothesis about a contrast {background-color="#faf8f4"}
+
+```{r}
+#| include: false
+h <- hypothesis(m_main, "normn80 - normn20 > 0")$hypothesis
+```
+
+::: {.bayes-terms .bayes-terms--compact}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Post.Prob: the share of draws that agree
+:::
+
+$$P(\textcolor{#00757f}{\beta_{80} - \beta_{20}} > 0 \mid y) = `r num(h$Post.Prob, 3)`$$
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Evid.Ratio: agree divided by disagree
+:::
+
+$$\frac{`r num(h$Post.Prob, 3)`}{1 - `r num(h$Post.Prob, 3)`} \approx `r num(h$Evid.Ratio, 0)`$$
+:::
+
+:::
+
+<div style="height:1rem"></div>
+
+```{r}
+#| echo: true
+#| R.options:
+#|   width: 100
+hypothesis(m_main, "normn80 - normn20 > 0")
+```
+
+::: {.bayes-take}
+Is the intention to disclose higher in the 80% than in the 20% condition? `hypothesis()` computes the difference for every draw and counts.
+:::
+
+## Would another prior change the conclusion? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="40%"}
+```{r}
+#| echo: true
+#| eval: false
+m_skeptical <- update(
+  m_main,
+  prior = prior(normal(0, 0.2), class = "b"))
+```
+
+- Fit the same model with other defensible priors and compare the results
+- Here: flat (the default), Normal(0, 1), and a skeptic who expects effects close to zero, Normal(0, 0.2)
+- `priorsense` checks this without fitting the model again (Kallioinen et al., 2024)
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-width: 6.8
+#| fig-height: 4.1
+#| fig-alt: "Medians and 95% intervals of two effects under three priors, with the region of practical equivalence as a grey band. The effect of the 80% norm condition is nearly the same with the flat and the Normal(0, 1) prior, and smaller with the skeptical prior, but always outside of the region. The effect of the profile pictures overlaps with the region under all three priors."
+sens <- list("Flat" = m_main, "Normal(0, 1)" = m_wide, "Normal(0, 0.2)" = m_skeptical) |>
+  map_dfr(function(m) {
+    dr <- as_draws_df(m)
+    effect_summary(data.frame(`Norm: 80%` = dr$b_normn80, `Profile: 80%` = dr$b_profilep80,
+                              check.names = FALSE))
+  }, .id = "prior") |>
+  mutate(prior = fct_rev(fct_inorder(prior)),
+         label = paste0(num(median), " [", num(low), ", ", num(high), "]"))
+
+ggplot(sens, aes(x = median, y = prior)) +
+  annotate("rect", xmin = -.1, xmax = .1, ymin = -Inf, ymax = Inf, fill = bayes_light$muted, alpha = .25) +
+  geom_vline(xintercept = 0, linetype = "22", colour = bayes_light$muted) +
+  geom_linerange(aes(xmin = low, xmax = high), colour = bayes_accent(), linewidth = 2, alpha = .45) +
+  geom_point(colour = bayes_accent(), size = 3.6) +
+  geom_text(aes(label = label), vjust = -1.1, size = 3.9, family = bayes_font(), colour = bayes_light$ink_2) +
+  facet_wrap(~ effect, ncol = 1) +
+  scale_y_discrete(expand = expansion(add = c(.4, .75))) +
+  labs(x = "Difference to the 0% condition (scale points)", y = "Prior") +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+::: {.bayes-take}
+With the skeptical prior, the norm effect is much smaller, but still outside the ROPE. The size depends on the prior, the decision does not.
+:::
+
+## When the outcome is a rating: The ordinal model {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$P(y_i \leq k) = logit^{-1}(\textcolor{#7a7a70}{\tau_k} - \textcolor{#00757f}{\eta_i}) \qquad \text{with} \qquad \textcolor{#00757f}{\eta_i = \beta_1\, norm20_i + \beta_2\, norm80_i + \dots}$$
+:::
+
+::: {.bayes-notation}
+**Notation** [$k$ an answer from 1 to 7]{} [$\eta_i$ ("eta") tendency of person $i$ to disclose]{} [$\tau_k$ ("tau") threshold between the answers $k$ and $k+1$]{}
+:::
+
+<div style="height:.8rem"></div>
+
+::: {.columns}
+::: {.column width="37%"}
+```{r}
+#| echo: true
+#| eval: false
+m_ordinal <- brm(item ~ norm + profile,
+                 family = cumulative("logit"),
+                 data = d)
+```
+
+- The answer depends on which thresholds a person's tendency passes
+- The steps between answers need not be equal, and impossible answers are not predicted (Bürkner & Vuorre, 2019)
+- The effects are on the log-odds scale
+:::
+
+::: {.column width="63%"}
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.3
+#| fig-alt: "Observed answers to one item as orange bars and the predictions of two models as petrol points with intervals. The normal model predicts answers below 1 and above 7 and too many answers in the middle. The predictions of the ordinal model match the bars."
+observed <- tibble(answer = d$item[!is.na(d$item)]) |> count(answer) |> mutate(share = n / sum(n))
+shares <- function(m) {
+  set.seed(7)
+  yrep <- round(posterior_predict(m, ndraws = 500))
+  answers <- -3:11
+  p <- sapply(answers, function(a) rowMeans(yrep == a))
+  tibble(answer = answers, share = apply(p, 2, median),
+         low = apply(p, 2, quantile, .025), high = apply(p, 2, quantile, .975))
+}
+predicted <- bind_rows("Normal model" = shares(m_item_normal),
+                       "Ordinal model" = shares(m_item_ordinal), .id = "model") |>
+  filter(high > 0)
+
+ggplot(predicted, aes(x = answer)) +
+  annotate("rect", xmin = .5, xmax = 7.5, ymin = 0, ymax = Inf, fill = bayes_light$muted, alpha = .1) +
+  geom_col(data = observed, aes(y = share), fill = bayes_lik(), alpha = .45, width = .75) +
+  geom_linerange(aes(ymin = low, ymax = high), colour = bayes_accent(), linewidth = 1) +
+  geom_point(aes(y = share), colour = bayes_accent(), size = 2.4) +
+  facet_wrap(~ model) +
+  scale_x_continuous(breaks = seq(-3, 11, 2)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Answer (grey: the scale from 1 to 7)", y = NULL,
+       subtitle = "Bars: observed answers. Points: predictions with 95% intervals") +
+  theme_bayes(base_size = 12)
+```
+:::
+:::
+
+::: {.bayes-aside}
+One of the six items. `behavior`, the mean of all six, is no longer ordinal, so a normal model remains a common approximation.
+:::
+
+## Comparing models {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\textcolor{#00757f}{elpd} = \sum_{i=1}^{n} \log \textcolor{#b85410}{P(y_i \mid y_{-i})}$$
+:::
+
+::: {.bayes-notation}
+**Notation** [$y_{-i}$ all data without person $i$]{} [$P(y_i \mid y_{-i})$ how well the model predicts this person from all others]{} [$elpd$ expected log predictive density: higher is better]{}
+:::
+
+<div style="height:1rem"></div>
+
+::: {.columns}
+::: {.column width="46%"}
+- Leave-one-out cross-validation asks how well a model predicts people it has not seen (Vehtari et al., 2017)
+- `loo()` approximates this without fitting the model again for every person
+:::
+
+::: {.column width="54%"}
+```{r}
+#| echo: true
+m_main <- add_criterion(m_main, "loo")
+m_int  <- add_criterion(m_int, "loo")
+loo_compare(m_main, m_int)
+```
+:::
+:::
+
+::: {.bayes-take}
+`elpd_diff` is the difference to the best model. Here it is only about 1.5 times its standard error (`se_diff`), so the larger model is not clearly better.
+:::
+
+## Exercise III {background-color="#faf8f4"}
+
+Let us create a full regression model in which we include both manipulations as independent variables (perhaps even including their interaction) as well as all control variables that we may find useful to include.
+
+1. Build meaningful models to predict the intention to disclose
+2. Specify meaningful priors if possible (if you leave out those where you have no assumptions, the model will use the brms default)
+3. Extract the posterior for the relevant effects: the norm manipulation, the profile manipulation, and the interaction between both
+4. Test whether these effects lie outside of a meaningful ROPE (e.g., -.1 to .1 = larger than small effects)
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="4" hidden></span>
+```
+
+::: {.bayes-label}
+Session 4 · Part 2
+:::
+
+::: {.bayes-title}
+Multilevel\
+regression
+:::
+
+::: {.bayes-take}
+Partial pooling
+:::
+
+```{r}
+#| label: setup-part-2
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(brms)
+library(tidybayes)
+
+d <- load_schools()
+
+# The models of this session, estimated once and cached in fits/.
+m_ml <- brm(math ~ ses + (1 + ses | school), data = d,
+            seed = 8, refresh = 0, file = fit_path("m8_ml"))
+m_cross <- brm(math ~ ses * sector + (1 + ses | school), data = d,
+               seed = 8, refresh = 0, file = fit_path("m8_cross"))
+m_freq <- lme4::lmer(math ~ ses + (1 + ses | school), data = d)
+
+# No pooling: one regression per school.
+no_pool <- d |>
+  group_by(school) |>
+  summarise(n = n(),
+            intercept = coef(lm(math ~ ses))[1],
+            slope     = coef(lm(math ~ ses))[2])
+
+# No predictors, for the share of the variance between schools.
+m_null <- brm(math ~ 1 + (1 | school), data = d,
+              seed = 8, refresh = 0, file = fit_path("m8_null"))
+icc <- with(as_draws_df(m_null), sd_school__Intercept^2 / (sd_school__Intercept^2 + sigma^2))
+icc_hdi <- bayestestR::hdi(icc, ci = .95)
+
+# Partial pooling: the school-specific coefficients of the multilevel model.
+part_pool <- tibble(school    = rownames(coef(m_ml)$school),
+                    intercept = coef(m_ml)$school[, "Estimate", "Intercept"],
+                    slope     = coef(m_ml)$school[, "Estimate", "ses"])
+
+tau0 <- VarCorr(m_ml)$school$sd["Intercept", "Estimate"]
+sig  <- VarCorr(m_ml)$residual__$sd[1, "Estimate"]
+n_school <- range(table(d$school))
+weight <- tau0^2 / (tau0^2 + sig^2 / n_school)
+num <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+
+n_div <- sum(subset(nuts_params(m_ml), Parameter == "divergent__")$Value)
+```
+
+## Nested data {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+- Many data sets are nested: students in schools, respondents in countries, repeated measurements in persons
+- Observations from the same group tend to be more alike than observations from different groups
+- Our example: `r nrow(d)` students in `r n_distinct(d$school)` schools from the High School and Beyond survey (Bryk & Raudenbush, 1992)
+- How is the socio-economic status of a student (`ses`) related to the performance in a math test (`math`)? And is this relationship the same in every school?
+:::
+
+::: {.column width="54%"}
+```{r}
+#| echo: true
+d
+```
+
+```{r}
+#| echo: true
+#| eval: false
+# Students per school
+d %>% group_by(school) %>% tally
+```
+
+::: {.bayes-aside}
+The schools have between `r min(table(d$school))` and `r max(table(d$school))` students.
+:::
+:::
+:::
+
+## Complete pooling {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\mu_{ij} = \beta_0 + \beta_1\, ses_{ij}$$
+:::
+
+::: {.columns}
+::: {.column width="44%"}
+- One intercept and one slope for all schools: `lm(math ~ ses, data = d)`
+- The model ignores that students of the same school resemble each other. The uncertainty of the estimates then tends to be too small
+
+```{r}
+#| label: complete
+#| echo: true
+#| eval: false
+# Overall (complete pooling)
+d %>%
+  ggplot(aes(x = ses, y = math)) +
+  geom_point(alpha = .3) +
+  geom_smooth(method = "lm",
+              color = "#d0661a")
+```
+:::
+
+::: {.column width="56%"}
+```{r}
+#| ref.label: complete
+#| echo: false
+#| message: false
+#| fig-width: 5.8
+#| fig-height: 3.5
+#| fig-alt: "Scatter plot of math performance against socio-economic status for all 948 students, with one rising regression line."
+```
+:::
+:::
+
+## No pooling {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\mu_{ij} = \textcolor{#b85410}{\beta_{0j}} + \textcolor{#b85410}{\beta_{1j}}\, ses_{ij} \qquad \text{separately for every school } j$$
+:::
+
+```{r}
+#| echo: false
+#| message: false
+#| fig-width: 11.5
+#| fig-height: 3.7
+#| fig-alt: "Twenty small scatter plots, one per school, each with its own regression line. The lines differ in height and in slope; in a few schools the line is flat or falls."
+d |>
+  ggplot(aes(x = ses, y = math)) +
+  geom_point(alpha = .3, size = .7) +
+  geom_smooth(method = "lm", colour = bayes_lik(), fill = bayes_lik(),
+              alpha = .15, linewidth = .7) +
+  facet_wrap(~ school, nrow = 3) +
+  theme_bayes(base_size = 10) +
+  labs(x = "Socio-economic status (ses)", y = "Math")
+```
+
+::: {.bayes-take}
+Every school gets its own regression, as if the others told us nothing about it. The estimates are noisy.
+:::
+
+## Partial pooling: Between the two extremes {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--model}
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Complete pooling
+:::
+
+$$\beta_{0j} = \beta_0$$
+
+All schools are the same
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Partial pooling
+:::
+
+$$\textcolor{#00757f}{\beta_{0j} \sim Normal(\beta_0, \tau_0)}$$
+
+Schools differ, but they belong to one population of schools
+:::
+
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+No pooling
+:::
+
+$$\textcolor{#b85410}{\beta_{0j} \text{ free}}$$
+
+Every school stands alone
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$j$ the school]{} [$\beta_{0j}$ its intercept]{} [$\beta_0$ average across schools]{} [$\tau_0$ ("tau") how much the schools differ]{}
+:::
+
+<div style="height:1rem"></div>
+
+- The distribution of the schools works like a prior for every single school, but its mean and standard deviation are estimated from the data (Gelman & Hill, 2007)
+- The estimate for one school thereby borrows information from all others
+
+## Shrinkage: How much do we trust one school? {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\textcolor{#00757f}{\hat{\beta}_{0j}} \approx w_j \times \textcolor{#b85410}{\bar{y}_j} + (1 - w_j) \times \textcolor{#7a7a70}{\beta_0} \qquad \text{with} \qquad w_j = \frac{\tau_0^2}{\tau_0^2 + \sigma^2 / n_j}$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+Largest school: `r n_school[2]` students
+:::
+
+$$w_j = `r num(weight[2])`$$
+
+Its own mean counts for `r num(100 * weight[2], 0)`%
+:::
+
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Smallest school: `r n_school[1]` students
+:::
+
+$$w_j = `r num(weight[1])`$$
+
+Its own mean counts for `r num(100 * weight[1], 0)`%, so it is pulled more strongly to the average
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$\bar{y}_j$ mean of school $j$]{} [$n_j$ its number of students]{} [$w_j$ weight of its own data]{} [$\sigma$ spread within schools]{}
+:::
+
+::: {.bayes-take}
+The fewer students a school has, and the more alike the schools are, the stronger the pull to the overall mean.
+:::
+
+::: {.bayes-aside}
+Exact for a model with varying intercepts only and known standard deviations. Computed with the estimates of our model, which we fit on the next slides.
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/partial-pooling/index.html"
+          title="Interactive explainer: estimates per group under complete pooling, no pooling and partial pooling"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## The multilevel model {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$math_{ij} \sim Normal(\mu_{ij}, \sigma)$$
+
+$$\mu_{ij} = (\textcolor{#7a7a70}{\beta_0} + \textcolor{#00757f}{u_{0j}}) + (\textcolor{#7a7a70}{\beta_1} + \textcolor{#00757f}{u_{1j}})\; ses_{ij}$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Fixed effects
+:::
+
+$$\textcolor{#7a7a70}{\beta_0, \; \beta_1}$$
+
+Intercept and slope of the average school
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Random effects
+:::
+
+$$\textcolor{#00757f}{u_{0j}, \; u_{1j}}$$
+
+How far school $j$ deviates from the average school
+:::
+
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+Residual
+:::
+
+$$\textcolor{#b85410}{\sigma}$$
+
+How much students differ within a school
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$i$ the student]{} [$j$ the school]{}
+:::
+
+<div style="height:1rem"></div>
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: true
+#| eval: false
+math ~ ses + (1 + ses | school)
+```
+:::
+
+::: {.column width="50%"}
+- `ses` (and the intercept): the fixed effects
+- `(1 + ses | school)`: intercept and slope vary across schools, as in `lme4` (Bates et al., 2015)
+:::
+:::
+
+## Where do the deviations come from? {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\textcolor{#00757f}{\begin{pmatrix} u_{0j} \\ u_{1j} \end{pmatrix}} \sim MVNormal\left(\begin{pmatrix} 0 \\ 0 \end{pmatrix}, \begin{pmatrix} \tau_0^2 & \rho\tau_0\tau_1 \\ \rho\tau_0\tau_1 & \tau_1^2 \end{pmatrix}\right)$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Intercepts
+:::
+
+$$\tau_0$$
+
+How much do schools differ in their average performance?<br>`sd(Intercept)`
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Slopes
+:::
+
+$$\tau_1$$
+
+How much do schools differ in the effect of `ses`?<br>`sd(ses)`
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Correlation
+:::
+
+$$\rho$$
+
+Is the effect of `ses` larger in schools with a high average?<br>`cor(Intercept,ses)`
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$MVNormal$ a normal distribution for two (or more) values at once]{} [the means are 0, because $u$ are deviations from the average]{}
+:::
+
+::: {.bayes-take}
+We do not estimate each school on its own. We estimate the distribution that the schools come from: these are the parameters that need priors.
+:::
+
+## Fitting a multilevel model with `brms` {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+#| eval: false
+m_ml <- brm(math ~ ses + (1 + ses | school), data = d, seed = 8)
+summary(m_ml)
+```
+
+```{r}
+#| echo: false
+# Only the tables: the header and the footnote are left out to fit the slide.
+out <- capture.output(summary(m_ml))
+out <- out[grep("^Multilevel Hyperparameters", out):(grep("^Draws were sampled", out) - 1)]
+cat(out[seq_len(max(which(nzchar(out))))], sep = "\n")
+```
+
+::: {.bayes-aside}
+Output shortened. `sd()` are the standard deviations of the intercepts and slopes across schools ($\tau_0$, $\tau_1$), `cor()` is their correlation ($\rho$).
+:::
+
+## How much do the schools matter? {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\textcolor{#00757f}{ICC} = \frac{\textcolor{#00757f}{\tau_0^2}}{\textcolor{#00757f}{\tau_0^2} + \textcolor{#b85410}{\sigma^2}} = \frac{\text{variance between schools}}{\text{total variance}}$$
+:::
+
+::: {.bayes-notation}
+**Notation** [$ICC$ intraclass correlation]{} [$\tau_0$ standard deviation between schools]{} [$\sigma$ standard deviation within schools]{}
+:::
+
+<div style="height:1rem"></div>
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: true
+#| eval: false
+# A model without predictors
+m_null <- brm(math ~ 1 + (1 | school), data = d)
+
+# One ICC per posterior draw
+icc <- as_draws_df(m_null) %>%
+  mutate(icc = sd_school__Intercept^2 /
+           (sd_school__Intercept^2 + sigma^2))
+median_hdi(icc$icc)
+```
+
+- 0: schools do not differ. 1: all students of a school perform the same
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 2.7
+#| fig-alt: "Posterior distribution of the intraclass correlation, with its 95% highest density interval in dark petrol. It has a longer tail to the right."
+dens <- density(icc, n = 1024)
+curve <- tibble(x = dens$x, y = dens$y / max(dens$y), inside = x >= icc_hdi$CI_low & x <= icc_hdi$CI_high)
+ggplot(curve, aes(x, y)) +
+  geom_area(fill = "#9dd1d7") +
+  geom_area(data = filter(curve, inside), fill = bayes_accent()) +
+  annotate("segment", x = icc_hdi$CI_low, xend = icc_hdi$CI_high, y = -.05, yend = -.05,
+           colour = bayes_light$ink, linewidth = 1.1) +
+  annotate("point", x = median(icc), y = -.05, colour = bayes_light$ink, size = 3) +
+  scale_x_continuous(labels = scales::percent, limits = c(0, NA)) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = "Share of the variance between schools (ICC)") +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+::: {.bayes-take}
+About `r num(100 * median(icc), 0)`% of the variance lies between schools, 95% HDI [`r num(100 * icc_hdi$CI_low, 0)`%, `r num(100 * icc_hdi$CI_high, 0)`%].
+:::
+
+## Bayesian and Frequentist estimation {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="40%"}
+```{r}
+#| echo: true
+#| eval: false
+# Fit frequentist model
+m_freq <- lme4::lmer(
+  math ~ ses + (1 + ses | school),
+  data = d)
+```
+
+- Both models come to similar conclusions with regard to the relationship between `ses` and math performance
+- `lme4` reports one number for each standard deviation and for the correlation. The Bayesian model returns a posterior distribution for them
+- The correlation remains very uncertain with 20 schools
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+#| fig-width: 6.6
+#| fig-height: 4.4
+#| fig-alt: "Six small panels, one per parameter: intercept, slope of ses, the two standard deviations across schools, their correlation and sigma. In each, the lme4 estimate in orange and the posterior mean with 95% interval in petrol lie close together. The interval of the correlation covers almost the whole range from -1 to 1."
+vc <- as.data.frame(lme4::VarCorr(m_freq))
+fe <- summary(m_freq)$coefficients
+freq <- tibble(
+  par = c("Intercept", "ses", "sd(Intercept)", "sd(ses)", "cor(Intercept, ses)", "sigma"),
+  est = c(fe[, "Estimate"], vc$sdcor[c(1, 2, 3, 4)]),
+  lo  = c(fe[, "Estimate"] - 1.96 * fe[, "Std. Error"], rep(NA, 4)),
+  hi  = c(fe[, "Estimate"] + 1.96 * fe[, "Std. Error"], rep(NA, 4)),
+  method = "lme4")
+ps <- posterior_summary(m_ml, variable = c("b_Intercept", "b_ses", "sd_school__Intercept",
+                                           "sd_school__ses", "cor_school__Intercept__ses", "sigma"))
+bay <- tibble(par = freq$par, est = ps[, "Estimate"], lo = ps[, "Q2.5"], hi = ps[, "Q97.5"],
+              method = "brms")
+bind_rows(freq, bay) |>
+  mutate(par = fct_inorder(par), method = factor(method, levels = c("brms", "lme4"))) |>
+  ggplot(aes(x = est, y = method, colour = method)) +
+  geom_linerange(aes(xmin = lo, xmax = hi), linewidth = .8, na.rm = TRUE) +
+  geom_point(size = 2.6) +
+  facet_wrap(~ par, scales = "free_x", nrow = 3) +
+  scale_colour_manual(values = c(brms = bayes_accent(), lme4 = bayes_lik())) +
+  theme_bayes(base_size = 11, grid = "x") +
+  theme(legend.position = "none") +
+  labs(x = NULL, y = NULL,
+       title = "Estimates of the two models",
+       subtitle = "brms: posterior mean and 95% interval. lme4: estimate, 95% confidence interval\nfor the fixed effects")
+```
+:::
+:::
+
+## Priors in multilevel models {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="42%"}
+In the multilevel framework, we have several different types of parameters for which we can set prior assumptions:
+
+- the fixed effects, i.e., the intercept and the relationship between our variables of interest (`Intercept`, `b`)
+- the random effects, both random intercepts and random slopes (`sd`)
+- the correlation between random intercepts and slopes (`cor`)
+- and sigma
+:::
+
+::: {.column width="58%"}
+```{r}
+#| echo: true
+#| eval: false
+get_prior(math ~ ses + (1 + ses | school), data = d)
+```
+
+```{r}
+#| echo: false
+gp <- get_prior(math ~ ses + (1 + ses | school), data = d)
+print(as.data.frame(gp)[, c("prior", "class", "coef", "group", "lb")],
+      row.names = FALSE)
+```
+
+::: {.bayes-aside}
+Empty columns and the column `source` are left out. Rows without a prior take the prior of the row above them in the same class.
+:::
+:::
+:::
+
+## Setting meaningful priors {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+```{r}
+#| echo: true
+#| eval: false
+priors_complex <- c(
+  # fixed effects
+  prior(normal(...), class = Intercept),
+  prior(normal(...), class = b, coef = ses),
+  # random effects
+  prior(cauchy(...), class = sd, coef = Intercept, group = school),
+  prior(cauchy(...), class = sd, coef = ses, group = school),
+  # correlation between random intercept and slope
+  prior(lkj(...), class = cor, group = school),
+  # sigma
+  prior(cauchy(...), class = sigma)
+)
+```
+
+- We do not have to specify all of them: the remaining ones keep their defaults
+:::
+
+::: {.column width="42%"}
+```{r}
+#| echo: false
+#| fig-width: 4.4
+#| fig-height: 3
+#| fig-alt: "Three grey prior densities for a correlation between -1 and 1. With eta = 1 the density is flat, with eta = 2 and eta = 4 it is increasingly concentrated around zero."
+expand_grid(rho = seq(-1, 1, length.out = 401), eta = c(1, 2, 4)) |>
+  mutate(density = dbeta((rho + 1) / 2, eta, eta) / 2,
+         eta = factor(paste0("lkj(", eta, ")"))) |>
+  ggplot(aes(rho, density, colour = eta)) +
+  geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = c("#c9c6bd", bayes_trio[["prior"]], bayes_light$ink_2)) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  theme_bayes(base_size = 11, grid = "none") +
+  theme(legend.title = element_blank(), legend.position = "bottom") +
+  labs(x = expression(rho), title = "The LKJ prior for one correlation")
+```
+
+::: {.bayes-aside}
+The LKJ distribution (Lewandowski et al., 2009) is a prior for correlation matrices. `lkj(1)`, the default, treats all correlations as equally plausible. Larger values make extreme correlations less plausible.
+:::
+:::
+:::
+
+## Shrinkage in our model {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="42%"}
+- `coef()` returns the intercept and the slope of every school (fixed effect plus the deviation of the school)
+- Compared to the separate regressions, the estimates of the multilevel model lie closer to the overall mean
+- The slopes move a lot, because the model estimates that the schools differ only little in the effect of `ses`
+
+```{r}
+#| echo: true
+#| eval: false
+coef(m_ml)$school[, , "ses"]
+```
+:::
+
+::: {.column width="58%"}
+```{r}
+#| echo: false
+#| fig-width: 6.2
+#| fig-height: 4.4
+#| fig-alt: "Intercept and slope of each of the twenty schools. Orange points are the estimates of separate regressions, petrol points those of the multilevel model, joined by arrows. The petrol points lie in a much narrower horizontal band around the overall slope of about 2."
+both <- left_join(no_pool, part_pool, by = "school", suffix = c("_no", "_pp"))
+ggplot(both) +
+  geom_hline(yintercept = fixef(m_ml)["ses", "Estimate"], colour = bayes_light$muted,
+             linetype = "dashed") +
+  geom_vline(xintercept = fixef(m_ml)["Intercept", "Estimate"], colour = bayes_light$muted,
+             linetype = "dashed") +
+  geom_segment(aes(x = intercept_no, y = slope_no, xend = intercept_pp, yend = slope_pp),
+               arrow = arrow(length = unit(.14, "cm")), colour = bayes_light$muted,
+               linewidth = .35) +
+  geom_point(aes(intercept_no, slope_no, colour = "No pooling (one lm per school)"), size = 2) +
+  geom_point(aes(intercept_pp, slope_pp, colour = "Partial pooling (multilevel model)"), size = 2) +
+  scale_colour_manual(values = c(bayes_lik(), bayes_accent())) +
+  theme_bayes(base_size = 11, grid = "none") +
+  theme(legend.title = element_blank(), legend.position = "bottom") +
+  labs(x = "Intercept of the school", y = "Slope of ses in the school",
+       title = "From separate regressions to the multilevel model",
+       subtitle = "Dashed lines: fixed effects of the multilevel model")
+```
+:::
+:::
+
+## A posterior distribution for every school {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- We can extract posterior distributions for the random effects (i.e., deviations from the fixed effects per school), here with `tidybayes` (Kay, 2024)
+
+```{r}
+#| label: perschool
+#| echo: true
+#| eval: false
+library(tidybayes)
+
+m_ml %>%
+  spread_draws(b_ses, r_school[school, term]) %>%
+  filter(term == "ses") %>%
+  mutate(slope = b_ses + r_school) %>%
+  ggplot(aes(x = slope,
+             y = reorder(factor(school), slope))) +
+  stat_halfeye(fill = "#00757f", alpha = .7) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(x = "Effect of ses on math", y = "School")
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| ref.label: perschool
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4.6
+#| fig-alt: "Twenty petrol posterior distributions of the slope of ses, one per school, sorted by their median. All are centred between about 1 and 3 and most of their mass lies above zero."
+```
+:::
+:::
+
+## Probable regression lines per school {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 4.5
+#| fig-alt: "Twenty small panels, one per school, each with the students as faint points, one hundred thin petrol regression lines drawn from the posterior and their median as a dark line. The lines differ more in height than in slope between schools."
+set.seed(8)
+lines <- m_ml |>
+  spread_draws(b_Intercept, b_ses, r_school[school, term]) |>
+  ungroup() |>
+  filter(.draw %in% sample(max(.draw), 100)) |>
+  pivot_wider(names_from = term, values_from = r_school) |>
+  mutate(school = as.character(school),
+         intercept = b_Intercept + Intercept,
+         slope = b_ses + ses)
+ggplot(d) +
+  geom_point(aes(ses, math), alpha = .25, size = .6, colour = bayes_lik()) +
+  geom_abline(data = lines, aes(intercept = intercept, slope = slope),
+              colour = bayes_accent(), linewidth = 1/4, alpha = .2) +
+  geom_abline(data = summarise(lines, intercept = median(intercept), slope = median(slope),
+                               .by = school),
+              aes(intercept = intercept, slope = slope), colour = bayes_light$ink, linewidth = .6) +
+  facet_wrap(~ school, nrow = 3) +
+  theme_bayes(base_size = 10) +
+  labs(title = "100 regression lines per school, drawn from the posterior")
+```
+
+::: {.bayes-take}
+Schools differ in their average performance (height), but less in the effect of `ses` (slope).
+:::
+
+## A predictor at the school level {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\text{slope of } ses = \beta_1 + \textcolor{#00757f}{\beta_3}\, public_j$$
+:::
+
+::: {.columns}
+::: {.column width="48%"}
+- `sector` describes the school (Catholic or public), so it has the same value for all students of a school
+- `ses * sector` is a *cross-level interaction*. $\beta_3$ tells us whether the effect of `ses` differs between the two types of schools
+
+```{r}
+#| echo: true
+#| eval: false
+m_cross <- brm(
+  math ~ ses * sector + (1 + ses | school),
+  data = d, seed = 8)
+
+conditional_effects(m_cross,
+                    effects = "ses:sector")
+```
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| fig-width: 5.4
+#| fig-height: 3.2
+#| fig-alt: "Two rising regression lines with 95% bands, one for Catholic and one for public schools. The line of the Catholic schools is higher; the line of the public schools is slightly steeper, and the bands overlap at high socio-economic status."
+ce <- conditional_effects(m_cross, effects = "ses:sector")
+plot(ce, plot = FALSE)[[1]] +
+  scale_colour_manual(values = c("#00757f", "#6d2e5f")) +
+  scale_fill_manual(values = c("#00757f", "#6d2e5f")) +
+  labs(x = "Socio-economic status (ses)", y = "Math", colour = NULL, fill = NULL)
+```
+:::
+:::
+
+::: {.bayes-take}
+$\beta_3$ = `r num(fixef(m_cross)["ses:sectorPublic", "Estimate"])`, 95% interval [`r num(fixef(m_cross)["ses:sectorPublic", "Q2.5"])`, `r num(fixef(m_cross)["ses:sectorPublic", "Q97.5"])`]: with 20 schools, we cannot say whether the effect differs.
+:::
+
+## Convergence in multilevel models {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+- When a group-level standard deviation is close to zero, the deviations of the schools are squeezed together and the posterior takes the shape of a funnel
+- The sampler may then report *divergent transitions*: it could not follow the posterior in that region, and the draws may be biased
+- A higher `adapt_delta` (default: 0.8) makes the sampler take smaller steps
+
+```{r}
+#| echo: true
+#| eval: false
+m_ml <- brm(math ~ ses + (1 + ses | school),
+            data = d, seed = 8,
+            control = list(adapt_delta = .95))
+
+# Number of divergent transitions
+np <- nuts_params(m_ml)
+sum(np$Value[np$Parameter == "divergent__"])
+```
+:::
+
+::: {.column width="48%"}
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 3.7
+#| fig-alt: "Scatter plot of posterior draws: the deviation of one school's slope on the horizontal axis and the standard deviation of the slopes across schools on the vertical, logarithmic axis. The cloud is wide at the top and narrows to a point towards small standard deviations, like a funnel."
+first <- sort(unique(d$school))[1]
+as_draws_df(m_ml) |>
+  as_tibble() |>
+  ggplot(aes(x = .data[[paste0("r_school[", first, ",ses]")]], y = sd_school__ses)) +
+  geom_point(alpha = .25, size = .7, colour = bayes_accent()) +
+  scale_y_log10() +
+  theme_bayes(base_size = 11) +
+  labs(x = paste0("Deviation of the slope in school ", first),
+       y = "sd(ses), log scale",
+       title = "The funnel in our model")
+```
+
+::: {.bayes-aside}
+Our model with the default settings had `r n_div` divergent transitions.
+:::
+:::
+:::
+
+## Exercise IV {background-color="#faf8f4"}
+
+1. Fit a multilevel model with `brms`, set meaningful priors and check whether the MCMC chains converge. Use both statistical parameters and visualizations!
+2. Test a hypothesis about the effect given the estimated model, with a ROPE that you consider equivalent to the expected effect. Also use the available tools to visualize this inference approach
+3. To practice fitting multilevel models with `brms`, try to recreate a published example in a Bayesian framework (osf.io/czfv5). The study represents an experience sampling design: participants were prompted several times a day, right after they used their smartphone, and asked about their trust towards the respective conversation partner and how much they disclosed themselves
+
+::: {.bayes-take}
+Think about ways to test the main hypotheses and how to visualize the analyses and results.
+:::
+
+## Literature {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.bayes-aside}
+Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting linear mixed-effects models using lme4. *Journal of Statistical Software, 67*(1), 1-48. https://doi.org/10.18637/jss.v067.i01
+
+Bürkner, P.-C., & Vuorre, M. (2019). Ordinal regression models in psychology: A tutorial. *Advances in Methods and Practices in Psychological Science, 2*(1), 77-101. https://doi.org/10.1177/2515245918823199
+
+Bryk, A. S., & Raudenbush, S. W. (1992). *Hierarchical linear models: Applications and data analysis methods.* Sage.
+
+Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using Stan. *Journal of Statistical Software, 80*(1), 1-28. https://doi.org/10.18637/jss.v080.i01
+
+Gelman, A., & Hill, J. (2007). *Data analysis using regression and multilevel/hierarchical models.* Cambridge University Press.
+
+:::
+:::
+
+::: {.column width="50%"}
+::: {.bayes-aside}
+Kay, M. (2024). *tidybayes: Tidy data and geoms for Bayesian models* (R package version 3.0.7). https://doi.org/10.5281/zenodo.1308151
+
+Kallioinen, N., Paananen, T., Bürkner, P.-C., & Vehtari, A. (2024). Detecting and diagnosing prior and likelihood sensitivity with power-scaling. *Statistics and Computing, 34*, 57. https://doi.org/10.1007/s11222-023-10366-5
+
+Lewandowski, D., Kurowicka, D., & Joe, H. (2009). Generating random correlation matrices based on vines and extended onion method. *Journal of Multivariate Analysis, 100*(9), 1989-2001. https://doi.org/10.1016/j.jmva.2009.04.008
+
+Makowski, D., Ben-Shachar, M. S., & Lüdecke, D. (2019). bayestestR: Describing effects and their uncertainty, existence and significance within the Bayesian framework. *Journal of Open Source Software, 4*(40), 1541. https://doi.org/10.21105/joss.01541
+
+Masur, P. K., DiFranzo, D., & Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. *PLOS ONE, 16*(7), e0254670. https://doi.org/10.1371/journal.pone.0254670
+
+Vehtari, A., Gelman, A., & Gabry, J. (2017). Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. *Statistics and Computing, 27*(5), 1413-1432. https://doi.org/10.1007/s11222-016-9696-4
+:::
+:::
+:::

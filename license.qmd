@@ -1,0 +1,115 @@
+---
+pagetitle: "Licence & citation"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Reuse · Citation · Data · Credits
+:::
+
+# Licence & citation
+
+::: {.bayes-lede}
+Everything written for this workshop (slides, exercises, explainers, pages) is
+free to reuse and adapt. This page says under which terms, how to cite the
+workshop, and which parts come from other people and keep their own terms.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+WORKSHOP MATERIALS
+:::
+
+Text, slides, figures and explainers: **© Philipp K. Masur, Vrije Universiteit
+Amsterdam**, released under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may reuse and
+adapt them, also for your own teaching, as long as you credit the source.
+
+The code (the R code in slides and exercises, and the code that builds this
+site) is released under the
+[MIT License](https://github.com/masurp/workshop_bayes/blob/main/LICENSE-CODE).
+
+Both licences cover our own work only. The third-party material listed below
+keeps its own terms.
+
+::: {.bayes-note}
+::: {.bayes-note__label}
+CITE LIKE THIS
+:::
+Masur, P. K. (2026). *Introduction to Bayesian statistics* \[Workshop
+materials\]. Vrije Universiteit Amsterdam.
+<https://masurp.github.io/workshop_bayes/>
+:::
+
+The repository contains a
+[`CITATION.cff`](https://github.com/masurp/workshop_bayes/blob/main/CITATION.cff)
+file, so that GitHub offers the citation in APA and BibTeX format ("Cite this
+repository").
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+CITING THE SOFTWARE
+:::
+
+If you use `brms` in your own research, please cite the package and Stan, not
+this workshop:
+
+::: {.bayes-note}
+::: {.bayes-note__label}
+THE PACKAGE
+:::
+Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using
+Stan. *Journal of Statistical Software, 80*(1), 1–28.
+<https://doi.org/10.18637/jss.v080.i01>
+:::
+
+In R, `citation("brms")` and `citation("rstan")` print the references for the
+versions you have installed.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+DATA USED IN THE WORKSHOP
+:::
+
+| Dataset | What it is | Source | Licence | Used in |
+|---|---|---|---|---|
+| Norm experiment | 677 participants of an online experiment on social norms and self-disclosure, anonymized by the authors. The file on this site is a subset of the variables | Masur, DiFranzo & Bazarova (2021), [osf.io/kfm6x](https://osf.io/kfm6x) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Sessions 2 to 5, Exercise III |
+| `MathAchieve` | Mathematics achievement and socio-economic status of 7,185 students in 160 schools, from the 1982 High School and Beyond survey. The workshop uses a random sample of 20 schools | R package `nlme`; Raudenbush & Bryk (2002) | GPL (as the package) | Session 4, Exercise IV |
+
+::: {.bayes-caption}
+If you reuse one of these datasets, cite its original source, not this
+workshop.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+FIGURES AND IDEAS FROM OTHER WORK
+:::
+
+No page or slide reproduces a figure from a published work. All figures are
+drawn for this workshop, with the code in the repository. Several examples
+follow the textbooks the workshop is based on, and the slides name them.
+
+| What | Where | Credit |
+|---|---|---|
+| The coin toss, and the influence of prior and sample size | Session 1 and the explainer | Examples in Kruschke (2015), chapters 5 and 6 |
+| King Markov and his islands | Session 2 and the explainer | The story is told by McElreath (2020), chapter 9; Kruschke (2015) tells it with a politician |
+| HDI and ROPE as a decision rule | Session 3 | Kruschke (2018) |
+| Translation of textbook code to `brms` | Several sessions | Kurz (2026a, 2026b) |
+| Portrait said to show Thomas Bayes | Session 1 | Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thomas_Bayes.gif). Whether it shows Bayes is doubtful |
+| KaTeX | Formulas on all pages | © Khan Academy and other contributors, [MIT License](https://github.com/KaTeX/KaTeX/blob/main/LICENSE), served from this site |
+| Fonts | Whole site | Space Grotesk, Newsreader, IBM Plex Sans and IBM Plex Mono, each under the [SIL Open Font License 1.1](https://openfontlicense.org), served from this site |
+| Logos of the packages `brms`, `bayestestR`, `tidybayes` and `bayesplot` | Session 1 | Taken from the source repositories of the packages: [brms](https://github.com/paul-buerkner/brms), [bayestestR](https://github.com/easystats/bayestestR), [tidybayes](https://github.com/mjskay/tidybayes), [bayesplot](https://github.com/stan-dev/bayesplot); not covered by the licence of this site |
+| Logo of Vrije Universiteit Amsterdam | Navigation bar, slides | © Vrije Universiteit Amsterdam; not covered by the licence of this site |
+:::
+
+:::

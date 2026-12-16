@@ -1,0 +1,454 @@
+---
+pagetitle: "Session 5 · Wrap up and conclusions"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="5" hidden></span>
+```
+
+::: {.bayes-label}
+Session 5 · Introduction to Bayesian Statistics
+:::
+
+::: {.bayes-title}
+Wrap up and\
+conclusions
+:::
+
+::: {.bayes-take}
+What we learned · How to report it · Where to go next
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(brms)
+library(tidybayes)
+
+d <- load_norms()
+m_bay <- fit_m_bay(d)
+draws <- as_draws_df(m_bay)
+
+# The example report: the experiment of session 4, with priors on the effects
+# (m_report) and, as a sensitivity analysis, with the defaults of brms (m_main).
+d_exp <- d |>
+  mutate(norm    = factor(norm, levels = c("n0", "n20", "n80")),
+         profile = factor(profile, levels = c("p0", "p20", "p80")))
+m_report <- brm(behavior ~ norm + profile, data = d_exp,
+                prior = prior(normal(0, 1), class = "b"),
+                seed = 7, refresh = 0, file = fit_path("m9_report"))
+m_main <- brm(behavior ~ norm + profile, data = d_exp,
+              seed = 7, refresh = 0, file = fit_path("m7_main"))
+
+get_effects <- function(m) as_draws_df(m) |>
+  as_tibble() |>
+  select(`Norm: 20%` = b_normn20, `Norm: 80%` = b_normn80,
+         `Profile: 20%` = b_profilep20, `Profile: 80%` = b_profilep80)
+effects <- get_effects(m_report)
+res  <- effect_summary(effects)
+res0 <- effect_summary(get_effects(m_main))
+
+num <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+ci  <- function(i) paste0("[", num(res$low[i]), ", ", num(res$high[i]), "]")
+pct <- function(x) paste0(floor(100 * x), "%")
+fit_stats <- rbind(summary(m_report)$fixed, summary(m_report)$spec_pars)
+rhat_max  <- num(max(fit_stats$Rhat), 3)
+ess_min   <- format(floor(min(fit_stats$Bulk_ESS, fit_stats$Tail_ESS) / 100) * 100, big.mark = ",")
+```
+
+## The steps of a Bayesian analysis {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--steps .bayes-terms--five}
+::: {.bayes-term .is-lik data-op="→"}
+::: {.bayes-term__label}
+1 · Data
+:::
+
+What do we want to know? Which variables are predicted, which are predictors, and on which scale?
+:::
+
+::: {.bayes-term .is-lik data-op="→"}
+::: {.bayes-term__label}
+2 · Model
+:::
+
+Describe how the data come about: likelihood and parameters
+:::
+
+::: {.bayes-term .is-prior data-op="→"}
+::: {.bayes-term__label}
+3 · Priors
+:::
+
+Say what we assume before seeing the data, and why
+:::
+
+::: {.bayes-term .is-post data-op="→"}
+::: {.bayes-term__label}
+4 · Check
+:::
+
+Did the chains converge? Do predictions look like the data?
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+5 · Interpret
+:::
+
+Summarize the posterior: HDI, ROPE, pd
+:::
+
+:::
+
+::: {.bayes-eq}
+$$\textcolor{#00757f}{P(\theta \mid y)} \propto \textcolor{#b85410}{P(y \mid \theta)} \times \textcolor{#7a7a70}{P(\theta)}$$
+:::
+
+::: {.bayes-take}
+If a check fails, go back to step 2 and consider another model. The steps follow Kruschke (2015).
+:::
+
+## Benefit 1: We have to think about what we already know {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+```{r}
+#| echo: false
+#| fig-width: 4.9
+#| fig-height: 4.1
+#| fig-alt: "Three prior distributions of an effect, one below the other: no idea, a wide curve around zero; probably positive, a narrower curve around 0.3; well studied, a narrow curve around 0.3."
+x <- seq(-1.5, 1.5, by = .005)
+tribble(~name, ~m, ~s,
+        "\"I have no idea\"", 0, .6,
+        "\"Probably positive\"", .3, .3,
+        "\"Many good studies say so\"", .3, .1) %>%
+  mutate(name = fct_inorder(name)) %>%
+  crossing(x) %>%
+  mutate(d = dnorm(x, m, s)) %>%
+  ggplot(aes(x, d)) +
+  geom_area(fill = bayes_trio[["prior"]], alpha = .3) +
+  geom_line(colour = bayes_trio[["prior"]], linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = "22", colour = bayes_light$ink_3) +
+  facet_wrap(~ name, ncol = 1, scales = "free_y") +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = expression(theta~(effect))) +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+
+::: {.column width="54%"}
+- How strongly do you believe in your own hypothesis? Enough to put it into a narrow prior?
+- Is there enough high-quality research to justify it?
+- Priors make these assumptions visible, so that others can question them
+- And they allow us to build on earlier studies: cumulative knowledge, which so far is rarely done
+:::
+:::
+
+## Benefit 2: The model can fit the data {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="44%"}
+- Bayesian modelling is less bound to particular assumptions than many Frequentist procedures: likelihood, link function and priors are chosen to fit the data (yet the assumptions of the chosen model still have to be checked)
+- Particularly `brms` supports a wide (and I mean really wide!) set of models and families
+- When `lmer()` fails to converge, `brm()` often still gives a usable result, because priors regularise the model
+:::
+
+::: {.column width="56%"}
+```{r}
+#| echo: true
+#| eval: false
+# Ordinal outcome
+brm(rating ~ condition + (1 | id),
+    family = cumulative(), data = d)
+
+# Count outcome with overdispersion
+brm(n_posts ~ condition + (1 | id),
+    family = negbinomial(), data = d)
+
+# Distributional model: the condition predicts
+# the mean and the residual standard deviation
+brm(bf(y ~ condition, sigma ~ condition),
+    family = gaussian(), data = d)
+```
+:::
+:::
+
+## Benefit 3: Answers to the questions we actually ask {background-color="#faf8f4"}
+
+```{r}
+#| include: false
+b <- draws$b_perceptions_std
+```
+
+::: {.bayes-terms .bayes-terms--big}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Is the effect positive?
+:::
+
+$$\textcolor{#00757f}{`r num(100 * mean(b > 0), 0)`\%}$$
+
+Share of draws above 0
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Is it larger than 0.2?
+:::
+
+$$\textcolor{#00757f}{`r num(100 * mean(b > .2), 0)`\%}$$
+
+Share of draws above 0.2
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Is it between 0.3 and 0.5?
+:::
+
+$$\textcolor{#00757f}{`r num(100 * mean(b > .3 & b < .5), 0)`\%}$$
+
+Share of draws in this range
+:::
+
+:::
+
+::: {.bayes-take}
+Each answer is a probability of the hypothesis, given the data and the prior. A p-value is none of these. (Slope of norm perceptions, session 2.)
+:::
+
+## What speaks for it, what against it {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--lists}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Advantages
+:::
+
+- Uncertainty is expressed directly, as a distribution
+- Prior knowledge can be included
+- Very flexible models in one package
+- Results can be the starting point of the next study
+:::
+
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+Disadvantages
+:::
+
+- Estimation is slow (but soon we all work with super computers anyways, no?)
+- With sparse data, the results depend on the prior
+- More decisions to make, to justify and to report
+- Convergence has to be checked
+:::
+
+:::
+
+## How to report: The method section {background-color="#faf8f4"}
+
+::: {.bayes-report}
+::: {.bayes-report__paper}
+::: {.bayes-label}
+Method · Data analysis
+:::
+
+We estimated a Bayesian linear regression [in R with the package brms (version `r packageVersion("brms")`; Bürkner, 2017)[1]{.n}]{.mk}. [The intention to disclose (1 to 7) was predicted by the norm and the profile condition, both dummy-coded with 0% as the reference[2]{.n}]{.mk} (*N* = `r nobs(m_report)`). [For all four effects, we used Normal(0, 1) priors. They favor neither direction and regard differences of more than two scale points as unlikely; the other priors were the defaults of brms[3]{.n}]{.mk}. [We ran four chains with 2,000 iterations each, half of them warmup. All R-hat values were at most `r rhat_max`, and all effective sample sizes were above `r ess_min`[4]{.n}]{.mk}. [We regard differences of less than 0.1 scale points as practically equivalent to zero (ROPE) and base decisions on the 95% highest density interval[5]{.n}]{.mk}.
+:::
+
+::: {.bayes-report__notes}
+::: {.bayes-report__note}
+[1]{.n} [**Software**<br>Package and version]{}
+:::
+
+::: {.bayes-report__note}
+[2]{.n} [**Model**<br>Outcome, predictors, coding]{}
+:::
+
+::: {.bayes-report__note}
+[3]{.n} [**Priors**<br>Which ones, and *why*]{}
+:::
+
+::: {.bayes-report__note}
+[4]{.n} [**Estimation**<br>Chains, R-hat, ESS]{}
+:::
+
+::: {.bayes-report__note}
+[5]{.n} [**Decision rule**<br>Set before the results]{}
+:::
+
+:::
+:::
+
+## How to report: The results section {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="47%"}
+```{r}
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 4.7
+#| fig-alt: "Posterior distributions of the four effects with their 95% intervals and the region of practical equivalence. The norm effects lie outside of the region, the profile effects overlap with it."
+plot_effects(effects, base_size = 12, text_size = 3.4) +
+  labs(x = "Difference to the 0% condition")
+```
+
+::: {.bayes-aside}
+*Figure 1.* Posterior distributions with medians, 95% HDIs and the ROPE (grey).
+:::
+:::
+
+::: {.column width="53%"}
+::: {.bayes-report__paper}
+::: {.bayes-label}
+Results
+:::
+
+Participants who saw faces in 80% of the posts had a higher intention to disclose than those who saw none, [*b* = `r num(res$median[2])`, 95% HDI `r ci(2)`&#8203;[1]{.n}]{.mk}, [pd = `r pct(res$pd[2])`, `r num(100 * res$in_rope[2], 0)`% in ROPE[2]{.n}]{.mk}. The same was true for 20%, *b* = `r num(res$median[1])`, `r ci(1)`. [For the profile pictures, the data do not allow a decision[3]{.n}]{.mk}: at 80%, the difference was *b* = `r num(res$median[4])`, `r ci(4)`, with `r num(100 * res$in_rope[4], 0)`% of the HDI inside the ROPE. [With flat priors, the estimates changed by at most `r num(max(abs(res$median - res0$median)))`[4]{.n}]{.mk}.
+:::
+
+::: {.bayes-report__legend}
+[[1]{.n} Estimate and uncertainty]{} [[2]{.n} Direction and relevance]{} [[3]{.n} Undecided is not "no effect"]{} [[4]{.n} Sensitivity to the priors]{}
+:::
+:::
+:::
+
+## Not like this, but like this {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-swap">
+  <div class="bayes-swap__head is-bad">Not like this</div><div class="bayes-swap__head is-good">But like this</div>
+```
+
+::: {.bayes-swap__cell .is-bad}
+"We used weakly informative priors."
+:::
+
+::: {.bayes-swap__cell .is-good}
+"We used Normal(0, 1) priors for all effects, because differences of more than two points on a 7-point scale are unlikely."
+:::
+
+::: {.bayes-swap__cell .is-bad}
+"The model converged."
+:::
+
+::: {.bayes-swap__cell .is-good}
+"All R-hat values were at most `r rhat_max`, and all effective sample sizes were above `r ess_min`."
+:::
+
+::: {.bayes-swap__cell .is-bad}
+"The effect of the norm was significant, 95% CI `r ci(2)`."
+:::
+
+::: {.bayes-swap__cell .is-good}
+"The 95% HDI `r ci(2)` lies outside the ROPE [-0.10, 0.10]."
+:::
+
+::: {.bayes-swap__cell .is-bad}
+"Profile pictures had no effect."
+:::
+
+::: {.bayes-swap__cell .is-good}
+"The HDI `r ci(4)` overlaps with the ROPE. The data do not allow a decision."
+:::
+
+```{=html}
+</div>
+```
+
+::: {.bayes-take}
+Give numbers and reasons, so that readers can judge the analysis themselves.
+:::
+
+## A checklist for your next paper {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-check">
+<div><h3>Before the results</h3><label><input type="checkbox"><span>Why a Bayesian analysis?</span></label><label><input type="checkbox"><span>Model: outcome, predictors, likelihood</span></label><label><input type="checkbox"><span>Priors, with reasons for each</span></label><label><input type="checkbox"><span>Decision rule, e.g., the ROPE, with reasons</span></label><label><input type="checkbox"><span>Software and version</span></label></div>
+<div><h3>Is the model trustworthy?</h3><label><input type="checkbox"><span>Number and length of the chains, warmup</span></label><label><input type="checkbox"><span>R-hat and effective sample size</span></label><label><input type="checkbox"><span>Posterior predictive check</span></label><label><input type="checkbox"><span>Sensitivity: do other priors change the result?</span></label></div>
+<div><h3>Results</h3><label><input type="checkbox"><span>Median or mean of the posterior</span></label><label><input type="checkbox"><span>Interval, with its type (HDI or equal-tailed) and width</span></label><label><input type="checkbox"><span>pd and share in the ROPE, if you use them</span></label><label><input type="checkbox"><span>Figure of the posterior distributions</span></label><label><input type="checkbox"><span>Data and code, including the seed</span></label></div>
+</div>
+```
+
+::: {.bayes-ref}
+Adapted from the Bayesian Analysis Reporting Guidelines (Kruschke, 2021). You can tick the boxes.
+:::
+
+## Where to go next {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--lists}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Read
+:::
+
+- **McElreath (2020)**, *Statistical rethinking*: Bayesian statistics from the ground up
+- **Kruschke (2015)**, *Doing Bayesian data analysis*: HDI, ROPE and many standard designs
+- **Kurz (2026a, 2026b)**: both books translated into `brms` and the tidyverse, free online
+:::
+
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+Learn next
+:::
+
+- Outcomes that are not normal: ordinal, counts, yes/no (`family = ...`)
+- Planning the sample size by simulation
+- Bayes factors and model comparison
+- Missing data and measurement error in `brms`
+:::
+
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Try
+:::
+
+- Repeat the analysis of one of your own papers with `brm()`
+- Start with the defaults, then set priors that you can defend
+- Compare: do the conclusions change?
+:::
+
+:::
+
+## {.center .dark background-color="#00292d"}
+
+::: {.bayes-title}
+Thank you!\
+Questions?
+:::
+
+::: {.bayes-take}
+Perhaps these two days have turned you into a "Bayesian"...
+:::
+
+## Literature {background-color="#faf8f4"}
+
+::: {.bayes-aside}
+Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using Stan. *Journal of Statistical Software, 80*(1), 1–28.
+
+Jackman, S. (2009). *Bayesian analysis for the social sciences.* Wiley.
+
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+
+Kruschke, J. K. (2021). Bayesian analysis reporting guidelines. *Nature Human Behaviour, 5*(10), 1282–1291.
+
+Kurz, A. S. (2026a). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.3.0). <https://solomon.quarto.pub/dbda2/>
+
+Kurz, A. S. (2026b). *Statistical rethinking 2 with brms and the tidyverse* (version 0.5.0). <https://solomon.quarto.pub/sr2/>
+
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::

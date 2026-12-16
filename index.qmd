@@ -1,0 +1,91 @@
+---
+pagetitle: "Introduction to Bayesian Statistics"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-hero}
+::: {.bayes-eyebrow}
+Workshop · Bayesian data analysis in R with brms
+:::
+
+# Introduction to Bayesian Statistics {.bayes-h1}
+
+::: {.bayes-lede}
+Welcome to the workshop on Bayesian statistics using R. In this workshop, you
+will receive an in-depth introduction to the Bayesian framework of data
+analysis. This site contains the slides, exercises and all other materials.
+:::
+
+<a class="bayes-cta" href="sessions/session-01.qmd">Start with Session 1
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE ROUTE: FIVE SESSIONS, FOUR EXERCISES
+:::
+
+{{< route base="sessions/" >}}
+
+::: {.bayes-caption}
+The first day is about understanding: Bayes' theorem, distributions, and how a
+posterior is approximated by sampling. The second day is about doing: priors,
+regression models and multilevel models in R. The times of all sessions and
+exercises are on the [programme](programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE IDEA: THREE PARTS, IN EVERY SESSION
+:::
+
+{{< procedure >}}
+
+::: {.bayes-caption}
+Every Bayesian analysis combines a prior belief about a parameter with the
+data, and the result is a posterior belief. The figures show this for the coin
+toss of Session 1: a broad prior about the probability of heads, seven heads in
+ten tosses, and a posterior that lies between both and is narrower than either.
+You will meet these three parts in every session and exercise, always in the
+same three colours: grey for the prior, orange for the data, petrol for the
+posterior.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+WHAT THIS WORKSHOP IS ABOUT
+:::
+
+You will learn about the infamous "Bayes' theorem" and how it can be used for
+"Bayesian inference". More practically, you will further learn how to run
+(generalized) linear models using a Bayesian framework as implemented in the R
+package [`brms`](https://paulbuerkner.com/brms/) (Bürkner, 2017). You will
+learn how to specify models and appropriate priors, and how to interpret the
+respective results. Thereby we will get to know different methods to draw
+probabilistic inferences from posterior distributions, moving beyond standard
+frequentist null hypothesis testing.
+
+The workshop assumes some experience with R and with regression models, but no
+prior knowledge of Bayesian statistics. What you should know and install
+beforehand is on the [preparation page](setup.qmd).
+:::
+
+::: {.bayes-play-band}
+<div>
+### Explainers {.bayes-play-title}
+Eight small interactive pages on the concepts that are hardest to see on a slide, among them the geometry of Bayes' theorem, the coin toss, King Markov's journey, and partial pooling. They run in your browser.
+
+```{=html}
+<div class="bayes-play-icons"><img src="assets/img/explainers/belief-geometry-dark.png" alt=""><img src="assets/img/explainers/coin-update-dark.png" alt=""><img src="assets/img/explainers/sampling-dark.png" alt=""><img src="assets/img/explainers/king-markov-dark.png" alt=""><img src="assets/img/explainers/chains-dark.png" alt=""><img src="assets/img/explainers/posterior-summaries-dark.png" alt=""><img src="assets/img/explainers/sequential-updating-dark.png" alt=""><img src="assets/img/explainers/partial-pooling-dark.png" alt=""></div>
+```
+</div>
+[Open the explainers →](explainers.qmd)
+:::
+
+:::

@@ -1,0 +1,154 @@
+---
+pagetitle: "Session 2 · Sampling and inference"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+{{< route variant="bar" active="2" >}}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Session 2 of 5 · Day 1
+:::
+
+# Sampling and inference
+
+::: {.bayes-lede}
+For most models the posterior cannot be computed exactly, but we can draw samples from it. With these samples, we fit a first regression model and compare it to its frequentist counterpart.
+:::
+:::
+
+{{< procedure active="2,3" base="../" >}}
+
+<div style="height:3rem"></div>
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SESSION
+:::
+
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-2)"}
+::: {.bayes-lecture__meta}
+90 minutes, in two parts
+:::
+## Sampling and inference
+
+A grid approximation works for one parameter and breaks down quickly when a model has many. Markov Chain Monte Carlo (MCMC) methods solve this by drawing samples from the posterior without ever computing it in full. We first see why a large enough sample tells us everything we need to know about a distribution. Then we follow King Markov on his journey across his islands (McElreath, 2020), which is the Metropolis algorithm in the form of a story, and see why it works without the integral that we could not solve in Session 1.
+
+In the second part, we estimate the same simple regression model twice, on data from an experiment on social norms and self-disclosure: once in the frequentist framework and once with `brms`. The estimates are almost identical, but what we can conclude from them differs. A *p*-value is a statement about the data under a null hypothesis. A posterior distribution is a statement about the parameter. We also learn how to check whether the chains have converged before we interpret anything.
+
+{{< deck file="02_sampling-inference" base="../" >}}
+:::
+
+::: {.bayes-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- explain why we approximate the posterior with samples and describe the steps of the Metropolis algorithm
+- fit a simple regression model with `brm()` and read its summary
+- judge convergence from trace plots, R-hat and the effective sample size
+- explain the difference between a *p*-value and a statement based on the posterior distribution
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+PRACTICE
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../exercises/exercise-02.html" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Exercise II · after this session</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/exercises/exercise-02-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/exercises/exercise-02-dark.png" alt=""></span>
+  <h3>A first model with brms</h3>
+  <p>The exercise page shows the code with its output and the solutions. The R script is available as a download.</p>
+</a>
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINERS
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../explainers/sampling/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/sampling-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/sampling-dark.png" alt=""></span>
+  <h3>From samples to a distribution</h3>
+  <p>Draw samples from a distribution and see how their histogram approaches its shape, mean and intervals.</p>
+</a>
+<a class="bayes-toolcard" href="../explainers/king-markov/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/king-markov-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/king-markov-dark.png" alt=""></span>
+  <h3>King Markov and the Metropolis algorithm</h3>
+  <p>Follow the king from island to island and see how a simple rule makes the visits proportional to the population.</p>
+</a>
+<a class="bayes-toolcard" href="../explainers/chains/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-2)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/chains-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/chains-dark.png" alt=""></span>
+  <h3>Good chains, bad chains</h3>
+  <p>What trace plots, R-hat and the effective sample size look like when chains mix well and when they do not.</p>
+</a>
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+READINGS
+:::
+
+::: {.bayes-cards .bayes-cards--3}
+::: {.bayes-card}
+::: {.bayes-card__label}
+Book
+:::
+### Statistical rethinking
+Chapter 9 tells the story of King Markov and introduces Hamiltonian Monte Carlo.
+
+::: {.bayes-card__cite}
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### brms
+The paper that introduces the package and its formula syntax.
+
+::: {.bayes-card__cite}
+Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using Stan. *Journal of Statistical Software, 80*(1), 1–28. <https://doi.org/10.18637/jss.v080.i01>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### The Bayesian new statistics
+Estimation and hypothesis testing in both frameworks, side by side.
+
+::: {.bayes-card__cite}
+Kruschke, J. K., & Liddell, T. M. (2018). The Bayesian new statistics: Hypothesis testing, estimation, meta-analysis, and power analysis from a Bayesian perspective. *Psychonomic Bulletin & Review, 25*, 178–206. <https://doi.org/10.3758/s13423-016-1221-4>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="2" >}}
+
+:::

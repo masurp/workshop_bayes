@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete pooling, no pooling, partial pooling</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  /* ==========================================================================
+     Session 4 explainer: three ways to estimate a mean per school.
+
+     Students are nested in schools. The data are SIMULATED in model.js
+     (12 schools, true means from Normal(13, 3), within-school sd 6, between
+     3 and 60 students), so the true school means are known and the three
+     approaches can be compared with the truth.
+
+     Orange = the data (students, raw school means), petrol = the partially
+     pooled estimate. The grand mean and the truth are drawn in ink.
+
+     Address parameters:
+       ?mode=complete|none|partial   the approach that is highlighted
+       ?truth=1        show the true school means and the errors
+       ?students=1     show the individual students
+       ?tau=2.5        between-school sd used for partial pooling
+       ?seed=1         the random seed of the data
+       ?dark           dark ground,  ?embedded  the compact layout of a slide
+     ========================================================================== */
+  body{display:flex; flex-direction:column; height:100vh; overflow:hidden}
+  .head, .lede{flex:0 0 auto}
+  .lede{max-width:none}
+  .main{flex:1 1 auto; min-height:0; display:flex; gap:12px; padding:0 22px 14px}
+  #pChart{flex:1 1 0; min-width:0; min-height:0; display:flex; flex-direction:column; padding:8px 10px 4px}
+  .ptitle{flex:0 0 auto; display:flex; align-items:center; gap:14px; min-height:24px; flex-wrap:wrap}
+  .key{display:flex; gap:14px; font-size:11.5px; color:var(--ink-3); font-family:var(--font); flex-wrap:wrap}
+  .key span{display:inline-flex; align-items:center; gap:5px}
+  .key svg{width:14px; height:14px; flex:0 0 auto}
+  .stage{flex:1 1 auto; min-height:0; position:relative}
+  .stage svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+
+  .side{flex:0 0 376px; min-height:0; display:flex; flex-direction:column; gap:8px}
+  .side .panel{padding:9px 12px}
+  .seg{display:flex; border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; background:var(--surface)}
+  .seg label{flex:1 1 0; text-align:center; font-size:12px; font-weight:700; padding:.42rem .1rem; cursor:pointer; white-space:nowrap; color:var(--ink-2);
+             border-left:1px solid var(--border)}
+  .seg label:first-of-type{border-left:0}
+  .seg input{position:absolute; opacity:0; pointer-events:none}
+  .seg input:checked + label{background:var(--accent-tint); color:var(--accent-deep)}
+  body.dark .seg input:checked + label{color:var(--ink)}
+  .seg input:focus-visible + label{outline:2px solid var(--accent); outline-offset:-2px}
+  .explain{font-size:13px; line-height:1.45; color:var(--ink-2); margin:7px 0 0; min-height:2.9em}
+  .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .row .sp{margin-left:auto}
+  input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
+  .side .note{font-size:12px; line-height:1.4; color:var(--ink-3); margin:0}
+  .side .note b{color:var(--ink)}
+  .tauv{font-family:var(--font); font-weight:700; font-size:14px; font-variant-numeric:tabular-nums}
+  .side button, #again{padding:.36rem .65rem; font-size:12.5px}
+  .rm{display:grid; grid-template-columns:auto 1fr auto; gap:3px 8px; align-items:center; font-size:12.5px; margin-top:5px; color:var(--ink-2)}
+  .rm .barw{height:8px; background:var(--strip); border-radius:4px; overflow:hidden}
+  .rm .barw i{display:block; height:100%; background:var(--ink-3); border-radius:4px}
+  .rm .v{font-family:var(--font); font-weight:700; font-variant-numeric:tabular-nums; text-align:right}
+  .rm .best{color:var(--ink); font-weight:700}
+  .rm .best + .barw i{background:var(--ink)}
+
+  .ax{stroke:var(--border); stroke-width:1}
+  .tick, .axlab{font-size:11px; fill:var(--muted)}
+  .rowlab{font-size:11.5px; fill:var(--ink-2); font-weight:500}
+  .rown{font-size:11px; fill:var(--muted); font-variant-numeric:tabular-nums}
+  .guide{stroke:var(--hair); stroke-width:1}
+  .stu{fill:var(--lik); opacity:.28}
+  .raw{fill:var(--surface); stroke:var(--lik); stroke-width:2}
+  .par{fill:var(--post)}
+  .arr{stroke:var(--post); stroke-width:1.4; fill:none}
+  .arrh{fill:var(--post)}
+  .grand{stroke:var(--ink-2); stroke-width:1.6}
+  .grandlab{font-size:11px; fill:var(--ink-2); font-weight:700}
+  .tru{fill:var(--ink)}
+  .dimmed{opacity:.22}
+  .strong.grand{stroke-width:3}
+
+  body.embedded .lede{display:none}
+  body.embedded .head{padding:8px 16px 4px}
+  body.embedded .main{padding:0 16px 8px}
+  @media (max-height:600px){
+    .lede{display:none}
+    .head{padding:8px 16px 4px}
+    .main{padding:0 16px 8px}
+    .side{gap:6px}
+    .side .panel{padding:7px 12px}
+  }
+  @media (max-width:760px){
+    body{height:auto; min-height:100vh; overflow:auto}
+    .main{flex-direction:column}
+    #pChart{flex:0 0 auto}
+    .stage{height:420px; flex:0 0 auto}
+    .side{flex:0 0 auto}
+  }
+</style>
+</head>
+<body>
+<div class="head">
+  <span class="head__icon" aria-hidden="true"><img class="icon-light" src="../../assets/img/explainers/partial-pooling-light.png" alt=""><img class="icon-dark" src="../../assets/img/explainers/partial-pooling-dark.png" alt=""></span>
+  <div class="kick">Explainer</div>
+  <h1 class="task" style="margin:0">Complete pooling, no pooling, partial pooling</h1>
+</div>
+<p class="lede" style="margin:0">Students are nested in schools, and we want the mean math score of each school. The scores are
+  simulated, so we know the true school means. Small schools give noisy means: how much should we trust them?</p>
+
+<div class="main">
+  <div class="panel" id="pChart">
+    <div class="ptitle"><span class="key" id="key"></span></div>
+    <div class="stage"><svg id="chart" role="img" aria-label="One row per school, ordered by size: the school's own mean, the grand mean and the partially pooled estimate"></svg></div>
+  </div>
+
+  <div class="side">
+    <div class="panel">
+      <div class="seg" role="radiogroup" aria-label="Approach">
+        <input type="radio" name="mode" id="mComplete" value="complete"><label for="mComplete">Complete pooling</label>
+        <input type="radio" name="mode" id="mNone" value="none"><label for="mNone">No pooling</label>
+        <input type="radio" name="mode" id="mPartial" value="partial"><label for="mPartial">Partial pooling</label>
+      </div>
+      <p class="explain" id="explain" aria-live="polite"></p>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <label class="lab" for="tau">Between-school sd <span style="text-transform:none; font-size:13px; letter-spacing:0">τ</span></label>
+        <span class="tauv sp" id="tauv"></span>
+      </div>
+      <input type="range" id="tau" min="0" max="12" step="0.05">
+      <div class="row" style="margin-bottom:5px">
+        <button type="button" id="est">Estimate from the data</button>
+        <span class="note sp" id="sig"></span>
+      </div>
+      <p class="note" id="tnote" aria-live="polite"></p>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <button class="chip" type="button" id="truth" aria-pressed="false" aria-label="Show the true school means">True school means</button>
+        <button class="chip" type="button" id="students" aria-pressed="false" aria-label="Show the students">Students</button>
+        <button class="sp" type="button" id="again" title="Simulate a new data set">New sample</button>
+      </div>
+      <div id="rm" aria-live="polite"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../shared/base.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

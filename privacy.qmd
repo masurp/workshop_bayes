@@ -1,0 +1,115 @@
+---
+pagetitle: "Privacy"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+<!--
+  Everything on this page is a checkable claim about what the built site does.
+  tests/test-site.py checks the two that can be checked from the files: that
+  no page, deck or explainer loads anything from another server, and that no
+  script sets a cookie. Re-run it whenever the site gains a widget, an embed
+  or a font, and change the date at the bottom.
+-->
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+What this site knows about you
+:::
+
+# Privacy
+
+::: {.bayes-lede}
+This is a static site with teaching materials. There is no account to make and
+no form to fill in. Apart from the request for the page itself, nothing leaves
+your browser.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SHORT VERSION
+:::
+
+The site has no analytics, no advertising, no tracking pixels and no cookies.
+It has no comments, logins or forms. Fonts, scripts, the library that renders formulas, slides, explainers
+and datasets are all files served from this site, so no page asks a third party
+for anything.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+WHAT LEAVES YOUR BROWSER
+:::
+
+**The request for the page itself.** The site is published with GitHub Pages.
+Like every web server, GitHub's logs the requests it answers, including your
+IP address and which page you asked for. That is GitHub's processing under
+[their privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The author of this site cannot read those logs and has not asked for them.
+
+**Nothing else.** The interactive explainers run entirely in your browser. The
+simulations in them use random numbers generated on your device, and nothing
+you click or enter is sent anywhere.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+WHAT IS STORED ON YOUR DEVICE
+:::
+
+**No cookies are set.** Three small values may be written to this site's
+**local storage**, which your browser keeps per website. They exist so the
+site remembers how you like to read it:
+
+| Value | What it is for | When it appears |
+|---|---|---|
+| `quarto-color-scheme` | whether you chose the light or the dark version | when you use the toggle in the navigation bar |
+| `quarto-reader-mode` | whether you collapsed the side margins | when you use reader mode |
+| `quarto-persistent-tabsets-data` | which tab of a tabbed block you last opened | on any page load |
+
+These stay in your browser. They are never transmitted, and clearing your
+browser data deletes them. They are set by Quarto, the publishing system this
+site is built with.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THINGS THAT ARE NOT THIS SITE
+:::
+
+- **Links that leave the site** (to a paper, the documentation of `brms`, a
+  video) take you to someone else's server on their terms.
+- **Installing R packages** in the exercises contacts CRAN, the package
+  repository of the R project, from your own R session. One task in
+  Exercise IV loads a dataset from the Open Science Framework in the same way.
+- **The datasets** used in the exercises contain no data about you. One comes
+  from a published experiment whose authors anonymized it before sharing, the
+  other from a public survey of 1982 that ships with R. Sources and licences are on the
+  [Licence & citation](license.qmd) page.
+- **If the workshop is taught at your institution**, registration and
+  communication are handled by the organizers, under their own privacy policy,
+  not through this site.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+CHECKING THIS YOURSELF
+:::
+
+Open your browser's developer tools, load any page here with the network tab
+recording, and read the list of requests. You should see this site's own files
+and nothing else. If you see something else, that is a mistake; please report
+it as an issue in the
+[repository](https://github.com/masurp/workshop_bayes/issues).
+
+There is no e-mail address printed here on purpose, because an address on a
+public page is harvested within days.
+
+*Last checked 11 December 2026.*
+:::
+
+:::

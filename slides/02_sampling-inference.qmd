@@ -1,0 +1,1029 @@
+---
+pagetitle: "Session 2 · Sampling and inference"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="2" hidden></span>
+```
+
+::: {.bayes-label}
+Session 2 · Introduction to Bayesian Statistics
+:::
+
+::: {.bayes-title}
+Sampling and\
+inference
+:::
+
+::: {.bayes-take}
+Markov Chain Monte Carlo · Bayesian inference vs. NHST
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(ggdist)
+
+# King Markov's archipelago: ten islands on a ring, numbered (and sized) by
+# their relative population.
+islands <- tibble(island = 1:10,
+                  angle = pi / 2 - 2 * pi * (island - 1) / 10,
+                  x = cos(angle), y = sin(angle))
+```
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="2" hidden></span>
+```
+
+::: {.bayes-label}
+Session 2 · Part 1
+:::
+
+::: {.bayes-title}
+Markov Chain\
+Monte Carlo
+:::
+
+::: {.bayes-take}
+Simulating caterpillars
+:::
+
+## Basic idea {background-color="#faf8f4"}
+
+- Whenever we cannot produce a posterior distribution analytically, we can **approximate** its form using a method called Markov Chain Monte Carlo (MCMC)
+- Approximation means that an algorithm produces a large number of $\theta$ values from the posterior distribution (i.e., actual data that looks like the posterior distribution!)
+- This heap of representative $\theta$ values can then be used to estimate the central tendency of the posterior, highest density intervals (HDI) and many more things
+- Bayesian, simulation-based inference is thus based on the repeated sampling from the posterior distribution
+- The posterior is hence produced by randomly generating a lot of values from it
+
+## Approximating a distribution with a (large) sample {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="48%"}
+- The basic idea should be well known: e.g., when we sample a subset of people from a population to estimate underlying tendencies in the population
+- Here, we sample from a mathematically defined distribution (e.g., the posterior probability distribution)
+- Naturally, the larger the sample, the smoother the resulting histogram and the closer the sample is to the exact distribution
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "The density of a Beta(15, 7) distribution, with its mode at 0.7 and a horizontal bar marking the 95% highest density interval."
+h <- hdi_of_icdf(name = qbeta, shape1 = 15, shape2 = 7)
+omega <- (15 - 1) / (15 + 7 - 2)
+
+tibble(theta = seq(from = 0, to = 1, length.out = 1000)) |>
+  mutate(density = dbeta(theta, shape1 = 15, shape2 = 7)) |>
+  ggplot() +
+  geom_area(aes(x = theta, y = density), fill = bayes_accent()) +
+  annotate("segment", x = h[1], xend = h[2], y = 0, yend = 0,
+           linewidth = 2, colour = bayes_light$ink) +
+  annotate("point", x = omega, y = 0, size = 4, shape = 19, colour = bayes_light$ink) +
+  scale_x_continuous(expression(theta),
+                     breaks = c(0, h, omega, 1),
+                     labels = c("0", round(h, 2), omega, "1")) +
+  labs(title = "Exact distribution", subtitle = "Beta(15, 7)",
+       y = expression(p(theta))) +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+## Sampling from the distribution {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 4.4
+#| fig-alt: "Three histograms of samples from the Beta(15, 7) distribution with 500, 5000 and 50000 draws. The histogram becomes smoother with every step, while mode and 95% interval stay in the same place."
+set.seed(7)
+tibble(n = c(500, 5000, 50000)) |>
+  mutate(theta = map(n, ~ rbeta(., shape1 = 15, shape2 = 7))) |>
+  unnest(theta) |>
+  mutate(key = fct_inorder(str_c("Sample N = ", n))) |>
+  ggplot(aes(x = theta, y = 0)) +
+  stat_histinterval(point_interval = mode_hdi, .width = .95,
+                    breaks = 30, fill = bayes_accent()) +
+  scale_x_continuous(expression(theta), limits = c(0, 1)) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  facet_wrap(~ key, ncol = 3, scales = "free") +
+  theme_bayes(base_size = 13, grid = "none")
+```
+
+::: {.bayes-aside}
+Figures on this and the previous slide after Kruschke (2015) and Kurz (2026).
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/sampling/index.html"
+          title="Interactive explainer: draw more and more values from a distribution and see the histogram approach its exact shape"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## Markov Chain Monte Carlo {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+- Markov chain Monte Carlo (MCMC) methods work in a similar way
+- They comprise a class of algorithms for sampling from a probability distribution
+- By constructing a Markov chain that has the desired distribution as its equilibrium distribution, one can obtain a sample of the desired distribution by recording states from the chain
+- The more steps that are included, the more closely the distribution of the sample matches the actual desired distribution
+:::
+
+::: {.column width="42%"}
+- Various algorithms for constructing chains exist:
+  - Metropolis algorithm
+  - Metropolis–Hastings algorithm
+  - Gibbs sampling
+  - Hamiltonian Monte Carlo (implemented in `brms`)
+  - No-U-Turn Sampler (NUTS, also implemented in `brms`)
+:::
+:::
+
+## A simple Metropolis algorithm {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+- King Markov is a benevolent autocrat of an island kingdom
+- The islands are numbered by their relative population sizes: island 10 has ten times as many people as island 1
+- He wants to visit each island in proportion to its population size
+- But he does not want to plan his travels months ahead of time, and he only moves among adjacent islands, to minimize time spent on the water (sea monsters, etc.)
+
+::: {.bayes-take}
+How can he get the proportions right without a plan?
+:::
+:::
+
+::: {.column width="40%"}
+```{r}
+#| echo: false
+#| fig-width: 4
+#| fig-height: 4
+#| fig-alt: "Ten islands arranged on a ring and numbered from 1 to 10 clockwise. The size of each island grows with its number, so that island 10 lies next to island 1."
+ggplot(islands, aes(x, y)) +
+  annotate("path", x = cos(seq(0, 2 * pi, length.out = 200)),
+           y = sin(seq(0, 2 * pi, length.out = 200)),
+           colour = "#cbc5b7", linewidth = .8, linetype = "dashed") +
+  geom_point(aes(size = island), colour = bayes_light$ink_3) +
+  geom_text(aes(label = island), colour = "white", fontface = "bold",
+            size = 3.6) +
+  scale_size_area(max_size = 19, guide = "none") +
+  coord_equal(xlim = c(-1.3, 1.3), ylim = c(-1.3, 1.3)) +
+  theme_void()
+```
+:::
+:::
+
+::: {.bayes-ref}
+See McElreath (2020), chapter 9.1
+:::
+
+## The king's rule {background-color="#faf8f4"}
+
+Each week, the king takes three steps:
+
+::: {.bayes-terms .bayes-terms--steps}
+::: {.bayes-term .is-step data-op="→"}
+::: {.bayes-term__label}
+1 · Flip a coin
+:::
+
+Heads: the island next to him clockwise is **the proposal**. Tails: the one counterclockwise.
+:::
+
+::: {.bayes-term .is-step data-op="→"}
+::: {.bayes-term__label}
+2 · Count
+:::
+
+One **seashell** per unit of population on the proposal island, one **stone** per unit on the current island.
+:::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+3 · Decide
+:::
+
+More shells than stones: he moves. Fewer shells: he moves only with a certain probability. Otherwise he stays another week.
+:::
+
+:::
+
+::: {.bayes-eq}
+$$P(\text{move}) = \min\left(1,\; \frac{\text{shells}}{\text{stones}}\right) = \min\left(1,\; \frac{\text{population of the proposal}}{\text{population of the current island}}\right)$$
+:::
+
+::: {.bayes-notation}
+**Example** [from island 10 to island 9: $\frac{9}{10} = 0.9$, he moves in 90% of the cases]{} [from 9 to 10: $\frac{10}{9} > 1$, he always moves]{}
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/king-markov/index.html"
+          title="Interactive explainer: send King Markov around his ten islands week by week and compare the time spent on each island with its population"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## From islands to parameter values {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+| King Markov | MCMC |
+|---|---|
+| Island | A value of $\theta$ |
+| Population | Its posterior probability |
+| One week | One draw |
+| Weeks per island | The posterior distribution |
+:::
+
+::: {.column width="54%"}
+- Even though the King seems to move randomly, in the end, he visits each island proportional to its population size
+- In the same way, the chain visits each value of $\theta$ in proportion to its posterior probability
+- For each move, it only needs the **ratio** of two posterior probabilities
+:::
+:::
+
+::: {.bayes-eq}
+$$\frac{\textcolor{#00757f}{P(\theta_{new} \mid y)}}{\textcolor{#00757f}{P(\theta_{current} \mid y)}} = \frac{\textcolor{#b85410}{P(y \mid \theta_{new})} \times \textcolor{#7a7a70}{P(\theta_{new})} \;/\; \cancel{P(y)}}{\textcolor{#b85410}{P(y \mid \theta_{current})} \times \textcolor{#7a7a70}{P(\theta_{current})} \;/\; \cancel{P(y)}}$$
+:::
+
+::: {.bayes-take}
+$P(y)$ cancels out: the integral that we could not solve in Session 1 is not needed anymore.
+:::
+
+## Preliminary summary on MCMC {background-color="#faf8f4"}
+
+- Whenever we cannot solve the denominator of the Bayes Theorem analytically, we resort to MCMC methods to approximate the posterior distribution
+- The result of a Bayesian analysis is thus almost always a number of $\theta$ values whose distribution is representative of the posterior distribution
+- This posterior can then be analyzed and used for inferences
+- Because it is an actual data set with certain properties, the possibilities for different types of inferences are practically endless
+
+::: {.fragment}
+::: {.bayes-take}
+An important step in Bayesian simulation-based inference is to check whether the MCMC chains actually "converged". We will come back to MCMC diagnostics later as those can be best understood based on an actual proper example!
+:::
+:::
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="2" hidden></span>
+```
+
+::: {.bayes-label}
+Session 2 · Part 2
+:::
+
+::: {.bayes-title}
+Bayesian inference\
+vs. NHST
+:::
+
+::: {.bayes-take}
+Summarizing the posterior
+:::
+
+```{r}
+#| label: setup-part-2
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(brms)
+library(tidybayes)
+library(ggdist)
+library(bayesplot)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+
+# bayesplot does not use ggplot2's theme_set(): give it the deck theme and the
+# posterior colour.
+bayesplot_theme_set(theme_bayes(base_size = 12, grid = "none"))
+color_scheme_set("teal")
+
+# Data and model of the running example. The slides show the equivalent code.
+d <- load_norms()
+m_bay <- fit_m_bay(d)
+
+# The priors on the slide "Bayesian linear regression" are written out by
+# hand. Stop if they are no longer the ones brms used.
+ps <- prior_summary(m_bay)
+stopifnot(ps$prior[ps$class == "Intercept"] == "student_t(3, -0.1, 2.5)",
+          ps$prior[ps$class == "sigma"] == "student_t(3, 0, 2.5)",
+          all(ps$prior[ps$class == "b"] == ""))
+```
+
+## Applying Bayes to linear regression {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.bayes-label}
+Frequentist
+:::
+
+There is a single "true" line of best fit, and I'll give my best estimate of it.
+:::
+
+::: {.column width="50%"}
+::: {.bayes-label}
+Bayesian
+:::
+
+There is a distribution of lines of fit, some more plausible than others, and I'll give you samples from that distribution.
+:::
+:::
+
+## Proper (communication) example {background-color="#faf8f4"}
+
+- In 2019, I conducted an experiment in which participants saw different social media feeds (Masur, DiFranzo & Bazarova, 2021). The feeds varied with regard to the amount of visual disclosure in a) posts (norm) and b) profile pictures (profile).
+- Afterwards, participants were asked to indicate their perception of the norm to disclose the self and how likely they would be to disclose themselves on such a social media platform.
+- In a first step, let's have a look at the relationship between perceptions and behaviors
+
+## Getting to know the data {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="54%"}
+```{r}
+#| echo: true
+#| eval: false
+url <- "https://masurp.github.io/workshop_bayes/data/norm-experiment.csv"
+d <- read.csv(url, header = TRUE, na.strings = "NA") %>%
+  as_tibble()
+(d <- d %>%
+  mutate(perceptions = rowMeans(
+           d %>% select(starts_with("ESL_NOR"))
+         ),
+         behavior = rowMeans(
+           d %>% select(starts_with("ESL_BEH"))
+         )) %>%
+  select(norm, profile, perceptions, behavior))
+```
+
+```{r}
+#| echo: false
+d |>
+  select(norm, profile, perceptions, behavior) |>
+  print(n = 4)
+```
+:::
+
+::: {.column width="46%"}
+```{r}
+#| echo: false
+#| fig-width: 4.6
+#| fig-height: 3.8
+#| fig-alt: "Two histograms on a scale from 1 to 7: behavior is spread fairly evenly across the scale, perceptions pile up towards the upper end."
+d |>
+  select(perceptions, behavior) |>
+  pivot_longer(everything(), names_to = "key") |>
+  ggplot(aes(x = value)) +
+  geom_histogram(colour = "white", fill = bayes_lik(), bins = 30) +
+  facet_wrap(~ key) +
+  labs(x = "Likert-type scale from 1 to 7") +
+  theme_bayes(base_size = 12, grid = "none")
+```
+:::
+:::
+
+## Standardization {background-color="#faf8f4"}
+
+- As in frequentist linear regression analysis, it can be meaningful to standardize our variables upfront
+- Although standardization is not obligatory, it is often very meaningful in Bayesian analyses because
+  - algorithms converge more easily with smaller data ranges
+  - we often can quantify our prior beliefs better on a standardized scale (e.g., $r = .10$)
+
+```{r}
+#| echo: true
+#| R.options: !expr list(width = 110)
+d$perceptions_std = scale(d$perceptions) %>% as.vector
+d$behavior_std = scale(d$behavior) %>% as.vector
+d %>%
+  select(perceptions_std, behavior_std) %>%
+  psych::describe()
+```
+
+## The regression model as a formula {background-color="#faf8f4"}
+
+::: {.bayes-eqrows}
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+**A line plus an error**
+:::
+
+$$y_i = \beta_0 + \beta_1 x_i + \epsilon_i$$
+:::
+
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+**The same as a distribution**
+:::
+
+$$y_i \sim Normal(\mu_i, \sigma) \qquad \text{with} \qquad \mu_i = \beta_0 + \beta_1 x_i$$
+:::
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Data
+:::
+
+$$y_i,\; x_i$$
+
+Self-disclosure and norm perceptions of person $i$
+:::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Intercept
+:::
+
+$$\beta_0$$
+
+Expected self-disclosure at average norm perceptions ($x = 0$)
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Slope
+:::
+
+$$\beta_1$$
+
+Change in $y$ if $x$ increases by 1. This is what we are interested in
+:::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Residual SD
+:::
+
+$$\sigma$$
+
+How far the observations scatter around the line
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$\sim$ "is distributed as"]{} [$\mu_i$ the point on the line for person $i$]{} [$\epsilon_i$ the distance of person $i$ from the line]{}
+:::
+
+## Frequentist linear regression {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+m_freq <- lm(behavior_std ~ perceptions_std,
+             data = d[1:100,])
+summary(m_freq)
+```
+
+## Visualization {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| label: ex1
+#| echo: true
+#| eval: false
+(p_freq <- ggplot(d[1:100,],
+                  aes(x = perceptions_std,
+                      y = behavior_std)) +
+  geom_point(alpha = .5, size = 2) +
+  geom_smooth(method = "lm", color = "#d0661a") +
+  labs(title = "One line equals the best fit",
+       subtitle = "Frequentist Estimation",
+       x = "Norm Perceptions",
+       y = "Self-Disclosure"))
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| ref.label: ex1
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "Scatterplot of self-disclosure against norm perceptions with one orange regression line that rises from left to right, and its confidence band."
+```
+:::
+:::
+
+## Bayesian linear regression: The model {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--model}
+::: {.bayes-term .is-prior data-op="×"}
+::: {.bayes-term__label}
+Priors (brms defaults)
+:::
+
+$$\textcolor{#7a7a70}{\beta_0 \sim Student\text{-}t(3, -0.1, 2.5)}$$
+
+$$\textcolor{#7a7a70}{\beta_1 \sim flat}$$
+
+$$\textcolor{#7a7a70}{\sigma \sim Student\text{-}t^{+}(3, 0, 2.5)}$$
+:::
+
+::: {.bayes-term .is-lik data-op="∝"}
+::: {.bayes-term__label}
+Likelihood
+:::
+
+$$\textcolor{#b85410}{y_i \sim Normal(\mu_i, \sigma)}$$
+
+$$\textcolor{#b85410}{\mu_i = \beta_0 + \beta_1 x_i}$$
+
+The same model as before
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Posterior
+:::
+
+$$\textcolor{#00757f}{P(\beta_0, \beta_1, \sigma \mid y)}$$
+
+One distribution for all three parameters together
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$flat$ all values are equally plausible (improper uniform)]{} [$t^{+}$ only the positive half, because $\sigma$ cannot be negative]{}
+:::
+
+::: {.bayes-take}
+The likelihood is the regression we already know. New are the priors, and a result that is a distribution instead of a single estimate.
+:::
+
+## Bayesian linear regression: The code {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+#| eval: false
+m_bay <- brm(formula = behavior_std ~ 1 + perceptions_std,
+             data = d[1:100,],
+             seed = 2)
+prior_summary(m_bay)
+```
+
+```{r}
+#| echo: false
+ps |>
+  as.data.frame() |>
+  filter(coef == "") |>
+  transmute(prior = if_else(prior == "", "(flat)", prior), class, lb, source) |>
+  print(row.names = FALSE)
+```
+
+::: {.bayes-aside}
+We did not specify any priors, so `brms` used its defaults. Priors are the topic of Session 3.
+:::
+
+## Bayesian linear regression: The result {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+summary(m_bay)
+```
+
+## Visualization {background-color="#faf8f4"}
+
+```{r}
+#| include: false
+set.seed(42)
+```
+
+::: {.columns}
+::: {.column width="54%"}
+```{r}
+#| label: ex2
+#| echo: true
+#| eval: false
+# Extract posterior distributions
+draws <- as_draws_df(m_bay)
+# Posterior means of intercept and slope
+b <- fixef(m_bay)[, "Estimate"]
+
+# Plot regression lines
+(p_bay <- draws %>%
+  sample_n(size = 200) %>%
+  ggplot() +
+  geom_abline(aes(intercept = b_Intercept,
+                  slope = b_perceptions_std, group = .draw),
+              color = "#00757f", linewidth = 1/4, alpha = .3) +
+  geom_abline(intercept = b["Intercept"],
+              slope = b["perceptions_std"], linewidth = 1) +
+  geom_point(data = d[1:100,],
+             aes(x = perceptions_std, y = behavior_std),
+             size = 2, alpha = .5) +
+  labs(title = "Multiple credible regression lines",
+       subtitle = "Bayesian Estimation",
+       x = "Norm Perceptions", y = "Self-Disclosure"))
+```
+:::
+
+::: {.column width="46%"}
+```{r}
+#| ref.label: ex2
+#| echo: false
+#| fig-width: 4.8
+#| fig-height: 3.8
+#| fig-alt: "The same scatterplot with 200 thin petrol regression lines drawn from the posterior. They fan out around a black line, the posterior mean."
+```
+
+::: {.bayes-aside}
+The black line is drawn at the posterior means of intercept (`r sprintf("%.3f", b["Intercept"])`) and slope (`r sprintf("%.3f", b["perceptions_std"])`), computed from the fit with `fixef()`.
+:::
+:::
+:::
+
+## Visualization: Many possibilities! {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 4.6
+#| fig-alt: "Three panels with 100, 500 and 2000 regression lines drawn from the posterior. With more lines, the fan around the posterior mean becomes a dense band."
+set.seed(42)
+map_dfr(c(100, 500, 2000),
+        \(n) draws |> slice_sample(n = n) |> mutate(sample = n)) |>
+  ggplot() +
+  geom_abline(aes(intercept = b_Intercept, slope = b_perceptions_std, group = .draw),
+              colour = bayes_accent(), linewidth = 1/4, alpha = .12) +
+  geom_abline(intercept = b["Intercept"], slope = b["perceptions_std"],
+              colour = bayes_light$ink, linewidth = 1) +
+  geom_point(data = d[1:100, ], aes(x = perceptions_std, y = behavior_std),
+             size = 2, alpha = .5) +
+  facet_wrap(~ sample) +
+  labs(title = "Multiple credible regression lines",
+       subtitle = "Bayesian Estimation",
+       x = "Norm Perceptions", y = "Self-Disclosure")
+```
+
+## So what is the difference? {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4
+#| fig-alt: "The frequentist figure again: one orange line of best fit with its confidence band."
+p_freq
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 4
+#| fig-alt: "The Bayesian figure again: 200 petrol regression lines drawn from the posterior around the posterior mean."
+p_bay
+```
+:::
+:::
+
+## The posterior {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="48%"}
+- By using Bayesian simulation-based estimation, we get thousands of "lines" (or in other words, values) for our parameter of interest
+- Some are more probable than others and we can visualize this distribution with a simple histogram
+- Inference then means to summarize this distribution in one way or the other
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "Histogram of the 4000 posterior draws of the slope: a bell shape centred on about 0.4 that ranges from about 0.1 to 0.7."
+draws |>
+  ggplot(aes(x = b_perceptions_std)) +
+  geom_histogram(fill = bayes_accent(), colour = "white", bins = 30) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(title = "The posterior distribution",
+       x = expression(beta[1] ~ (slope))) +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+## Highest density interval (HDI) {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="54%"}
+```{r}
+#| echo: true
+#| eval: false
+# Most probable value of the slope
+post_mode <- Mode(draws$b_perceptions_std)
+
+draws %>%
+  ggplot(aes(x = b_perceptions_std, y = 0)) +
+  stat_histinterval(point_interval = mode_hdi, .width = .95,
+                    fill = "#00757f", slab_color = "grey92",
+                    breaks = 40, slab_linewidth = .2,
+                    outline_bars = TRUE) +
+  annotate(geom = "text", x = post_mode, y = .1, size = 5,
+           label = paste("Mode =", round(post_mode, 3)),
+           color = "white") +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(title = "The posterior distribution",
+       x = expression(beta[1]~(slope)))
+```
+
+We will learn about Bayesian inference in a second, but let's first revisit our MCMC draws!
+:::
+
+::: {.column width="46%"}
+```{r}
+#| echo: false
+#| fig-width: 4.8
+#| fig-height: 3.8
+#| fig-alt: "The histogram of the slope with a point at the mode of about 0.4 and a horizontal bar below it that marks the 95% highest density interval from about 0.2 to 0.6."
+# The code on the left, with a wider plot margin so that no axis label is cut.
+post_mode <- Mode(draws$b_perceptions_std)
+draws |>
+  ggplot(aes(x = b_perceptions_std, y = 0)) +
+  stat_histinterval(point_interval = mode_hdi, .width = .95,
+                    fill = "#00757f", slab_color = "grey92",
+                    breaks = 40, slab_linewidth = .2, outline_bars = TRUE) +
+  annotate(geom = "text", x = post_mode, y = .1, size = 5,
+           label = paste("Mode =", round(post_mode, 3)), color = "white") +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(title = "The posterior distribution", x = expression(beta[1]~(slope))) +
+  theme(plot.margin = margin(8, 18, 8, 18))
+```
+:::
+:::
+
+## MCMC convergence diagnostic {background-color="#faf8f4"}
+
+- Remember: Whenever we use an MCMC algorithm, we need to determine whether it "converged"
+- Goals:
+  - The sampled values of the chain should be representative of the target distribution (i.e., not determined by the start value and the chain should not get stuck)
+  - The chain should be sufficiently long to generate sufficiently stable estimations
+  - Efficiency (time and computing power)
+- Convergence checks:
+  - Graphical checks
+  - Statistical parameters
+
+## Graphic checks: Traceplots {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="52%"}
+- Visual inspection of the chains
+- When several chains are estimated (what we often do), check overlap and mix
+- Chains should not get stuck at one place for longer
+
+```{r}
+#| label: mcmc1
+#| echo: true
+#| eval: false
+library(bayesplot)
+draws2 <- as_draws_df(m_bay, inc_warmup = TRUE)
+mcmc_trace(draws2,
+           pars = c("b_Intercept", "b_perceptions_std"),
+           n_warmup = 1000,
+           facet_args = list(nrow = 2))
+```
+
+- On the right, I also plotted the "warm-up phase". MCMC chains take a while to converge, which is why we always sample more and then cut the first part.
+:::
+
+::: {.column width="48%"}
+```{r}
+#| ref.label: mcmc1
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4.2
+#| fig-alt: "Traceplots of intercept and slope for four chains over 2000 iterations. The first 1000 iterations, the warm-up, are shaded. After a few iterations all four chains move in the same horizontal band."
+```
+:::
+:::
+
+## Graphic checks: Traceplots {background-color="#faf8f4"}
+
+This is how they should look:
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 4.2
+#| fig-alt: "Traceplots of intercept and slope after warm-up. The four chains overlap completely and form a dense horizontal band without any trend."
+mcmc_trace(draws,
+           pars = c("b_Intercept", "b_perceptions_std"),
+           n_warmup = 0,
+           facet_args = list(nrow = 2))
+```
+
+## Graphic checks: Traceplots {background-color="#faf8f4"}
+
+How they should NOT look...
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 3.9
+#| fig-alt: "Simulated traceplot of four chains that do not mix: three wander slowly at different levels without overlapping, and one stays at the same value for long stretches."
+# Simulated, not sampled: three slow random walks that start at different
+# levels, and one chain that keeps getting stuck.
+set.seed(11)
+n_iter <- 1000
+slow_walk <- function(start, rho = .995, sd = .012) {
+  x <- numeric(n_iter)
+  x[1] <- start
+  for (i in 2:n_iter) x[i] <- start + rho * (x[i - 1] - start) + rnorm(1, 0, sd)
+  x
+}
+stuck_chain <- function(start, p_move = .012, sd = .12) {
+  x <- numeric(n_iter)
+  x[1] <- start
+  for (i in 2:n_iter) x[i] <- if (runif(1) < p_move) x[i - 1] + rnorm(1, 0, sd) else x[i - 1]
+  x
+}
+bad <- array(cbind(stuck_chain(.3), slow_walk(.15), slow_walk(.42), slow_walk(.62)),
+             dim = c(n_iter, 4, 1),
+             dimnames = list(NULL, NULL, "b_perceptions_std"))
+mcmc_trace(bad)
+```
+
+::: {.bayes-aside}
+Simulated chains for illustration: one gets stuck repeatedly, and the other three wander slowly at different levels.
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/chains/index.html"
+          title="Interactive explainer: run several chains and see how mixing, stuck chains and autocorrelation show up in the traceplot"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## Potential scale reduction factor {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="58%"}
+- Also known as Gelman-Rubin statistic or "shrink factor"
+- Compares the variance between the chains with the variance within the chains
+
+::: {.bayes-eq}
+$$\widehat{R} = \sqrt{\frac{\widehat{Var}(\theta \mid y)}{W}}$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+All chains together
+:::
+
+$$\widehat{Var}(\theta \mid y)$$
+
+Estimated variance of the posterior, from the spread within and between the chains
+:::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Each chain on its own
+:::
+
+$$W$$
+
+Average variance within the chains
+:::
+
+:::
+:::
+
+::: {.column width="42%"}
+```{r}
+#| echo: true
+brms::rhat(m_bay) %>%
+  as_tibble(rownames = "par")
+```
+
+No problems in our model!
+:::
+:::
+
+::: {.bayes-take}
+If all chains describe the same distribution, both variances are equal and $\widehat{R} = 1$. Values above 1.01 are a warning sign.
+:::
+
+## Simulation efficiency {background-color="#faf8f4"}
+
+- Samples from a Markov chain are not independent!
+- The stronger the dependency (autocorrelation) between consecutive values, the slower the chain explores the parameter space
+- Autocorrelation between samples is a nuisance that affects the efficiency of the simulations; stronger dependency means more iterations are necessary
+
+## Autocorrelation {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="60%"}
+```{r}
+#| echo: true
+#| fig-width: 6.4
+#| fig-height: 3.4
+#| fig-alt: "Autocorrelation plots for intercept and slope in each of the four chains. The autocorrelation is 1 at lag 0 and drops to about zero from lag 1 onwards, which gives an L shape."
+mcmc_acf(draws,
+         pars = c("b_Intercept", "b_perceptions_std"),
+         lags = 40)
+```
+:::
+
+::: {.column width="40%"}
+- That's just what we like to see: nice L-shaped autocorrelation plots.
+- Those are the kinds of shapes we would expect when we have reasonably large effective samples.
+:::
+:::
+
+## Effective sample size (ESS) {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="40%"}
+- Another parameter of simulation efficiency
+- How much independent information is in the autocorrelated chains?
+- How big should the ESS be?
+  - Depends on the statistic of interest (higher ESS for interval estimations, tails of the posterior distribution compared to central tendencies)
+  - Kruschke (2015) recommends at least 10,000 for interval limits
+:::
+
+::: {.column width="60%"}
+```{r}
+#| echo: false
+s <- summary(m_bay)
+rbind(s$fixed, s$spec_pars) |>
+  transmute(Estimate = round(Estimate, 2), Rhat = sprintf("%.2f", Rhat),
+            Bulk_ESS = round(Bulk_ESS), Tail_ESS = round(Tail_ESS))
+```
+
+::: {.bayes-aside}
+Taken from `summary(m_bay)`. `Bulk_ESS` refers to the centre of the posterior, `Tail_ESS` to its tails.
+:::
+:::
+:::
+
+## Thinning {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+- If there is too much autocorrelation, we can "thin" the chains
+- Only every $k$-th draw of a chain will be saved and used for the posterior
+- Reduces autocorrelation, but efficiency remains the same
+- Reduces effective sample size
+:::
+
+::: {.column width="54%"}
+```{r}
+#| echo: true
+#| eval: false
+brm(formula = behavior_std ~ 1 + perceptions_std,
+    data = d[1:100,],
+    warmup = 1000,
+    iter = 10000,  # higher iterations
+    thin = 4,      # only every 4th draw
+    seed = 2)
+```
+:::
+:::
+
+## Literature {background-color="#faf8f4"}
+
+::: {.bayes-aside}
+Gelman, A., & Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences. *Statistical Science, 7*(4), 457–472. <https://doi.org/10.1214/ss/1177011136>
+
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+
+Kurz, A. S. (2026). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.3.0). <https://solomon.quarto.pub/dbda2/>
+
+Masur, P. K., DiFranzo, D., & Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. *PLOS ONE, 16*(7), e0254670. <https://doi.org/10.1371/journal.pone.0254670>
+
+McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
+:::

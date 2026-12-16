@@ -1,7 +1,14 @@
-/.Rproj
 .Rproj.user
 .Rhistory
 .RData
 .Ruserdata
 .DS_Store
-/slides/slides_01_cache/
+
+/.quarto/
+/_site/
+**/*.quarto_ipynb
+
+# Model fits are cached by brms (file = ...) and rebuilt on demand; the results
+# the site needs are kept in _freeze/.
+/fits/
+*_cache/

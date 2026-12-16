@@ -1,0 +1,179 @@
+---
+pagetitle: "Preparation"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Before the workshop
+:::
+
+# Preparation
+
+::: {.bayes-lede}
+As we will run practical analyses in R, prior programming experience in R and
+familiarity with RStudio is an asset. This page lists what I expect you to
+know and to have installed.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+FOR THIS WORKSHOP, I EXPECT YOU
+:::
+
+1.  **to have R and RStudio installed.** You need R 4.2 or newer. If you
+    haven't done so yet, have a look at this
+    [getting started](https://github.com/ccs-amsterdam/r-course-material/blob/master/tutorials/R_basics_1_getting_started.md)
+    tutorial, which walks you through the installation and helps you get some
+    first hands-on experience using R.
+
+2.  **to have some basic knowledge of R and particularly data wrangling
+    skills** (at best, some knowledge about the `tidyverse`). If this is still
+    new to you, we have several videos and tutorials on our
+    [R course material GitHub page](https://github.com/ccs-amsterdam/r-course-material)
+    that can help you get started. I would suggest checking out the
+    tutorials on transforming, summarizing, visualizing and reshaping data in
+    the "data wrangling with the tidyverse" category.
+
+3.  **to have a good understanding of descriptive statistics** (distributions,
+    parameters of central tendency) **and frequentist inference** (standard
+    error, *p*-value, confidence intervals).
+
+4.  **to have some basic knowledge of regression models** (e.g., linear
+    regression, logistic regression, multilevel linear regression). In the
+    practical part of the workshop, we will fit such models in R.
+
+::: {.bayes-note .bayes-note--trap}
+::: {.bayes-note__label}
+NOTE
+:::
+The workshop will not provide an introduction to R.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+WHY THE INSTALLATION TAKES A FEW STEPS
+:::
+
+When you fit a model with `brms`, the package calls `rstan` in the background,
+which, in turn, is an R interface to the statistical programming language
+Stan. Stan is built in the programming language C++, and models have to be
+compiled with C++ before they can run. This is all taken care of by `brms`, so
+you just need to run `brm(...)` to fit any model. Your computer, however, has
+to be able to compile C++ code. This has to be set up only once, and how it is
+done depends on your operating system.
+
+We go through the installation together in
+[Exercise II](exercises/exercise-02.qmd). If you can, please try the steps
+below before the workshop, so that we only have to solve the cases in which
+something goes wrong.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+STEP 1: THE C++ TOOLCHAIN
+:::
+
+**macOS.** Install the Xcode Command Line Tools. Open the Terminal (Finder >
+Applications > Utilities > Terminal), type in the following command and press
+Enter. The download takes a while.
+
+```sh
+xcode-select --install
+```
+
+**Windows.** Install the version of
+[Rtools](https://cran.r-project.org/bin/windows/Rtools/) that matches your
+version of R (for example, Rtools45 for R 4.5), with the default settings.
+
+**Linux.** Install a C++ compiler and `make`, for example with
+`sudo apt install build-essential` on Ubuntu or Debian.
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+STEP 2: RSTAN, BRMS AND FURTHER PACKAGES
+:::
+
+Just in case you previously tried to install `rstan` without success, run the
+following code first to clean the old installation, and restart R afterwards.
+
+```r
+remove.packages("rstan")
+if (file.exists(".RData")) file.remove(".RData")
+```
+
+Then install `rstan`, `brms` and the further packages that we are going to
+use:
+
+```r
+install.packages(c("rstan", "brms"))
+install.packages(c("tidyverse", "bayestestR", "tidybayes", "bayesplot",
+                   "insight", "see", "extraDistr"))
+```
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+STEP 3: CHECK THAT IT WORKS
+:::
+
+Fit a small model. The first run takes a minute or two, because the model has
+to be compiled.
+
+```r
+library(tidyverse)
+library(brms)
+
+# Fit model
+model <- brm(Sepal.Length ~ Petal.Length, data = iris)
+
+# Results
+summary(model)
+
+# Plot posterior distribution
+posteriors <- as_draws_df(model)
+ggplot(posteriors, aes(x = b_Petal.Length)) +
+  geom_histogram()
+```
+
+If the model compiles and starts sampling, you are set.
+
+::: {.bayes-note}
+::: {.bayes-note__label}
+IF RSTAN DOES NOT WORK
+:::
+`brms` can also use the newer interface `cmdstanr`. It is not on CRAN, so the
+installation looks slightly different:
+
+```r
+install.packages("cmdstanr",
+                 repos = c("https://stan-dev.r-universe.dev", getOption("repos")))
+cmdstanr::check_cmdstan_toolchain(fix = TRUE)
+cmdstanr::install_cmdstan()
+```
+
+Afterwards, add `backend = "cmdstanr"` to the call of `brm()`. If neither
+works, the Stan team maintains a detailed
+[installation guide](https://github.com/stan-dev/rstan/wiki/RStan-Getting-Started)
+for all operating systems.
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+DATA
+:::
+
+Nothing to download beforehand. The exercises use a dataset that is part of
+this site and one that comes with R (see [Licence & citation](license.qmd)
+for their sources). Each exercise page says how to load its data.
+:::
+
+:::

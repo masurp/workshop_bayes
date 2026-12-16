@@ -1,0 +1,1824 @@
+/* ============================================================================
+   BAYES design system — shared by light and dark, by the site and the decks.
+
+   Forked from the CADC design system (masurp/cadc) and retuned to a petrol
+   primary on a dark petrol ground. The two files are kept structurally
+   parallel on purpose: the end state is one neutrally-named house system that
+   both courses import, supplying only a palette. Until that extraction, a fix
+   made here should be made there, and vice versa.
+
+   Colour: --bayes-primary is the primary and carries every interactive
+   element; it is a petrol (oklch hue 205) at about the weight of CADC's
+   blue, so the sites sit in one family at equal visual weight. The
+   dark ground is the same hue at the lightness of CADC's navy.
+
+   NOTE ON THE GROUND: petrol sits at the edge of the sRGB gamut, so its chroma
+   is capped. Use these hexes as given.
+
+   Two wayfinding devices, deliberately different shapes so they never read as
+   the same thing:
+     .bayes-moves     eight different chart forms — one per week, in order
+     .bayes-sequence  one chart, five states      — which step of the argument
+
+   Both are built from real ggplot output (R/build-glyphs.R), which is the one
+   place this system departs from CADC's structurally rather than by palette.
+   ========================================================================= */
+
+:root {
+  /* --- VU primaries ------------------------------------------------------ */
+  --vu-blue:        #0077B3;   /* official — CADC's primary, kept for reference */
+  --vu-orange-red:  oklch(0.55 0.15 38);   /* stand-in — awaiting official hex */
+  --vu-green:       oklch(0.55 0.11 158);  /* stand-in — awaiting official hex */
+  --vu-purple:      oklch(0.48 0.14 305);  /* stand-in — awaiting official hex */
+
+  --bayes-primary:      #00757f;
+  --bayes-primary-deep: #004f57;
+
+  /* --- the five moves of the route ---------------------------------------
+     The route is ORDERED (move 1 … move 5), so it gets a sequential ramp and
+     not a categorical one. Lightness descends monotonically at near-constant
+     chroma; hue stays at about 205°. This is the
+     encoding the course argues for, on the course's own site: an ordered
+     variable read off one channel that carries order. It is also why the dots
+     survive colour-vision deficiency — lightness does the work, hue decorates.
+     Every stop clears 3:1 against its ground (WCAG 1.4.11, non-text). */
+  --bayes-era-1: #3899a4;   /* L 0.63  C 0.09  H 206 */
+  --bayes-era-2: #208892;   /* L 0.58  C 0.09  H 205 */
+  --bayes-era-3: #047781;   /* L 0.52  C 0.09  H 205 */
+  --bayes-era-4: #00666f;   /* L 0.47  C 0.08  H 205 */
+  --bayes-era-5: #00555c;   /* L 0.41  C 0.07  H 204 */
+
+  /* --- neutrals ----------------------------------------------------------- */
+  --bayes-paper:     #faf8f4;
+  --bayes-surface:   #ffffff;
+  --bayes-strip:     #f2f0ea;
+  --bayes-hairline:  #e7e3d9;
+  --bayes-border:    #e0dcd0;
+  --bayes-ink:       #1a1a17;
+  --bayes-ink-2:     #3a3a34;
+  --bayes-ink-3:     #5a5a52;
+  --bayes-muted:     #7a7a70;
+  --bayes-faint:     #9a9a90;
+  --bayes-dim:       #a5a199;
+  --bayes-deep:      #03272a;   /* dark surface inside a light page */
+  --bayes-deep-2:    #00292d;   /* slide ground */
+  --bayes-play:      #6d2e5f;   /* the one contrasting accent, used by
+                                            the gallery band — see .bayes-play-* */
+  --bayes-play-lift: #efc4e2;  /* the same plum on dark */
+
+  /* --- bad on purpose -----------------------------------------------------
+     A red that nothing else in the system uses, reserved for .bayes-badexample and used
+     nowhere else. It has to read as "not ours" against a petrol page, which is
+     exactly what a complementary hue does — and reserving it means the frame
+     never has to compete with a chart's own palette for meaning. */
+  --bayes-bad:      #a32a3e;
+  --bayes-bad-tint: rgba(163, 42, 62, .045);
+
+  /* --- shape and rhythm ---------------------------------------------------- */
+  --bayes-r-sm: 7px;
+  --bayes-r-md: 9px;
+  --bayes-r-lg: 12px;
+  --bayes-r-xl: 14px;
+}
+
+body.quarto-dark {
+  --bayes-paper:    #00292d;
+  --bayes-surface:  #00363c;
+  --bayes-strip:    #00363c;
+  --bayes-hairline: #024d54;
+  --bayes-border:   #024d54;
+  --bayes-ink:      #e7ebea;
+  --bayes-ink-2:    #ccd8d6;
+  --bayes-ink-3:    #9cc6ca;
+  --bayes-muted:    #6ba2a9;
+  --bayes-faint:    #589299;
+  --bayes-dim:      #589299;
+  --bayes-deep:     #001c20;
+  --bayes-primary:    #57b6c0;
+
+  /* the ramp inverts rather than lifting: on a dark ground the ordered
+     variable still reads off lightness, so move 1 stays the darkest stop. */
+  --bayes-bad:      #f08a90;   /* lifted for the dark ground, same hue */
+  --bayes-bad-tint: rgba(240, 138, 144, .08);
+
+  --bayes-era-1: #2b8f9a;
+  --bayes-era-2: #46a5b0;
+  --bayes-era-3: #5dbbc6;
+  --bayes-era-4: #75d2dd;
+  --bayes-era-5: #a8e4eb;
+  --bayes-play:  #efc4e2;
+}
+
+/* --------------------------------------------------------------- page shell */
+
+.bayes-page { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+.bayes-block { margin: 0 0 4.2rem; }
+
+/* ---------------------------------------------------------------- typography */
+
+.bayes-eyebrow {
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--bayes-muted);
+  margin-bottom: 1.1rem;
+}
+
+.bayes-refrain {
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: var(--bayes-ink-3);
+  max-width: 62ch;
+}
+
+.bayes-section-label {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  color: var(--bayes-muted);
+  margin-bottom: 1.5rem;
+}
+
+.bayes-lede { font-size: 1.12rem; line-height: 1.55; color: var(--bayes-ink-2); max-width: 62ch; }
+.bayes-caption { margin-top: 2.2rem; font-size: .95rem; color: var(--bayes-ink-3); }
+
+/* --------------------------------------------------------------------- hero */
+
+.bayes-hero { padding: 3.4rem 0 3.2rem; max-width: 46rem; }
+.bayes-hero h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+  line-height: 1.03;
+  letter-spacing: -.03em;
+  margin: 0 0 1.3rem;
+}
+
+.bayes-cta {
+  display: inline-flex; align-items: center; gap: .55rem;
+  background: var(--bayes-primary); color: #fff !important;
+  font-weight: 500; font-size: .95rem;
+  padding: .8rem 1.35rem; border-radius: var(--bayes-r-md);
+  text-decoration: none; margin-top: 2rem;
+  transition: background .15s ease;
+}
+.bayes-cta:hover { background: var(--bayes-primary-deep); color: #fff !important; }
+/* a deck that is not out yet in this build: the button stays, as a label */
+.bayes-cta--later,
+.bayes-cta--later:hover { background: var(--bayes-strip); color: var(--bayes-muted) !important; cursor: default; }
+.bayes-cta svg { width: 15px; height: 15px; }
+
+/* -------------------------------------------------------------------- route */
+
+/* Quarto/Bootstrap underlines every h2 by default; our headings carry their own rhythm. */
+.bayes-page h1, .bayes-page h2, .bayes-page h3,
+.bayes-entry h2 { border-bottom: none; padding-bottom: 0; }
+
+/* ============================================================================
+   THE TWO WAYFINDING DEVICES
+
+   Both are made of charts. R/build-glyphs.R renders every thumbnail below as a
+   ggplot figure to SVG, twice — once per ground — and the rules here show
+   whichever matches. Regenerate after any palette change:
+       Rscript R/build-glyphs.R
+
+   .bayes-moves      eight DIFFERENT chart forms, in a 4 x 2 grid — which week
+   .bayes-sequence   the SAME chart five times, being built    — which step
+
+   That difference is load bearing. It is what stops the two reading as the
+   same row of boxes on a page that carries both.
+   ========================================================================= */
+
+/* --------------------------------------------------------------- the glyph */
+
+.bayes-glyph { display: block; }
+.bayes-glyph img {
+  display: block; width: 100%; height: auto;
+  /* The SVGs are drawn at 2.6 x 1.5in. Reserving the ratio stops the cards
+     jumping as the lazy-loaded thumbnails arrive. */
+  aspect-ratio: 26 / 15;
+}
+/* The img selector above is (0,1,1), so these have to match it or beat it —
+   a bare .bayes-glyph__dark is (0,1,0) and loses, which shows both variants
+   stacked on top of each other. */
+.bayes-glyph img.bayes-glyph__dark { display: none; }
+body.quarto-dark .bayes-glyph img.bayes-glyph__light { display: none; }
+body.quarto-dark .bayes-glyph img.bayes-glyph__dark  { display: block; }
+
+/* ---------------------------------------------------------------- the moves */
+
+/* Four across, two rows: one card per week, weeks 1 to 4 above 5 to 8, so
+   the grid reads as the term. Eight across inside .bayes-page's 1120px would
+   leave each thumbnail ~100px wide; at four every glyph is ~240px, larger than
+   when there were five in a row. It also keeps the two devices visibly
+   different shapes, since the sequence below stays a single row of five. */
+.bayes-moves {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem; margin-top: 1.6rem;
+}
+
+.bayes-move {
+  display: flex; flex-direction: column; text-decoration: none;
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-md);
+  background: var(--bayes-surface); padding: .9rem .9rem 1rem;
+  transition: border-color .15s ease, transform .15s ease;
+}
+/* The accent is the move's own stop on the sequential ramp, so the rule under
+   the thumbnail and the colour inside it are always the same petrol. */
+.bayes-move .bayes-glyph {
+  border-bottom: 2px solid var(--bayes-accent, var(--bayes-primary));
+  padding-bottom: .55rem; margin-bottom: .7rem;
+}
+/* No ordinal here on purpose. The meta line below already says which week a
+   card is, and a separate 01-05 beside "WEEK 2" put two different counts on
+   one tile. */
+.bayes-move__name {
+  font-size: 1rem; font-weight: 700; color: var(--bayes-ink);
+  line-height: 1.25;
+}
+.bayes-move__meta {
+  font-size: .68rem; color: var(--bayes-faint);
+  margin-top: .3rem; letter-spacing: .04em;
+}
+a.bayes-move:hover {
+  border-color: var(--bayes-accent, var(--bayes-primary));
+  transform: translateY(-2px);
+}
+a.bayes-move:hover .bayes-move__name { color: var(--bayes-primary); }
+/* a week the public site has not released yet: shown, not linked */
+.bayes-move--later { opacity: .55; cursor: default; }
+
+/* thin variant for inner pages: the same eight glyphs, dimmed except this one.
+
+   NOTE ON WHY THESE ARE NOT CROPPED. The obvious way to make a strip out of
+   eight 26:15 thumbnails is object-fit: cover at a wider ratio. That cuts the
+   top and bottom off every chart — which is a truncated axis, on the site of a
+   course that spends week 3 explaining why you must not do that. They are
+   scaled down at their true ratio instead, and the strip is simply shorter.  */
+.bayes-moves--bar {
+  display: flex; gap: .75rem; margin: 1.1rem 0 .2rem;
+  align-items: flex-start;
+}
+.bayes-moves--bar .bayes-moves__tick {
+  flex: 0 0 auto; width: 92px; opacity: .3;
+  transition: opacity .15s ease;
+}
+.bayes-moves--bar .bayes-moves__tick--here { opacity: 1; }
+.bayes-moves__here {
+  display: block; font-size: .62rem; font-weight: 600; color: var(--bayes-ink);
+  margin-top: .35rem; letter-spacing: .05em; white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- the sequence */
+
+.bayes-sequence {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.bayes-seq {
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-md);
+  background: var(--bayes-surface); padding: .85rem .9rem 1rem;
+}
+.bayes-seq .bayes-glyph { margin-bottom: .7rem; }
+.bayes-seq__n {
+  font-size: .65rem; letter-spacing: .1em; color: var(--bayes-faint);
+}
+.bayes-seq__name {
+  display: block; font-size: .95rem; font-weight: 700;
+  color: var(--bayes-ink); margin-top: .2rem;
+}
+.bayes-seq__note {
+  display: block; font-size: .72rem; color: var(--bayes-ink-3);
+  margin-top: .3rem; line-height: 1.45;
+}
+/* Step five carries the accent because it is the one that gets skipped. */
+.bayes-seq--accent {
+  border: 2px solid var(--bayes-primary); padding: .8rem .85rem .95rem;
+  background: color-mix(in oklab, var(--bayes-primary) 6%, var(--bayes-surface));
+}
+.bayes-seq--accent .bayes-seq__n,
+.bayes-seq--accent .bayes-seq__name { color: var(--bayes-primary); }
+
+/* inline variant: labels on a rule, no thumbnails. A week page that reprints
+   the whole build has buried its own content. */
+.bayes-sequence--inline {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .4rem;
+  padding-top: .8rem; border-top: 1px solid var(--bayes-hairline);
+}
+.bayes-seqstep {
+  display: inline-flex; align-items: baseline; gap: .4rem;
+  border: 1px solid var(--bayes-border); color: var(--bayes-dim);
+  border-radius: var(--bayes-r-sm); padding: .4rem .7rem; font-size: .8rem;
+}
+.bayes-seqstep__n { font-size: .62rem; letter-spacing: .08em; opacity: .75; }
+.bayes-seqstep--on {
+  background: var(--bayes-accent, var(--bayes-primary));
+  border-color: var(--bayes-accent, var(--bayes-primary));
+  color: #fff; font-weight: 500;
+}
+.bayes-seqstep__note {
+  font-size: .74rem; color: var(--bayes-faint); margin-left: .4rem;
+}
+
+/* single chip, work group headers */
+.bayes-seqchip {
+  display: inline-flex; align-items: center;
+  background: var(--bayes-accent, var(--bayes-primary)); color: #fff;
+  padding: .38rem .7rem; border-radius: 6px;
+  font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+}
+
+@media (max-width: 900px) {
+  .bayes-moves,
+  .bayes-sequence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bayes-moves--bar .bayes-moves__here { display: none; }
+  /* Eight fixed 92px ticks are 820px, which scrolls the whole page sideways on
+     a phone. Let them share the width instead; at their true ratio they stay
+     readable as a "you are here" strip even at ~40px. */
+  .bayes-moves--bar { gap: .3rem; }
+  .bayes-moves--bar .bayes-moves__tick { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
+.bayes-labhead {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+  background: var(--bayes-strip); border: 1px solid var(--bayes-hairline);
+  border-radius: var(--bayes-r-md); padding: .75rem 1.1rem; margin-bottom: 1.6rem;
+}
+.bayes-labhead__meta { font-size: .78rem; color: var(--bayes-ink-3); }
+.bayes-labhead__right { font-size: .72rem; color: var(--bayes-faint); margin-left: auto; }
+
+/* ------------------------------------------------------------- week entries */
+
+.bayes-entry { border-bottom: 1px solid var(--bayes-hairline); padding: 1.7rem 0; }
+.bayes-entry:first-of-type { padding-top: 0; }
+.bayes-entry__meta { font-size: .7rem; letter-spacing: .08em; color: var(--bayes-muted); text-transform: uppercase; }
+.bayes-entry h2 { font-size: 1.4rem; margin: .6rem 0 0; letter-spacing: -.015em; }
+.bayes-entry p { font-size: .92rem; color: var(--bayes-ink-3); line-height: 1.6; margin: .6rem 0 0; }
+.bayes-entry .bayes-cta { margin-top: 1rem; font-size: .85rem; padding: .62rem 1rem; }
+.bayes-locked {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .75rem; color: var(--bayes-faint); margin-left: .9rem;
+}
+.bayes-locked svg { width: 12px; height: 12px; }
+.bayes-entry--portfolio .bayes-entry__meta { color: var(--bayes-era-5); font-weight: 500; }
+
+/* ----------------------------------------------------------- page header */
+
+.bayes-pagehead { padding: 2.6rem 0 2.4rem; max-width: 46rem; }
+.bayes-pagehead h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -.028em;
+  margin: 0 0 1.15rem;
+}
+
+/* ------------------------------------------------------------- schedule */
+/*
+   Three levels, deliberately different weights:
+     .bayes-phase      a part of the course      — rule + label, accent-coloured
+     .bayes-wk         a teaching week           — card, one row per session
+     .bayes-milestone  exam / mini-conference    — dark block, no rows to scan
+   Every date, time and room slot is rendered even when empty (as "TBA"), so
+   filling schedule.yml in never changes the layout.
+*/
+
+.bayes-slots {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1px; background: var(--bayes-hairline);
+  border: 1px solid var(--bayes-hairline); border-radius: var(--bayes-r-md);
+  overflow: hidden; margin: 0 0 3.4rem;
+}
+.bayes-slot { background: var(--bayes-surface); padding: .95rem 1.15rem; }
+.bayes-slot__k {
+  font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bayes-muted);
+}
+.bayes-slot__v { font-size: .87rem; color: var(--bayes-ink-2); margin-top: .3rem; line-height: 1.45; }
+
+.bayes-phase { margin: 0 0 3.4rem; }
+.bayes-phase__head {
+  padding-bottom: .8rem; margin-bottom: 1.4rem;
+  border-bottom: 2px solid var(--bayes-accent, var(--bayes-primary));
+}
+/* label and span share a line; the note always gets its own, whatever their
+   length (a flex-basis:100% note shrinks back up onto the line, so it cannot
+   live in the same flex container) */
+.bayes-phase__top { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.bayes-phase__label {
+  font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+.bayes-phase__span {
+  font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--bayes-faint); margin-left: auto;
+}
+.bayes-phase__note {
+  max-width: 68ch; margin: .5rem 0 0;
+  font-size: .89rem; line-height: 1.55; color: var(--bayes-ink-3);
+}
+
+/* --- a teaching week ---------------------------------------------------- */
+
+.bayes-wk {
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-hairline);
+  border-left: 4px solid var(--bayes-accent, var(--bayes-primary));
+  border-radius: var(--bayes-r-lg);
+  margin-bottom: 1rem; overflow: hidden;
+}
+.bayes-wk__head {
+  display: grid; grid-template-columns: auto 1fr auto;
+  gap: 1.1rem; align-items: start; padding: 1.25rem 1.35rem 1.1rem;
+}
+.bayes-wk__n {
+  font-size: 1.55rem; font-weight: 700; line-height: 1;
+  letter-spacing: -.03em; color: var(--bayes-accent, var(--bayes-primary));
+  font-variant-numeric: tabular-nums;
+}
+.bayes-wk__title {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em;
+  color: var(--bayes-ink); text-decoration: none;
+}
+a.bayes-wk__title:hover { color: var(--bayes-accent, var(--bayes-primary)); }
+/* faint by default so the title reads as a title, not a link, but still
+   advertises that there is a week page behind it */
+.bayes-wk__go {
+  color: var(--bayes-accent, var(--bayes-primary));
+  opacity: .4; transform: translateX(-3px);
+  transition: opacity .15s ease, transform .15s ease;
+}
+a.bayes-wk__title:hover .bayes-wk__go { opacity: 1; transform: translateX(0); }
+.bayes-wk__lede {
+  font-size: .89rem; line-height: 1.55; color: var(--bayes-ink-3);
+  margin: .35rem 0 0; max-width: 62ch;
+}
+.bayes-wk__aside { text-align: right; }
+/* the week span, which is the thing the schedule page exists to tell you; the
+   per-session dates live one click down, inside the disclosure */
+.bayes-wk__dates {
+  font-size: .78rem; font-weight: 600; color: var(--bayes-ink-2);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+  margin-bottom: .15rem;
+}
+.bayes-milestone .bayes-wk__dates { color: #dfe6ee; }
+/* no text-transform: these are decades ("1960s"), and uppercasing them
+   produces "1960S" */
+.bayes-wk__period {
+  font-size: .72rem; letter-spacing: .06em;
+  color: var(--bayes-faint); white-space: nowrap;
+}
+
+/* only the steps the week covers — information, not decoration */
+.bayes-ministeps { display: flex; gap: .3rem; justify-content: flex-end; margin-top: .55rem; }
+.bayes-ministep {
+  display: inline-flex; align-items: center; gap: .3rem;
+  border: 1px solid var(--bayes-border); border-radius: 5px;
+  padding: .2rem .42rem; font-size: .64rem; letter-spacing: .04em;
+  color: var(--bayes-muted); white-space: nowrap;
+}
+.bayes-ministep svg { width: 12px; height: 12px; }
+
+/* --- the sessions, folded away ------------------------------------------ */
+/* The schedule page is a calendar you scan, not a syllabus you read. Eight
+   weeks of lecture, lab and portfolio rows buried the thing you came for, and
+   doubled what the week page already says properly. The rows are still here,
+   one click down, behind a summary that names what it is hiding. */
+
+.bayes-wk__more { border-top: 1px solid var(--bayes-hairline); }
+.bayes-wk__summary {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .72rem 1.35rem; cursor: pointer;
+  font-size: .78rem; color: var(--bayes-muted);
+  list-style: none;                        /* Firefox's own marker */
+  transition: color .15s ease, background .15s ease;
+}
+.bayes-wk__summary::-webkit-details-marker { display: none; }
+.bayes-wk__summary:hover { color: var(--bayes-accent, var(--bayes-primary)); background: var(--bayes-strip); }
+.bayes-wk__summary:focus-visible {
+  outline: 2px solid var(--bayes-accent, var(--bayes-primary)); outline-offset: -2px;
+}
+.bayes-wk__chev {
+  width: 15px; height: 15px; flex-shrink: 0;
+  color: var(--bayes-accent, var(--bayes-primary));
+  transition: transform .18s ease;
+}
+.bayes-wk__more[open] .bayes-wk__summary { color: var(--bayes-ink-2); }
+.bayes-wk__more[open] .bayes-wk__chev { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bayes-wk__chev { transition: none; }
+}
+
+/* --- one session ------------------------------------------------------- */
+
+.bayes-wk__sessions { border-top: 1px solid var(--bayes-hairline); }
+.bayes-sess {
+  display: grid; grid-template-columns: 108px 1fr 190px;
+  gap: 1rem; align-items: baseline;
+  padding: .8rem 1.35rem;
+  border-top: 1px solid var(--bayes-hairline);
+}
+.bayes-sess:first-child { border-top: none; }
+.bayes-sess__kind {
+  font-size: .64rem; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--bayes-muted);
+}
+.bayes-sess__title { font-size: .95rem; font-weight: 600; color: var(--bayes-ink); }
+.bayes-sess__title a { color: inherit; text-decoration: none; }
+.bayes-sess__title a:hover { color: var(--bayes-accent, var(--bayes-primary)); text-decoration: underline; }
+.bayes-sess__note {
+  font-size: .82rem; line-height: 1.55; color: var(--bayes-ink-3);
+  margin-top: .25rem; max-width: 60ch;
+}
+.bayes-sess__when {
+  font-size: .78rem; color: var(--bayes-ink-3); text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bayes-sess__room { display: block; font-size: .73rem; color: var(--bayes-faint); margin-top: .18rem; }
+.bayes-tba { color: var(--bayes-dim); font-style: italic; }
+
+.bayes-sess--lecture .bayes-sess__kind { color: var(--bayes-accent, var(--bayes-primary)); }
+
+/* The critique opens most Tuesdays and is the hinge the whole course turns on, so
+   it gets its own weight on the card rather than reading as another lecture. */
+.bayes-sess--critique { background: color-mix(in oklab, var(--bayes-era-1) 6%, transparent); }
+.bayes-sess--critique .bayes-sess__kind { color: var(--bayes-era-1); font-weight: 700; }
+.bayes-sess--portfolio {
+  background: color-mix(in oklab, var(--bayes-era-5) 5%, transparent);
+}
+.bayes-sess--portfolio .bayes-sess__kind { color: var(--bayes-era-5); }
+/* A hand-in that is not a portfolio entry: the two critique pieces and the
+   take-home. Weighted like the critique, because each one is a graded deadline. */
+.bayes-sess--deadline { background: color-mix(in oklab, var(--bayes-era-3) 7%, transparent); }
+.bayes-sess--deadline .bayes-sess__kind { color: var(--bayes-era-3); font-weight: 700; }
+
+/* --- exam and mini-conference ------------------------------------------ */
+
+.bayes-milestone {
+  background: var(--bayes-deep); color: #f2f0ea;
+  border-radius: var(--bayes-r-lg); padding: 1.6rem 1.6rem 1.7rem;
+  display: grid; grid-template-columns: 1fr auto; gap: 1.6rem; align-items: start;
+  margin-bottom: 1rem;
+}
+.bayes-milestone__n {
+  font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+.bayes-milestone__title {
+  font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em;
+  margin: .5rem 0 0; color: #f7f5f0;
+}
+.bayes-milestone__lede {
+  font-size: .89rem; line-height: 1.55; color: #b8c2ce; margin: .5rem 0 0; max-width: 60ch;
+}
+.bayes-milestone__list {
+  margin: .95rem 0 0; padding-left: 1.05rem; max-width: 60ch;
+}
+.bayes-milestone__list li {
+  font-size: .84rem; line-height: 1.6; color: #cdd5de; margin-bottom: .18rem;
+}
+.bayes-milestone__list li::marker { color: var(--bayes-accent, var(--bayes-primary)); }
+.bayes-milestone__when {
+  font-size: .78rem; color: #b8c2ce; text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.bayes-milestone__when .bayes-sess__room { color: #8fa0b2; }
+.bayes-milestone .bayes-tba { color: #7d8fa3; }
+/* on the dark ground the card is only a shade darker than the page, so it
+   needs an edge to stay a distinct block */
+body.quarto-dark .bayes-milestone { border: 1px solid var(--bayes-hairline); }
+
+@media (max-width: 760px) {
+  .bayes-sess { grid-template-columns: 1fr; gap: .25rem; }
+  .bayes-sess__when { text-align: left; }
+  .bayes-sess__room { display: inline; margin-left: .5rem; }
+  .bayes-wk__head { grid-template-columns: auto 1fr; }
+  .bayes-wk__aside { grid-column: 2; text-align: left; }
+  .bayes-ministeps { justify-content: flex-start; }
+  .bayes-milestone { grid-template-columns: 1fr; gap: .9rem; }
+  .bayes-milestone__when { text-align: left; }
+}
+
+/* ------------------------------------------------------------- week nav */
+
+.bayes-weeknav {
+  display: flex; justify-content: space-between; gap: 1.5rem;
+  margin-top: 3rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--bayes-hairline);
+}
+.bayes-weeknav__link { text-decoration: none; display: block; }
+.bayes-weeknav__next { text-align: right; margin-left: auto; }
+.bayes-weeknav .lbl {
+  display: block; font-size: .65rem; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--bayes-muted);
+}
+.bayes-weeknav .ttl {
+  display: block; font-size: 1rem; font-weight: 700; margin-top: .2rem;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+.bayes-weeknav__link:hover .ttl { text-decoration: underline; }
+
+/* ------------------------------------------------------------ gallery exhibits */
+
+.bayes-exhibit { margin: 1.6rem 0; }
+.bayes-exhibit iframe { display: block; }
+.bayes-exhibit__cap {
+  font-size: .78rem; color: var(--bayes-muted); margin-top: .5rem;
+}
+.bayes-exhibit__cap a { font-weight: 500; }
+
+/* ------------------------------------------------------- lecture explainers */
+
+/* Same object as .bayes-exhibit, different home: an exhibit widget belongs to
+   one gallery page, an explainer is lecture machinery that several weeks embed.
+   Kept as its own selector rather than an alias so the two can diverge. */
+.bayes-explainer { margin: 1.6rem 0; }
+.bayes-explainer iframe { display: block; }
+.bayes-explainer__cap {
+  font-size: .78rem; color: var(--bayes-muted); margin-top: .5rem;
+}
+.bayes-explainer__cap a { font-weight: 500; }
+
+/* The one thing a student hands in this week. Used twice on a lab page, where
+   Part II starts and under "Hand it in", and strong on purpose: of everything
+   on the page it is the one thing that must not be missed. No heading inside,
+   so it stays out of the page's table of contents. */
+.bayes-handin {
+  border: 2px solid var(--bayes-primary); border-radius: var(--bayes-r-lg);
+  background: color-mix(in oklab, var(--bayes-primary) 6%, var(--bayes-surface));
+  padding: 1.1rem 1.35rem 1.2rem; margin: 1.2rem 0 1.6rem;
+}
+.bayes-handin__label {
+  font-size: .72rem; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--bayes-primary);
+}
+.bayes-handin__label p { margin: 0; }
+.bayes-handin p, .bayes-handin li { font-size: .95rem; color: var(--bayes-ink-2); line-height: 1.6; }
+.bayes-handin > p { margin: .55rem 0 0; }
+.bayes-handin ol { margin: .6rem 0 0; padding-left: 1.25rem; }
+
+/* A table diagram on a work group page ({{< schematic >}}, drawn by
+   R/build-schematics.R). Natural width, never scaled up; the light or the dark
+   drawing, whichever matches the page. */
+.bayes-schematic { margin: 1.3rem 0 1.6rem; }
+.bayes-schematic img { display: block; max-width: 100%; height: auto; }
+.bayes-schematic .bayes-schematic__dark { display: none; }
+body.quarto-dark .bayes-schematic .bayes-schematic__light { display: none; }
+body.quarto-dark .bayes-schematic .bayes-schematic__dark { display: block; }
+
+/* ------------------------------------------------------- bad on purpose
+
+   Figures the course draws WRONG so it can say why. Every one carries this
+   frame, so a screenshot of one cannot circulate as an example of our work.
+   The rule in the README is that every chart here meets our own principles;
+   this is the marked, declared exception and the marking is what makes it
+   honest. Used on the slides and in the gallery alike.                      */
+
+.bayes-badexample {
+  position: relative;
+  border: 1px solid var(--bayes-bad, #a32a3e);
+  border-radius: var(--bayes-r-lg);
+  padding: 1.6rem .9rem .9rem;
+  margin: 1.4rem 0;
+  background: var(--bayes-bad-tint, rgba(163, 42, 62, .045));
+}
+.bayes-badexample::before {
+  content: attr(data-why);
+  position: absolute; top: 0; left: 0;
+  transform: translateY(-50%);
+  margin-left: .9rem;
+  padding: .12rem .5rem;
+  font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: #fff; background: var(--bayes-bad, #a32a3e);
+  border-radius: 999px;
+}
+/* No data-why given: still say something, never nothing. */
+.bayes-badexample:not([data-why])::before { content: "Bad on purpose"; }
+
+.bayes-backlink {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .8rem; color: var(--bayes-muted); text-decoration: none; margin-bottom: 1.4rem;
+}
+.bayes-backlink:hover { color: var(--bayes-primary); }
+
+/* --------------------------------------------------------- playground index */
+
+.bayes-toolgrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px; margin: 1.4rem 0 0;
+}
+.bayes-toolcard {
+  display: block; text-decoration: none; color: inherit;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-hairline);
+  border-radius: var(--bayes-r-lg); padding: 18px 20px;
+  transition: border-color .15s ease, transform .15s ease;
+}
+a.bayes-toolcard:hover { border-color: var(--bayes-accent, var(--bayes-primary)); transform: translateY(-2px); }
+.bayes-toolcard--soon { opacity: .55; }
+.bayes-toolcard__wk {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--bayes-muted);
+}
+.bayes-toolcard__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bayes-accent, var(--bayes-primary)); }
+.bayes-toolcard h3 { font-size: .98rem; font-weight: 700; margin: .7rem 0 0; letter-spacing: -.01em; }
+.bayes-toolcard p { font-size: .8rem; color: var(--bayes-ink-3); line-height: 1.5; margin: .45rem 0 0; }
+.bayes-toolcard__soon { display: block; font-size: .7rem; color: var(--bayes-faint); margin-top: .8rem; }
+
+/* ---------------------------------------------------------------- playground */
+
+.bayes-play-band {
+  background: var(--bayes-deep); color: #f2f0ea;
+  border-radius: var(--bayes-r-xl); padding: 1.9rem 2rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+  flex-wrap: wrap;
+}
+.bayes-play-band h3 { font-size: 1.05rem; font-weight: 700; margin: 0; color: #f2f0ea; }
+.bayes-play-band p { font-size: .85rem; color: #a0b3b5; margin: .45rem 0 0; line-height: 1.5; }
+.bayes-play-band a { color: var(--bayes-play-lift) !important; font-weight: 500; font-size: .9rem; white-space: nowrap; text-decoration: none; }
+
+/* ------------------------------------------------------------------ the critique
+
+   Describe, analyse, interpret, judge — the four steps, in that order, used on
+   every gallery exhibit and on student work. The numbering is not decoration:
+   the single most common failure in a critique is judging before describing, and
+   a numbered ladder is the cheapest way to make skipping a step visible.
+
+   Step four is the only one that gets the accent, because it is the only one
+   that is allowed to be an opinion.                                          */
+
+.bayes-critique {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem; counter-reset: critique;
+}
+.bayes-crit__step {
+  border: 1px solid var(--bayes-border); border-left: 3px solid var(--bayes-border);
+  border-radius: 0 var(--bayes-r-md) var(--bayes-r-md) 0;
+  background: var(--bayes-surface); padding: 1rem 1.15rem;
+  font-size: .89rem; color: var(--bayes-ink-2); line-height: 1.55;
+}
+.bayes-crit__step p { margin: 0; font-size: inherit; color: inherit; }
+.bayes-crit__k {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bayes-muted);
+  margin-bottom: .5rem;
+}
+.bayes-crit__step--verdict {
+  border-left-color: var(--bayes-primary);
+  background: color-mix(in oklab, var(--bayes-primary) 5%, var(--bayes-surface));
+}
+.bayes-crit__step--verdict .bayes-crit__k { color: var(--bayes-primary); }
+
+@media (max-width: 760px) {
+  .bayes-critique { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------------------------------------------------------- exhibit chrome */
+
+/* A gallery exhibit shows someone else's work next to ours. The original gets
+   a frame and a generous caption; the recreation gets neither, so the two are
+   never confused on a page that is arguing about the difference. */
+.bayes-page > .bayes-block img[src*="/img/"] {
+  border: 1px solid var(--bayes-hairline);
+  border-radius: var(--bayes-r-md);
+  display: block;
+}
+
+/* A long file name in a sentence would push a phone screen sideways. */
+.bayes-page p code, .bayes-page li code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Quarto's code fold, brought into the system. The point of the exhibit is
+   that the code is there to be opened, so the summary has to look clickable
+   rather than look like a caption. */
+.bayes-page details.code-fold > summary {
+  font-size: .78rem; font-weight: 600; letter-spacing: .03em;
+  color: var(--bayes-primary); cursor: pointer;
+  padding: .35rem 0; list-style: none;
+}
+.bayes-page details.code-fold > summary::marker,
+.bayes-page details.code-fold > summary::-webkit-details-marker { display: none; }
+.bayes-page details.code-fold > summary::before {
+  content: "\203A"; display: inline-block; margin-right: .45rem;
+  transition: transform .15s ease;
+}
+.bayes-page details.code-fold[open] > summary::before { transform: rotate(90deg); }
+
+/* -------------------------------------------------------- original vs ours
+
+   Every gallery exhibit ends up making the same claim — "this is a faithful
+   recreation" — and the only honest way to support it is to put the two at the
+   SAME SIZE and the SAME ASPECT RATIO, adjacent, and let the reader check.
+   Any other layout is asking to be trusted.                                  */
+
+.bayes-compare {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem; margin-top: 1.8rem;
+}
+.bayes-compare__pane { min-width: 0; }
+.bayes-compare__k {
+  font-size: .66rem; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--bayes-muted); margin-bottom: .5rem;
+}
+.bayes-compare__pane img,
+.bayes-compare__pane .figure img,
+.bayes-compare__pane p > img {
+  width: 100%; height: auto; display: block;
+  /* The original's exact proportions. Each exhibit sets its own on the block,
+     ::: {.bayes-compare style="--bayes-compare-ratio: 595 / 151"}; the default
+     is the warming stripes', which this rule was first written for. */
+  aspect-ratio: var(--bayes-compare-ratio, 3780 / 2126);
+  border: 1px solid var(--bayes-hairline);
+  border-radius: var(--bayes-r-sm);
+}
+.bayes-compare__pane figure, .bayes-compare__pane p { margin: 0; }
+
+@media (max-width: 760px) {
+  .bayes-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------------- how to read it (key)
+
+   Sits directly under the original on a gallery exhibit. It is a LEGEND, not a
+   description: what each mark means, so a reader who has never seen the piece
+   can decode it before being asked to judge it.
+
+   Deliberately distinct from the critique's "01 Describe". Describe is a
+   disciplined inventory the reader performs; this is orientation we provide.
+   Without it the critique asks people to analyse something they cannot yet read.
+
+   There is a small irony worth keeping: several of these originals need a key
+   precisely because they do not carry one. Minard has no legend at all.      */
+
+.bayes-key {
+  border-left: 3px solid var(--bayes-border);
+  background: var(--bayes-strip);
+  border-radius: 0 var(--bayes-r-md) var(--bayes-r-md) 0;
+  padding: 1rem 1.2rem .9rem; margin: 1.3rem 0 0;
+}
+.bayes-key__title {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bayes-muted); margin-bottom: .7rem;
+}
+.bayes-key__row {
+  display: flex; align-items: baseline; gap: .6rem;
+  font-size: .86rem; color: var(--bayes-ink-2); line-height: 1.5;
+  margin-bottom: .45rem;
+}
+.bayes-key__row:last-child { margin-bottom: 0; }
+.bayes-key__row p { margin: 0; font-size: inherit; color: inherit; }
+
+/* the swatch: a colour chip, or a tapering bar where WIDTH is the encoding */
+.bayes-key__sw {
+  flex: 0 0 auto; width: 15px; height: 15px; border-radius: 3px;
+  display: inline-block; position: relative; top: 2px;
+  border: 1px solid color-mix(in oklab, var(--bayes-ink) 12%, transparent);
+}
+.bayes-key__sw--wide { width: 26px; height: 13px; border-radius: 2px; }
+.bayes-key__sw--none {
+  border-style: dashed; background: transparent;
+  border-color: var(--bayes-faint);
+}
+
+@media (max-width: 600px) { .bayes-key__row { font-size: .82rem; } }
+
+/* ------------------------------------------------------- the gallery overview
+
+   One tile per case, built or planned, from gallery.yml. The thumbnails use
+   object-fit: contain rather than cover: these are charts, and cropping one to
+   fit a tile cuts its axes off. Letterboxing wastes a little space and tells
+   the truth, which is the trade this whole site keeps making.                */
+
+.bayes-exhibits {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem; margin-top: 1.6rem;
+}
+
+.bayes-ex {
+  display: flex; flex-direction: column; text-decoration: none;
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-md);
+  background: var(--bayes-surface); overflow: hidden;
+  transition: border-color .15s ease, transform .15s ease;
+}
+a.bayes-ex:hover {
+  border-color: var(--bayes-accent, var(--bayes-primary));
+  transform: translateY(-2px);
+}
+a.bayes-ex:hover .bayes-ex__name { color: var(--bayes-primary); }
+
+.bayes-ex__thumb {
+  display: block; aspect-ratio: 16 / 9; background: var(--bayes-strip);
+  border-bottom: 1px solid var(--bayes-hairline);
+}
+.bayes-ex__thumb img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.bayes-ex__thumb--empty {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bayes-faint); font-size: .72rem; letter-spacing: .09em;
+  text-transform: uppercase; text-align: center; padding: 0 1rem;
+}
+
+.bayes-ex__move {
+  font-size: .62rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bayes-accent, var(--bayes-primary));
+  margin: .9rem .95rem 0;
+}
+.bayes-ex__name {
+  font-size: 1rem; font-weight: 700; color: var(--bayes-ink);
+  margin: .3rem .95rem 0; line-height: 1.25;
+}
+.bayes-ex__by {
+  font-size: .7rem; color: var(--bayes-faint); margin: .2rem .95rem 0;
+}
+.bayes-ex__why {
+  font-size: .82rem; color: var(--bayes-ink-3); line-height: 1.5;
+  margin: .55rem .95rem 1rem;
+}
+
+/* Planned cases stay in the grid at lower contrast: the gallery is a syllabus
+   as well as a set of pages, and hiding what is coming would lose that. */
+.bayes-ex--planned { background: transparent; border-style: dashed; }
+.bayes-ex--planned .bayes-ex__name { color: var(--bayes-ink-3); }
+.bayes-ex__soon {
+  font-size: .62rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bayes-faint);
+  margin: 0 .95rem 1rem;
+}
+
+@media (max-width: 980px) { .bayes-exhibits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .bayes-exhibits { grid-template-columns: minmax(0, 1fr); } }
+
+/* --------------------------------------------------- gallery filter and groups
+
+   The chips filter by rhetorical move; the box searches name, creator, move
+   and description. Both only hide cards — see assets/gallery-filter.js for why
+   the grid has to be complete before any of this runs.                       */
+
+.bayes-galbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .6rem;
+  margin: 1.6rem 0 .4rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--bayes-hairline);
+}
+.bayes-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bayes-chip {
+  font: inherit; font-size: .76rem; cursor: pointer;
+  border: 1px solid var(--bayes-border); background: transparent;
+  color: var(--bayes-ink-3); border-radius: 999px; padding: .34rem .8rem;
+  transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+.bayes-chip:hover { border-color: var(--bayes-primary); color: var(--bayes-primary); }
+.bayes-chip--on {
+  background: var(--bayes-primary); border-color: var(--bayes-primary);
+  color: #fff; font-weight: 500;
+}
+/* the dark ground lifts the primary, so white on it drops to 2:1 */
+body.quarto-dark .bayes-chip--on { color: var(--bayes-deep); }
+.bayes-chip:focus-visible {
+  outline: 2px solid var(--bayes-primary); outline-offset: 2px;
+}
+
+.bayes-search { margin-left: auto; display: block; }
+.bayes-search input {
+  font: inherit; font-size: .8rem; width: 15rem; max-width: 100%;
+  padding: .38rem .75rem; color: var(--bayes-ink);
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border); border-radius: 999px;
+}
+.bayes-search input:focus-visible {
+  outline: none; border-color: var(--bayes-primary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--bayes-primary) 18%, transparent);
+}
+.bayes-search input::placeholder { color: var(--bayes-faint); }
+
+.bayes-galcount {
+  flex: 0 0 100%; margin: 0; font-size: .72rem; color: var(--bayes-faint);
+  letter-spacing: .04em;
+}
+.bayes-galempty {
+  margin: 2.5rem 0; font-size: .9rem; color: var(--bayes-ink-3);
+}
+.bayes-linkish {
+  font: inherit; font-size: inherit; cursor: pointer; padding: 0;
+  background: none; border: 0; color: var(--bayes-primary);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+
+.bayes-galgroup { margin-top: 2.6rem; }
+.bayes-galgroup__h {
+  font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--bayes-ink-2);
+  margin: 0 0 .2rem; border: 0; padding: 0;
+}
+.bayes-galgroup__h span {
+  display: block; font-size: .78rem; font-weight: 400; letter-spacing: 0;
+  text-transform: none; color: var(--bayes-faint); margin-top: .25rem;
+}
+.bayes-galgroup .bayes-exhibits { margin-top: 1rem; }
+
+/* The utility Bootstrap provides is not guaranteed in every theme build, and
+   the search label depends on it. */
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------------------------- original not yet included
+
+   A visible, consistent slot for an exhibit whose original we do not hold. It
+   names the file to drop in and where the source is, so a gap reads as a task
+   rather than as a design decision. Every exhibit shows its original or says
+   why it does not.                                                          */
+
+.bayes-missing {
+  border: 1px dashed var(--bayes-border);
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-strip);
+  padding: 1.6rem 1.4rem; text-align: center;
+  color: var(--bayes-ink-3); font-size: .87rem; line-height: 1.55;
+}
+.bayes-missing__label {
+  font-size: .66rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bayes-muted); margin-bottom: .6rem;
+}
+.bayes-missing code {
+  font-size: .82rem; background: var(--bayes-surface);
+  padding: .1rem .35rem; border-radius: 4px;
+}
+.bayes-missing p { margin: .4rem 0 0; font-size: inherit; color: inherit; }
+
+/* ------------------------------------------------------- credit line (TASL)
+
+   A licence that requires attribution requires the attribution to be VISIBLE,
+   not implied by a sentence that mentions the author. This is the standard
+   Title / Author / Source / Licence line, set apart from the caption so it
+   reads as a credit rather than as commentary, and so it survives someone
+   rewriting the prose around it.                                            */
+
+.bayes-attrib {
+  font-size: .74rem; line-height: 1.5; color: var(--bayes-ink-3);
+  border-left: 2px solid var(--bayes-border);
+  padding: .1rem 0 .1rem .7rem; margin: .9rem 0 0;
+}
+.bayes-attrib a { color: var(--bayes-ink-3); text-underline-offset: 2px; }
+.bayes-attrib a:hover { color: var(--bayes-primary); }
+
+/* ------------------------------------------------------------------ callouts */
+
+.bayes-note {
+  border-left: 3px solid var(--bayes-accent, var(--bayes-primary));
+  background: color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 5%, var(--bayes-surface));
+  border-radius: 0 var(--bayes-r-sm) var(--bayes-r-sm) 0;
+  padding: .85rem 1rem; margin: 1.1rem 0;
+}
+.bayes-note__label { font-size: .7rem; font-weight: 700; letter-spacing: .05em; color: var(--bayes-accent, var(--bayes-primary)); }
+.bayes-note p { font-size: .85rem; color: var(--bayes-ink-2); line-height: 1.5; margin: .35rem 0 0; }
+/* Worksheet: the "Draw it" step in the work groups, done on paper with no
+   laptop. Dashed like a sheet of paper, numbered prompts, a dotted writing
+   line under each. Ported unchanged from CADC's .cadc-paper (its "Sketch the
+   pipeline first"), so the two stay mergeable. */
+.bayes-paper {
+  margin: 1.4rem 0 1.9rem; padding: 1.1rem 1.35rem 1.25rem;
+  border: 1.5px dashed color-mix(in oklab, var(--bayes-ink-3) 40%, transparent);
+  border-radius: var(--bayes-r-md); background: var(--bayes-surface);
+}
+.bayes-paper__label {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: var(--bayes-ink-3);
+}
+.bayes-paper__label::before {
+  content: ""; width: 15px; height: 15px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.bayes-paper__label p { margin: 0; }
+.bayes-paper__question p { font-size: 1.02rem; line-height: 1.45; color: var(--bayes-ink); margin: .6rem 0 0; }
+.bayes-paper > p { font-size: .9rem; color: var(--bayes-ink-2); margin: .6rem 0 0; }
+.bayes-paper ol, .bayes-paper ul { list-style: none; counter-reset: paper; padding-left: 0; margin: .9rem 0 0; }
+.bayes-paper li {
+  counter-increment: paper; position: relative;
+  padding: .12rem 0 1.2rem 2.25rem; margin: 0 0 .75rem; font-size: .92rem;
+  border-bottom: 1px dotted color-mix(in oklab, var(--bayes-ink-3) 45%, transparent);
+}
+.bayes-paper li:last-child { margin-bottom: 0; }
+.bayes-paper li::before {
+  content: counter(paper); position: absolute; left: 0; top: .05rem;
+  width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  border: 1.5px solid var(--bayes-ink-3); color: var(--bayes-ink-3);
+  display: grid; place-items: center; font-size: .72rem; font-weight: 700;
+}
+.bayes-paper__foot p { font-size: .8rem; color: var(--bayes-muted); margin: .9rem 0 0; }
+
+.bayes-note--trap    { --bayes-accent: var(--bayes-era-4); }
+.bayes-note--check    { --bayes-accent: var(--bayes-era-5); }
+.bayes-note--predict  { --bayes-accent: var(--bayes-primary); }
+
+/* ------------------------------------------------------------------- chrome */
+
+/* Both bars used to read much smaller than they look here, for two reasons
+   worth knowing before changing these numbers.
+
+   THE LOGO WAS CLAMPED. Bootstrap ships `.navbar-brand img { max-height: 24px }`,
+   which beat the height below on specificity, so the mark rendered at 24px and
+   no edit to `height` alone could move it. Hence `max-height: none`.
+
+   THE FOOTER SHRANK TWICE. Quarto sizes the three footer columns at .825em of
+   the bar, so a size set on `.nav-footer` alone arrived multiplied: .72rem of a
+   17px root is 12.2px, and the columns then rendered at 10.1px. That is below
+   the size any of this is comfortable to read at. The columns are pinned to 1em
+   so the size set here is the size that lands. */
+
+.navbar { border-bottom: 1px solid var(--bayes-hairline); padding-block: .3rem; }
+.navbar-brand {
+  display: inline-flex; align-items: center; gap: .6rem;
+  font-weight: 700; letter-spacing: .02em; font-size: 1.35rem;
+}
+.navbar-brand img {
+  height: 30px; max-height: none; width: auto; display: block;
+  filter: brightness(0);   // white mark -> near-black on the light navbar
+  opacity: .88;
+}
+body.quarto-dark .navbar-brand img { filter: none; opacity: 1; }
+.navbar-nav .nav-link { font-size: 1.1rem; }
+
+.nav-footer {
+  border-top: 1px solid var(--bayes-hairline);
+  font-size: .85rem; padding-block: 1rem;
+}
+/* (0,2,0) to match Quarto's own `.nav-footer .nav-footer-left`, which a
+   single-class selector loses to. */
+.nav-footer .nav-footer-left,
+.nav-footer .nav-footer-center,
+.nav-footer .nav-footer-right { font-size: 1em; }
+
+/* On a phone the three columns are three fragments fighting over one line, and
+   raising the type made that worse rather than better. Stack them instead. */
+@media (max-width: 575.98px) {
+  .nav-footer {
+    flex-direction: column; align-items: center; gap: .45rem; text-align: center;
+  }
+  .nav-footer .nav-footer-left,
+  .nav-footer .nav-footer-center,
+  .nav-footer .nav-footer-right {
+    text-align: center; flex: 0 0 auto;
+    /* Quarto reserves a min-height on the centre column, and gives it a top
+       margin, for a row of footer buttons this site does not use. Side by side
+       neither shows; stacked, both read as stray gaps. */
+    min-height: 0; margin-top: 0;
+  }
+}
+
+/* the site never scrolls sideways; wide things scroll inside themselves */
+.bayes-scroll-x { overflow-x: auto; }
+
+/* ------------------------------------------- playground: orientation brief */
+/* Sits between the lede and the embedded tool: what to do, what you take away. */
+
+.bayes-brief {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px; background: var(--bayes-hairline);
+  border: 1px solid var(--bayes-hairline); border-radius: var(--bayes-r-md);
+  overflow: hidden; margin: 1.6rem 0 .4rem;
+}
+.bayes-brief__col { background: var(--bayes-surface); padding: .95rem 1.15rem; }
+.bayes-brief__k {
+  font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--bayes-muted);
+}
+.bayes-brief__col p,
+.bayes-brief__col ol,
+.bayes-brief__col ul {
+  font-size: .87rem; color: var(--bayes-ink-2); line-height: 1.5;
+  margin: .4rem 0 0; padding-left: 1.1rem;
+}
+.bayes-brief__col p { padding-left: 0; }
+.bayes-brief__col li + li { margin-top: .3rem; }
+.bayes-brief__col li::marker { color: var(--bayes-muted); font-variant-numeric: tabular-nums; }
+.bayes-brief__col > :first-child { margin-top: 0; }
+.bayes-brief__time { font-weight: 400; color: var(--bayes-muted); letter-spacing: .06em; }
+
+/* ============================================================================
+   Page vocabulary — Info, Assessment, Projects
+
+   The schedule taught the rest of the site three weights: a grid of equal
+   things, a numbered sequence, and one heavy block for what matters most.
+   These reuse that grammar rather than inventing a second one:
+
+     .bayes-cards / .bayes-card   a grid of equal things   (like .bayes-slots)
+     .bayes-stage                a numbered sequence      (like .bayes-wk rows)
+     .bayes-weights              proportion, drawn to scale
+     .bayes-matrix               a table you have to read, not scan
+
+   Every one of them takes --bayes-accent, so a block can be tinted to the week,
+   the era or the phase it belongs to without a new class.
+   ========================================================================= */
+
+.bayes-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+/* fixed counts, for when auto-fit would leave a widow on the last row */
+.bayes-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bayes-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.bayes-card {
+  background: var(--bayes-surface); border: 1px solid var(--bayes-hairline);
+  border-radius: var(--bayes-r-lg); padding: 1.2rem 1.3rem;
+  color: inherit; text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease;
+}
+a.bayes-card:hover { border-color: var(--bayes-accent, var(--bayes-primary)); transform: translateY(-2px); }
+/* left rule, same device the week cards use */
+.bayes-card--lead { border-left: 4px solid var(--bayes-accent, var(--bayes-primary)); }
+/* top rule, for blocks that are alternatives to each other (the two lanes) */
+.bayes-card--lane { border-top: 3px solid var(--bayes-accent, var(--bayes-primary)); }
+
+.bayes-card__label {
+  font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+.bayes-card__n {
+  font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--bayes-accent, var(--bayes-primary)); font-variant-numeric: tabular-nums;
+}
+.bayes-card h3 { font-size: 1.02rem; font-weight: 700; margin: .6rem 0 0; letter-spacing: -.015em; }
+.bayes-card p  { font-size: .87rem; color: var(--bayes-ink-3); line-height: 1.55; margin: .5rem 0 0; }
+.bayes-card ul { margin: .6rem 0 0; padding-left: 1.05rem; }
+.bayes-card li { font-size: .84rem; color: var(--bayes-ink-3); line-height: 1.55; margin-bottom: .2rem; }
+.bayes-card li::marker { color: var(--bayes-accent, var(--bayes-primary)); }
+/* A small chart at the top of a card: what the linked piece looks like.
+   Week 7's are drawn 5:2 by R/build-week07-thumbs.R. */
+.bayes-card__thumb { margin-bottom: .9rem; }
+.bayes-glyph.bayes-card__thumb img { aspect-ratio: 5 / 2; }
+/* a CTA inside a card breaks under the prose rather than flowing beside it */
+.bayes-card .bayes-cta { display: flex; width: max-content; margin-top: 1rem; font-size: .82rem; padding: .55rem .9rem; }
+/* A reading on a week page: the full reference under the card, in small type.
+   Ported from CADC's .cadc-card__cite. */
+.bayes-card__cite { margin-top: .85rem; padding-top: .7rem; border-top: 1px solid var(--bayes-hairline); }
+.bayes-card__cite p {
+  font-size: .8rem; line-height: 1.5; color: var(--bayes-muted);
+  padding-left: 1.4em; text-indent: -1.4em; margin: 0; overflow-wrap: anywhere;
+}
+.bayes-card__cite a { color: inherit; }
+/* a card with a reference and a button: the button sits at the bottom, so
+   neighbouring cards line up whatever their text length */
+/* (Quarto wraps a card's ### heading and what follows in a <section>) */
+.bayes-card:has(.bayes-card__cite),
+.bayes-card:has(.bayes-card__cite) > section { display: flex; flex-direction: column; }
+.bayes-card:has(.bayes-card__cite) > section { flex: 1 1 auto; }
+.bayes-card:has(.bayes-card__cite) p:has(> .bayes-cta) { margin-top: auto; padding-top: .9rem; margin-bottom: 0; }
+
+/* a lozenge for a one-word fact: a lane, a category, a status */
+.bayes-tag {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: .24rem .55rem; border-radius: 5px; white-space: nowrap;
+  color: var(--bayes-accent, var(--bayes-primary));
+  background: color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 11%, transparent);
+  border: 1px solid color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 30%, transparent);
+}
+/* on a card the tag is the last thing, sitting below the prose */
+.bayes-card > .bayes-tag { margin-top: .9rem; }
+
+.bayes-tag--unaided { --bayes-accent: var(--bayes-era-4); }
+.bayes-tag--ai      { --bayes-accent: var(--bayes-play); }
+
+/* --------------------------------------------------------- numbered stage */
+/* .bayes-entry is the unnumbered form; use this only where the number carries
+   information (portfolio step 2 of 4, week 6 of 8). */
+
+.bayes-stage {
+  display: grid; grid-template-columns: 2.4rem 1fr; gap: 1.2rem;
+  padding: 1.5rem 0; border-top: 1px solid var(--bayes-hairline);
+}
+.bayes-stage:first-of-type { border-top: none; padding-top: .3rem; }
+/* the body is a grid item: without this a wide code block in it widens the page on a phone */
+.bayes-stage__body { min-width: 0; }
+.bayes-stage__n {
+  font-size: 1.45rem; font-weight: 700; line-height: 1.1; letter-spacing: -.03em;
+  color: var(--bayes-accent, var(--bayes-primary)); font-variant-numeric: tabular-nums;
+}
+.bayes-stage__meta {
+  font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--bayes-muted);
+}
+.bayes-stage h3 { font-size: 1.2rem; font-weight: 700; margin: .35rem 0 0; letter-spacing: -.02em; }
+.bayes-stage p  { font-size: .9rem; color: var(--bayes-ink-3); line-height: 1.6; margin: .5rem 0 0; max-width: 62ch; }
+.bayes-stage ul { margin: .55rem 0 0; padding-left: 1.1rem; max-width: 62ch; }
+.bayes-stage li { font-size: .87rem; color: var(--bayes-ink-3); line-height: 1.6; margin-bottom: .2rem; }
+.bayes-stage .bayes-cta { margin-top: 1rem; font-size: .85rem; padding: .62rem 1rem; }
+
+/* ------------------------------------------------------------- proportion */
+/* Widths are the weights: the exam block is 40% of the bar because it is 40%
+   of the grade. Set flex-grow inline to the number you are naming. */
+
+.bayes-weights { display: flex; gap: 8px; flex-wrap: wrap; }
+.bayes-weight {
+  /* basis 0 so flex-grow alone sets the width: the block really is the weight */
+  flex: 1 1 0; min-width: 180px;
+  display: flex; flex-direction: column;
+  border-radius: var(--bayes-r-lg); padding: 1.15rem 1.25rem;
+  background: color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 8%, var(--bayes-surface));
+  border: 1px solid color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 28%, var(--bayes-surface));
+}
+.bayes-weight__pct {
+  font-size: 1.9rem; font-weight: 700; line-height: 1; letter-spacing: -.035em;
+  color: var(--bayes-accent, var(--bayes-primary)); font-variant-numeric: tabular-nums;
+}
+.bayes-weight__name { font-size: .95rem; font-weight: 700; color: var(--bayes-ink); margin-top: .55rem; }
+.bayes-weight__note { font-size: .8rem; color: var(--bayes-ink-3); line-height: 1.5; margin-top: .3rem; }
+.bayes-weight .bayes-tag { margin-top: auto; padding-top: 0; align-self: flex-start; }
+.bayes-weight__note { margin-bottom: .8rem; }
+/* as a link to its section below (the assessment page): the bar is the
+   page's table of contents */
+a.bayes-weight { color: inherit; text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+a.bayes-weight:hover { border-color: var(--bayes-accent, var(--bayes-primary)); transform: translateY(-2px); text-decoration: none; }
+
+/* ------------------------------------------------------------ assignments */
+/* One graded component and everything that belongs to it. The head is tinted
+   exactly like the component's block in .bayes-weights, so the bar above and
+   the sections below read as one set; the body hangs under a rule in the same
+   accent, so a reader always knows which assignment a detail belongs to.
+   Set --bayes-accent on .bayes-assign, the same token as its .bayes-weight. */
+
+.bayes-assign { margin: 0 0 5.4rem; scroll-margin-top: 5rem; }
+.bayes-assign__head {
+  display: grid; grid-template-columns: 6.2rem 1fr; gap: 0 1.4rem; align-items: start;
+  border-radius: var(--bayes-r-lg); padding: 1.7rem 1.8rem 1.6rem;
+  background: color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 8%, var(--bayes-surface));
+  border: 1px solid color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 28%, var(--bayes-surface));
+}
+.bayes-assign__pct {
+  font-size: 3rem; font-weight: 700; line-height: .95; letter-spacing: -.045em;
+  color: var(--bayes-accent, var(--bayes-primary)); font-variant-numeric: tabular-nums;
+}
+.bayes-assign__n {
+  font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+.bayes-assign__head h2 {
+  font-size: clamp(1.55rem, 2.8vw, 2rem); line-height: 1.08; letter-spacing: -.028em;
+  margin: .4rem 0 0; color: var(--bayes-ink);
+}
+.bayes-assign__tag {
+  font-family: "Newsreader", Georgia, serif; font-style: italic;
+  font-size: 1.12rem; color: var(--bayes-ink-2); margin-top: .35rem;
+}
+.bayes-assign__when { font-size: .86rem; color: var(--bayes-ink-3); margin-top: .75rem; }
+
+.bayes-assign__body {
+  margin: 2.2rem 0 0 1.1rem; padding-left: 1.9rem;
+  border-left: 2px solid color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 40%, var(--bayes-surface));
+}
+.bayes-assign__body > p,
+.bayes-assign__intro p { font-size: 1.02rem; line-height: 1.6; color: var(--bayes-ink-2); max-width: 66ch; }
+.bayes-assign__body .bayes-block { margin: 0 0 2.8rem; }
+.bayes-assign__body .bayes-block:last-child { margin-bottom: 0; }
+.bayes-assign__intro { margin-bottom: 2.8rem; }
+/* the sub-sections take the assignment's accent, so they read as its parts */
+.bayes-assign__body .bayes-section-label { color: var(--bayes-accent, var(--bayes-primary)); margin-bottom: 1.1rem; }
+
+@media (max-width: 760px) {
+  .bayes-assign__head { grid-template-columns: 1fr; gap: .7rem; padding: 1.35rem 1.25rem; }
+  .bayes-assign__pct { font-size: 2.4rem; }
+  .bayes-assign__body { margin-left: .3rem; padding-left: 1.05rem; }
+}
+
+/* ------------------------------------------------------------------ tables */
+/* A wrapper around an ordinary markdown table, so the content stays markdown
+   and stays editable. Wide tables scroll inside themselves. */
+
+.bayes-matrix { overflow-x: auto; margin: 0; }
+.bayes-matrix > table {
+  width: 100%; border-collapse: collapse; font-size: .86rem; margin: 0;
+}
+.bayes-matrix th {
+  text-align: left; vertical-align: bottom;
+  font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--bayes-muted); padding: 0 .9rem .6rem; border-bottom: 1px solid var(--bayes-border);
+}
+.bayes-matrix td {
+  padding: .85rem .9rem; border-top: 1px solid var(--bayes-hairline);
+  color: var(--bayes-ink-3); line-height: 1.55; vertical-align: top;
+}
+.bayes-matrix td:first-child { color: var(--bayes-ink); font-weight: 600; }
+.bayes-matrix tbody tr:first-child td { border-top: none; }
+/* a markdown table arrives as Bootstrap's .table with a colgroup of equal
+   widths; drop both so the content decides */
+.bayes-matrix th, .bayes-matrix td { border-bottom: 0; }
+.bayes-matrix col { width: auto !important; }
+/* rubrics end in a weight column that should never wrap */
+.bayes-matrix--rubric th:last-child,
+.bayes-matrix--rubric td:last-child { white-space: nowrap; text-align: right; width: 1%; }
+/* a full rubric: the criterion, then one column per level. Too wide to squeeze
+   onto a phone, so it keeps a minimum width and scrolls inside its own box */
+.bayes-matrix--levels > table { min-width: 760px; table-layout: fixed; }
+.bayes-matrix--levels th:first-child, .bayes-matrix--levels td:first-child { width: 19%; }
+.bayes-matrix--levels td { font-size: .8rem; }
+.bayes-matrix--levels td:first-child { font-size: .84rem; }
+/* the row that is not a disclosure question but a misconduct one */
+.bayes-matrix tr.is-out td { background: color-mix(in oklab, var(--bayes-era-5) 7%, transparent); }
+.bayes-matrix tr.is-out td:first-child { color: var(--bayes-era-5); }
+
+/* lists inside a note, for house rules and the like */
+.bayes-note ul { margin: .5rem 0 0; padding-left: 1.05rem; }
+.bayes-note li { font-size: .85rem; color: var(--bayes-ink-2); line-height: 1.6; margin-bottom: .15rem; }
+.bayes-note li::marker { color: var(--bayes-accent, var(--bayes-primary)); }
+
+/* two columns for a list that is a set, not a sequence */
+.bayes-cols { columns: 2; column-gap: 2.6rem; margin: 0; }
+.bayes-cols li { break-inside: avoid; font-size: .9rem; color: var(--bayes-ink-3); line-height: 1.6; margin-bottom: .45rem; }
+
+@media (max-width: 760px) {
+  .bayes-cards--3, .bayes-cards--2 { grid-template-columns: 1fr; }
+  .bayes-cols { columns: 1; }
+  .bayes-stage { grid-template-columns: 1.9rem 1fr; gap: .9rem; }
+}
+
+/* Written as a fenced div, a label's text arrives wrapped in a <p>, and the
+   surrounding block's own `p` rule would otherwise beat the label's type.
+   Hand the paragraph back to its container. */
+.bayes-note__label > p,
+.bayes-card__label > p,
+.bayes-lecture__meta > p,
+.bayes-play-band__time > p,
+.bayes-stage__meta > p,
+.bayes-stage__n > p,
+.bayes-entry__meta > p,
+.bayes-section-label > p,
+.bayes-assign__pct > p,
+.bayes-assign__n > p,
+.bayes-assign__tag > p,
+.bayes-assign__when > p,
+.bayes-eyebrow > p {
+  margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit;
+}
+
+/* Pandoc turns a fenced div containing a heading into a <section>, so the
+   heading lands as the card's first child and its top margin doubles the
+   padding. */
+.bayes-card > h3:first-child { margin-top: 0; }
+
+/* ============================================================================
+   Week pages — four strands, four shapes
+
+   A week page answers one question: what is on this week, and what am I meant
+   to do with each part of it. A flat list of identical rows cannot answer that,
+   so each strand keeps its own shape on every week page:
+
+     .bayes-lecture        the one lecture  — a filled block in the week's era colour
+     .bayes-cards + --lead the two labs     — outlined cards, ruled in VU blue
+     .bayes-play-band      the playground   — the dark band it is everywhere else
+     .bayes-stage          the portfolio    — a numbered step, in the portfolio red
+
+   Weight descends in that order, which is also the order of obligation: the
+   lecture is where the week starts, the labs are where you work, the playground
+   is optional, and the portfolio step is the thing with a deadline on it.
+   The call to action stays VU blue throughout — the era tints the block, never
+   the button, so "blue means you can click it" survives all five eras.
+   ========================================================================= */
+
+.bayes-lecture {
+  border-radius: var(--bayes-r-xl);
+  border: 1px solid color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 26%, var(--bayes-surface));
+  background: color-mix(in oklab, var(--bayes-accent, var(--bayes-primary)) 8%, var(--bayes-surface));
+  padding: 1.8rem 2rem 2rem;
+}
+.bayes-lecture__meta {
+  font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+.bayes-lecture h2 {
+  font-size: 1.55rem; font-weight: 700; letter-spacing: -.025em;
+  margin: .5rem 0 0;
+}
+.bayes-lecture p {
+  font-size: .95rem; color: var(--bayes-ink-2); line-height: 1.6;
+  margin: .7rem 0 0; max-width: 66ch;
+}
+.bayes-lecture .bayes-cta { margin-top: 1.4rem; font-size: .88rem; padding: .68rem 1.1rem; }
+
+/* a lab card is a .bayes-card; the lock chip sits on its own line inside one */
+.bayes-card .bayes-locked { margin-left: 0; margin-top: .1rem; }
+
+/* "this page is not up yet" — said once, the same way, wherever it is true */
+.bayes-soon {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .75rem; color: var(--bayes-faint); margin-top: 1rem;
+}
+
+/* ------------------------------------------------- playground, on a week page */
+/* The home page band names the playground once. A week page names that week's
+   tools, so the band has to hold several — and stays dark, because being
+   visibly not-a-lecture and not-a-lab is the whole point of it. */
+
+.bayes-play-band--week { display: block; }
+.bayes-play-band--week h3 { margin: .55rem 0 0; }
+.bayes-play-band__tools {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px; margin-top: 1.4rem;
+}
+.bayes-play-band__tool {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: var(--bayes-r-lg); padding: 1.05rem 1.15rem;
+  transition: border-color .15s ease, background .15s ease;
+}
+.bayes-play-band__tool:hover {
+  border-color: var(--bayes-play-lift); background: rgba(255, 255, 255, .09);
+}
+.bayes-play-band__tool h4 { font-size: .95rem; font-weight: 700; margin: 0; color: #f2f0ea; }
+.bayes-play-band__tool p { font-size: .8rem; color: #a0b3b5; line-height: 1.5; margin: .45rem 0 0; }
+.bayes-play-band__tool .go { display: inline-block; margin-top: .4rem; font-weight: 500; }
+.bayes-play-band__time {
+  font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--bayes-play-lift);
+}
+
+@media (max-width: 760px) {
+  .bayes-lecture { padding: 1.4rem 1.3rem 1.6rem; }
+  .bayes-play-band--week { padding: 1.5rem 1.3rem; }
+}
+
+/* ============================================================================
+   FIELD GUIDE — the decision tree page ({{< chooser >}}, assets/chooser.js)
+
+   Shaped like data-to-viz.com's tree on purpose, because that shape works:
+   pick the kind of data, follow the branches down, and the leaves are the
+   forms that can carry it. Two departures. The leaves are real ggplot output
+   rather than icons, like every other glyph on this site. And each form opens
+   onto what it CLAIMS, not only what it is called.
+
+   Without the script every section and every form is on the page, and the
+   leaves are anchor links. The .bayes-ch--js class is what turns sections
+   into tabs; nothing below hides content unless that class is present.
+   ========================================================================= */
+
+.bayes-ch__tabs {
+  display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.6rem 0 1.8rem;
+}
+.bayes-ch__tabs .bayes-chip {
+  text-decoration: none; display: inline-flex; align-items: baseline; gap: .45rem;
+  font-size: .86rem; padding: .44rem 1rem;
+}
+.bayes-ch__wk {
+  font-size: .64rem; letter-spacing: .07em; text-transform: uppercase; opacity: .72;
+}
+
+.bayes-ch__panel { margin: 0 0 3.4rem; }
+.bayes-ch__head  { font-size: 1.35rem; margin: 0 0 .35rem; border: 0; }
+.bayes-ch__headwk {
+  font-size: .7rem; font-weight: 500; color: var(--bayes-faint);
+  letter-spacing: .07em; text-transform: uppercase; margin-left: .4rem;
+}
+.bayes-ch__lede { color: var(--bayes-ink-3); max-width: 46rem; margin: 0 0 .6rem; }
+
+/* With the script, the tab is the heading. Keep it for screen readers. */
+.bayes-ch--js .bayes-ch__head {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+
+/* "Think twice" is a caution, not a mistake, so it does not borrow
+   --bayes-bad (reserved for .bayes-badexample). A pale peach instead: the one
+   second note on a petrol page, quiet enough to sit beside the thumbnails. */
+.bayes-ch {
+  --bayes-ch-caution:      #8f5530;   /* 5:1 on the tint below */
+  --bayes-ch-caution-bg:   #fbecdf;
+  --bayes-ch-caution-line: #efcdb1;
+}
+body.quarto-dark .bayes-ch {
+  --bayes-ch-caution:      #f2cbab;
+  --bayes-ch-caution-bg:   rgba(242, 203, 171, .12);
+  --bayes-ch-caution-line: rgba(242, 203, 171, .36);
+}
+
+.bayes-ch__scroll { padding: .4rem 0 1rem; }
+
+/* ---- the tree ---------------------------------------------------------------
+   Connectors are borders on pseudo-elements: each branch draws the half of the
+   horizontal rule above it that points at its siblings, and a vertical stem
+   drops from every node to the row below.
+
+   IT ALWAYS FITS ITS BOX. Every branch is as wide as its share of the leaf
+   columns below it — flex-grow, written inline by the shortcode — and nothing
+   has a minimum width, so on a narrower page the leaves shrink rather than
+   push the page sideways. At 1120px and below, where the widest tree's seven
+   columns would get narrower than a node, it becomes an indented list.
+
+   Every node is the same box, 7.5rem by two lines, whatever its label and
+   however wide its branch, so rows line up and no label sits in a bigger box
+   than its neighbour. That box is why chooser.yml keeps labels under about 28
+   characters and a tab to seven columns. Every leaf card is the same height
+   too (room for a two-line name; the caution flag is a badge on the corner,
+   not a third line). */
+
+.bayes-tree {
+  list-style: none; margin: 0; padding: 22px 0 0; width: 100%;
+  display: flex; justify-content: center; position: relative;
+}
+.bayes-tree::before {             /* the stem down from the node above */
+  content: ""; position: absolute; top: 0; left: 50%; height: 22px;
+  border-left: 1.5px solid var(--bayes-border);
+}
+/* The tab is the root, so the first row of nodes stands free: no stem above
+   it and no rule joining it. */
+.bayes-ch__scroll > .bayes-tree { padding-top: 0; }
+.bayes-ch__scroll > .bayes-tree::before,
+.bayes-ch__scroll > .bayes-tree > .bayes-tree__branch::before,
+.bayes-ch__scroll > .bayes-tree > .bayes-tree__branch::after { display: none; }
+.bayes-ch__scroll > .bayes-tree > .bayes-tree__branch { padding-top: 0; }
+
+.bayes-tree__branch {
+  position: relative; padding: 22px 6px 0;
+  flex: 1 1 0; min-width: 0;      /* flex-grow comes inline, per branch */
+  display: flex; flex-direction: column; align-items: center;
+}
+.bayes-tree__branch::before,
+.bayes-tree__branch::after {
+  content: ""; position: absolute; top: 0; width: 50%; height: 22px;
+  border-top: 1.5px solid var(--bayes-border);
+}
+.bayes-tree__branch::before { right: 50%; }
+.bayes-tree__branch::after  { left: 50%; border-left: 1.5px solid var(--bayes-border); }
+.bayes-tree__branch:first-child::before,
+.bayes-tree__branch:last-child::after  { border-top: 0; }
+.bayes-tree__branch:last-child::before {
+  border-right: 1.5px solid var(--bayes-border); border-radius: 0 9px 0 0;
+}
+.bayes-tree__branch:first-child::after { border-radius: 9px 0 0 0; }
+.bayes-tree__branch:only-child::before { display: none; }
+.bayes-tree__branch:only-child::after  { border-top: 0; border-radius: 0; }
+
+.bayes-tree__node {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  width: 7.5rem; max-width: 100%;
+  height: 3rem;                   /* two lines, fixed: every node the same box */
+  font-size: .76rem; font-weight: 600; line-height: 1.3; text-align: center;
+  color: var(--bayes-ink-2); background: var(--bayes-strip);
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+  padding: .3rem .55rem;
+}
+
+/* the forms under a node hang in a column, joined by a short stem each */
+.bayes-tree__forms {
+  list-style: none; margin: 0; padding: 18px 0 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.bayes-tree__forms > li { position: relative; width: 100%; max-width: 156px; }
+.bayes-tree__forms > li::before {
+  content: ""; position: absolute; left: 50%; top: -16px; height: 16px;
+  border-left: 1.5px solid var(--bayes-border);
+}
+.bayes-tree__forms > li:first-child::before { top: -18px; height: 18px; }
+
+.bayes-leaf {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  width: 100%; text-decoration: none; color: inherit; text-align: center;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-border);
+  border-radius: var(--bayes-r-md); padding: .45rem .45rem .5rem;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.bayes-leaf .bayes-glyph { width: 100%; }
+.bayes-leaf:hover {
+  border-color: var(--bayes-primary); transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(9, 39, 35, .08);
+}
+.bayes-leaf:focus-visible { outline: 2px solid var(--bayes-primary); outline-offset: 2px; }
+.bayes-leaf__name {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(2 * 1.25em); margin-top: .3rem;
+  font-size: .76rem; font-weight: 600; line-height: 1.25; color: var(--bayes-ink);
+}
+.bayes-leaf:hover .bayes-leaf__name { color: var(--bayes-primary); }
+
+.bayes-leaf__flag, .bayes-form__flag {
+  font-size: .58rem; font-weight: 700; letter-spacing: .08em; line-height: 1;
+  text-transform: uppercase; white-space: nowrap;
+  color: var(--bayes-ch-caution); background: var(--bayes-ch-caution-bg);
+  border: 1px solid var(--bayes-ch-caution-line); border-radius: 999px;
+  padding: .28rem .5rem;
+}
+.bayes-leaf__flag { position: absolute; z-index: 1; top: -.6rem; right: .4rem; }
+body.quarto-dark .bayes-leaf__flag { background: var(--bayes-surface); }
+.bayes-leaf--caution { border-style: dashed; border-color: var(--bayes-ch-caution-line); }
+.bayes-leaf--caution:hover { border-style: solid; }
+
+/* ---- every form, in full --------------------------------------------------
+   Read top to bottom: what it is and what it claims; the chart, beside when to
+   use it and what to watch for; then the code that drew that chart. */
+
+.bayes-forms { margin-top: 1rem; }
+.bayes-forms__head { font-size: 1.35rem; margin: 0 0 .4rem; border: 0; }
+
+.bayes-form { padding: 1.8rem 0; border-top: 1px solid var(--bayes-hairline); }
+.bayes-form__head { max-width: 46rem; margin: 0 0 1.1rem; }
+.bayes-form__kicker {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem;
+  font-size: .7rem; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--bayes-muted); margin: 0 0 .4rem;
+}
+.bayes-form__kicker a { color: inherit; text-decoration-color: var(--bayes-border); }
+.bayes-form__kicker a:hover { color: var(--bayes-primary); }
+.bayes-form__name { font-size: 1.35rem; margin: 0 0 .45rem; border: 0; }
+.bayes-form__claim { font-size: 1.02rem; font-weight: 500; color: var(--bayes-ink); margin: 0; }
+
+.bayes-form__main {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.2rem 1.6rem; align-items: start; margin: 0 0 1.3rem;
+}
+.bayes-form__glyph .bayes-glyph {
+  background: var(--bayes-surface); border: 1px solid var(--bayes-hairline);
+  border-radius: var(--bayes-r-md); padding: .6rem .7rem .4rem;
+}
+.bayes-form__dl { display: flex; flex-direction: column; gap: .9rem; font-size: .9rem; margin: 0; }
+.bayes-form__dl > div {
+  border-left: 2px solid var(--bayes-primary); padding: .1rem 0 .1rem .85rem;
+}
+.bayes-form__dl dt,
+.bayes-form__codehead,
+.bayes-form__links span {
+  font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--bayes-muted);
+}
+.bayes-form__dl dt { margin: 0 0 .25rem; }
+.bayes-form__dl dd { margin: 0; color: var(--bayes-ink-2); line-height: 1.5; }
+.bayes-form__dl > .bayes-form__watch { border-left-color: var(--bayes-border); }
+.bayes-form--caution .bayes-form__dl > .bayes-form__watch {
+  border-left: 0; border-radius: var(--bayes-r-md); padding: .6rem .8rem;
+  background: var(--bayes-ch-caution-bg); border: 1px solid var(--bayes-ch-caution-line);
+}
+.bayes-form--caution .bayes-form__watch dt { color: var(--bayes-ch-caution); }
+
+.bayes-form__codehead { margin: 0 0 .4rem; }
+.bayes-form div.sourceCode { margin: 0 0 1rem; }
+.bayes-form__links { font-size: .84rem; margin: 0; }
+.bayes-form__links span { margin-right: .4rem; }
+.bayes-form__missing { color: var(--bayes-bad); font-size: .85rem; }
+
+/* ---- the popup ------------------------------------------------------------ */
+
+.bayes-ch__dialog {
+  width: min(1000px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+  padding: 0; border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+  background: var(--bayes-paper); color: var(--bayes-ink);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .28); overflow: hidden;
+}
+.bayes-ch__dialog[open] { display: flex; flex-direction: column; }
+.bayes-ch__dialog::backdrop { background: rgba(8, 22, 20, .55); }
+.bayes-ch__dialogbody { overflow: auto; padding: 1.6rem 1.8rem 1.2rem; }
+.bayes-ch__dialog .bayes-form { border-top: 0; padding: 0; }
+.bayes-ch__dialog .bayes-form__head { padding-right: 2.6rem; }
+.bayes-ch__close {
+  position: absolute; top: .8rem; right: .85rem; z-index: 2;
+  display: grid; place-items: center; width: 2.3rem; height: 2.3rem;
+  border: 1px solid var(--bayes-border); border-radius: 999px; cursor: pointer;
+  background: var(--bayes-surface); color: var(--bayes-ink-3);
+}
+.bayes-ch__close:hover { color: var(--bayes-primary); border-color: var(--bayes-primary); }
+.bayes-ch__close:focus-visible,
+.bayes-ch__step button:focus-visible { outline: 2px solid var(--bayes-primary); outline-offset: 2px; }
+/* The page renders with the first tab on. Arriving on another tab by a link
+   should not animate the first one out, so transitions wait for the script. */
+.bayes-ch:not(.bayes-ch--ready) .bayes-ch__tabs .bayes-chip { transition: none; }
+.bayes-ch__step {
+  display: flex; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid var(--bayes-hairline); background: var(--bayes-surface);
+  padding: .6rem 1.2rem;
+}
+.bayes-ch__step button {
+  font: inherit; font-size: .8rem; cursor: pointer; background: none;
+  border: 0; color: var(--bayes-ink-3); padding: .3rem .2rem;
+}
+.bayes-ch__step button:hover { color: var(--bayes-primary); }
+.bayes-ch__next { margin-left: auto; }
+
+/* ---- narrow screens: the tree becomes an indented list ------------------- */
+
+@media (max-width: 1120px) {
+  .bayes-tree { display: block; padding: 0; }
+  .bayes-tree::before,
+  .bayes-tree__branch::before, .bayes-tree__branch::after,
+  .bayes-tree__forms > li::before { display: none; }
+  .bayes-tree__branch {
+    display: block; padding: .7rem 0 0 .9rem; margin-left: .35rem;
+    border-left: 1.5px solid var(--bayes-border);
+  }
+  .bayes-ch__scroll > .bayes-tree > .bayes-tree__branch { margin-left: 0; padding-top: .7rem; }
+  .bayes-ch__scroll > .bayes-tree > .bayes-tree__branch:first-child { padding-top: 0; }
+  .bayes-tree__node {
+    display: inline-flex; width: auto; max-width: none; height: auto;
+    text-align: left; justify-content: flex-start;
+  }
+  .bayes-tree__forms {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: .9rem .6rem; padding: .8rem 0 .2rem;
+  }
+  .bayes-tree__forms > li { max-width: 180px; }
+}
+@media (max-width: 760px) {
+  .bayes-form__main { grid-template-columns: 1fr; }
+  .bayes-ch__dialogbody { padding: 1.3rem 1.1rem .9rem; }
+}

@@ -1,0 +1,1088 @@
+---
+pagetitle: "Session 3 · Inference and prior beliefs"
+# Format defaults come from slides/_metadata.yml
+# NOTE: nothing may go above the first `##`.
+---
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="3" hidden></span>
+```
+
+::: {.bayes-label}
+Session 3 · Introduction to Bayesian Statistics
+:::
+
+::: {.bayes-title}
+Inference and\
+prior beliefs
+:::
+
+::: {.bayes-take}
+HDIs, ROPEs, percentages · Subjective beliefs and knowledge cumulation
+:::
+
+```{=html}
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(brms)
+library(tidybayes)
+library(insight)
+library(bayestestR)
+library(see)
+library(bayesplot)
+
+# The running example: norm perceptions and disclosure behaviour, n = 100.
+d <- load_norms()
+m_bay <- fit_m_bay(d)
+draws <- as_draws_df(m_bay)
+m_freq <- lm(behavior_std ~ perceptions_std, data = d[1:100, ])
+
+# Posterior predictive checks: observed data in orange, replicated data in the
+# colour of the posterior.
+color_scheme_set(c("#7bbfc7", "#7bbfc7", "#00757f", "#00757f",
+                   bayes_lik(), bayes_lik()))
+
+bayesplot_theme_set(theme_bayes(base_size = 13, grid = "none"))
+
+# Tints of the posterior colour for areas inside and outside an interval.
+post_dark <- bayes_accent()
+post_light <- "#9dd1d7"
+
+# Numbers with a fixed number of digits, and "[low, high]".
+num <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+interval <- function(low, high) paste0("[", num(low), ", ", num(high), "]")
+```
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="3" hidden></span>
+```
+
+::: {.bayes-label}
+Session 3 · Part 1
+:::
+
+::: {.bayes-title}
+HDIs, ROPEs,\
+percentages
+:::
+
+::: {.bayes-take}
+Drawing inferences from the posterior
+:::
+
+## Three questions to a posterior {background-color="#faf8f4"}
+
+::: {.bayes-terms .bayes-terms--big}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Which values are most plausible?
+:::
+
+$$\textcolor{#00757f}{\text{HDI}}$$
+
+Highest density interval: the 95% most credible values
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Is the effect large enough to matter?
+:::
+
+$$\textcolor{#00757f}{\text{ROPE}}$$
+
+Region of practical equivalence: values too small to care about
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Is the effect positive or negative?
+:::
+
+$$\textcolor{#00757f}{\text{pd}}$$
+
+Probability of direction: the share of the posterior on one side of zero
+:::
+
+:::
+
+::: {.bayes-take}
+All three summarize the same posterior distribution. This is the *estimation approach*. The alternative, *model comparison* with Bayes factors, follows at the end of this part.
+:::
+
+## Highest density interval (HDI) {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+- The 95% HDI contains the 95% most credible parameter values: every value inside has a higher density than any value outside
+- We can read it directly: given the data and the prior, the parameter lies in this interval with a probability of 95%
+- It also tells us which values we may reject. This can be zero, but just as well any other value
+:::
+
+::: {.column width="54%"}
+```{r}
+#| echo: false
+#| fig-width: 5.8
+#| fig-height: 4
+#| fig-alt: "Histogram of the posterior draws of the slope. The bars inside the 95% highest density interval are dark petrol, the bars outside are light. The mode is marked."
+# The interval of bayestestR, so that it matches the output on the next slides.
+slope_hdi <- as_tibble(bayestestR::hdi(draws$b_perceptions_std, ci = .95)) %>%
+  transmute(ymin = CI_low, ymax = CI_high, y = mode_hdi(draws$b_perceptions_std)$y)
+bars <- draws %>%
+  mutate(bin = floor(b_perceptions_std / .02) * .02 + .01) %>%
+  count(bin) %>%
+  mutate(inside = bin >= slope_hdi$ymin & bin <= slope_hdi$ymax)
+top <- max(bars$n)
+
+ggplot(bars, aes(x = bin, y = n, fill = inside)) +
+  geom_col(width = .018) +
+  annotate("segment", x = slope_hdi$ymin, xend = slope_hdi$ymax, y = -top * .05, yend = -top * .05,
+           colour = post_dark, linewidth = 1.6) +
+  annotate("text", x = (slope_hdi$ymin + slope_hdi$ymax) / 2, y = -top * .12, size = 4.4, fontface = "bold",
+           label = paste("95% HDI", interval(slope_hdi$ymin, slope_hdi$ymax)), colour = post_dark) +
+  annotate("segment", x = slope_hdi$y, xend = slope_hdi$y, y = 0, yend = top * 1.06, linetype = "22",
+           colour = bayes_light$ink_2) +
+  annotate("text", x = slope_hdi$y, y = top * 1.12, size = 4, colour = bayes_light$ink_2,
+           label = paste("Mode", num(slope_hdi$y))) +
+  scale_fill_manual(values = c(`TRUE` = post_dark, `FALSE` = post_light), guide = "none") +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = expression(beta[1]~(slope))) +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+## The HDI works for every shape {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 3.6
+#| fig-alt: "Three distributions with their 95% highest density interval shaded: a symmetric, a skewed and a bimodal one. The interval of the bimodal distribution consists of two separate parts."
+shapes <- bind_rows(
+  tibble(shape = "Symmetric", x = seq(-3.5, 3.5, length.out = 1001), d = dnorm(x)),
+  tibble(shape = "Skewed", x = seq(.3, 1, length.out = 1001), d = dbeta(x, 15, 4)),
+  tibble(shape = "Two peaks", x = seq(-.5, 6.75, length.out = 1001),
+         d = .6 * dnorm(x, 1.5, .5) + .4 * dnorm(x, 4.75, .5))) %>%
+  mutate(shape = fct_inorder(shape)) %>%
+  group_by(shape) %>%
+  # The HDI on a grid: add the points with the highest density until they hold 95%.
+  arrange(desc(d), .by_group = TRUE) %>%
+  mutate(inside = cumsum(d) / sum(d) <= .95) %>%
+  arrange(x, .by_group = TRUE) %>%
+  mutate(part = consecutive_id(inside), d = d / max(d)) %>%
+  ungroup()
+hdi_parts <- shapes %>%
+  filter(inside) %>%
+  group_by(shape, part) %>%
+  summarize(low = min(x), high = max(x), .groups = "drop")
+
+ggplot(shapes, aes(x, d)) +
+  geom_area(fill = post_light) +
+  geom_area(data = filter(shapes, inside), aes(group = part), fill = post_dark) +
+  geom_segment(data = hdi_parts, aes(x = low, xend = high, y = -.05, yend = -.05),
+               colour = post_dark, linewidth = 1.6) +
+  facet_wrap(~ shape, scales = "free_x") +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = NULL) +
+  theme_bayes(base_size = 14, grid = "none") +
+  theme(panel.spacing = unit(2, "lines"))
+```
+
+::: {.bayes-take}
+An HDI makes no assumption about the shape of the posterior. It can be asymmetric, and with two peaks it can even consist of two parts.
+:::
+
+## Computing HDIs with `bayestestR` {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: true
+library(insight)
+library(bayestestR)
+
+# Get posterior distributions
+posteriors <- get_parameters(m_bay)
+head(posteriors)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: true
+# Get HDIs of different widths
+hdis <- bayestestR::hdi(posteriors$b_perceptions_std,
+                        ci = c(.75, .90, .95, .99))
+hdis
+```
+:::
+:::
+
+## Plotting HDIs with `bayestestR` {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| label: hdi-plot
+#| echo: true
+#| eval: false
+library(see)
+library(tidybayes)
+
+# From dark (most credible) to light
+petrol <- c("#00757f", "#3899a4", "#7bbfc7",
+            "#b5dde1", "#dff0f2")
+
+plot(hdis) +
+  geom_vline(
+    xintercept = mode_hdi(posteriors$b_perceptions_std)$y,
+    color = "white", linewidth = 1.2) +
+  scale_fill_manual(values = petrol) +
+  labs(subtitle = "White line: mode of the posterior")
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| ref.label: hdi-plot
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "Density of the posterior draws of the slope. Nested bands in shades of petrol show the 75%, 90%, 95% and 99% highest density intervals; a vertical line marks the mode."
+```
+:::
+:::
+
+## Region of practical equivalence (ROPE) {background-color="#faf8f4"}
+
+::: {.bayes-wide}
+- A small range of values that are "practically equivalent" to the null value (Kruschke, 2015, p. 336)
+:::
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.6
+#| fig-alt: "Three posterior distributions with their 95% interval and a grey region of practical equivalence from -0.1 to 0.1. In the first, the interval lies outside the region. In the second, it lies completely inside. In the third, the two overlap."
+cases <- tibble(case = fct_inorder(c("outside", "inside", "overlap")),
+                m = c(.40, .01, .15), s = c(.10, .035, .08))
+curves <- cases %>%
+  crossing(x = seq(-.3, .8, by = .001)) %>%
+  mutate(d = dnorm(x, m, s) / dnorm(0, 0, s))
+
+ggplot(curves, aes(x, d)) +
+  annotate("rect", xmin = -.1, xmax = .1, ymin = -Inf, ymax = Inf, fill = bayes_light$muted, alpha = .22) +
+  geom_vline(xintercept = 0, linetype = "22", colour = bayes_light$muted) +
+  geom_area(fill = post_light) +
+  geom_area(data = filter(curves, abs(x - m) <= qnorm(.975) * s), fill = post_dark) +
+  geom_segment(data = cases, aes(x = m - qnorm(.975) * s, xend = m + qnorm(.975) * s, y = -.05, yend = -.05),
+               colour = post_dark, linewidth = 1.6) +
+  geom_text(data = cases, aes(x = 0, y = 1.13), label = "ROPE", size = 3.6, fontface = "bold",
+            family = bayes_font(), colour = bayes_light$ink_3) +
+  facet_wrap(~ case) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = NULL) +
+  theme_bayes(base_size = 13, grid = "none") +
+  theme(strip.text = element_blank(), panel.spacing = unit(2, "lines"))
+```
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+HDI outside the ROPE
+:::
+
+**Reject** the null value
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+HDI inside the ROPE
+:::
+
+**Accept** the null value for practical purposes
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+HDI and ROPE overlap
+:::
+
+**Undecided**: we need more data
+:::
+
+:::
+
+::: {.bayes-take}
+This rule can also support the null value. Justify the limits of the ROPE before looking at the result.
+:::
+
+## Computing ROPEs with `bayestestR` {background-color="#faf8f4"}
+
+```{r}
+#| echo: true
+library(bayestestR)
+describe_posterior(m_bay,
+                   test = c("ROPE"),
+                   rope_range = c(-.25, .25))
+```
+
+::: {.bayes-take}
+`% in ROPE` is the share of the 95% interval that lies inside the ROPE. For the slope it is small, but not zero.
+:::
+
+## Plotting ROPEs with `bayestestR` {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+```{r}
+#| label: rope-plot
+#| echo: true
+#| eval: false
+ropes <- rope(posteriors$b_perceptions_std,
+              range = c(-.25, .25),
+              ci = .95)
+plot(ropes, color_rope = "grey40",
+     alpha_rope = .25) +
+  xlim(-.5, .8) +
+  geom_vline(xintercept = 0,
+             linetype = "dotted") +
+  scale_fill_manual(values = petrol[c(1, 4)]) +
+  labs(fill = "HDI")
+```
+:::
+
+::: {.column width="54%"}
+```{r}
+#| ref.label: rope-plot
+#| echo: false
+#| fig-width: 5.6
+#| fig-height: 4
+#| fig-alt: "Posterior density of the slope with the region of practical equivalence from -0.25 to 0.25 shaded. Only a small part of the posterior lies inside the region."
+```
+:::
+:::
+
+::: {.bayes-take}
+With this rather wide ROPE of ±0.25, HDI and ROPE overlap: we remain undecided. With ±0.10, we would reject the null value.
+:::
+
+## Probability of direction (pd) {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\textcolor{#00757f}{pd} = \frac{\text{number of draws on the larger side of 0}}{\text{number of all draws}} = \frac{`r sum(draws$b_perceptions_std > 0)`}{`r nrow(draws)`} = `r num(100 * mean(draws$b_perceptions_std > 0), 0)`\%$$
+:::
+
+::: {.columns}
+::: {.column width="48%"}
+- How certain are we that an effect is positive (or negative), no matter how large it is?
+- The pd lies between 50% (no idea which direction) and 100% (all draws on one side)
+- It says nothing about the size of an effect. For that, we need the HDI and the ROPE
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: true
+# By hand
+mean(posteriors$b_perceptions_std > 0) * 100
+
+# With bayestestR
+p_direction(posteriors$b_perceptions_std)
+```
+:::
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/posterior-summaries/index.html"
+          title="Interactive explainer: change the width of the HDI and the limits of the ROPE and see how the summaries of a posterior distribution change"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## From pd to the p-value {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$p_{\text{two-sided}} \approx 2 \times (1 - \textcolor{#00757f}{pd})$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+pd = 95%
+:::
+
+$$p \approx .10$$
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+pd = 97.5%
+:::
+
+$$p \approx .05$$
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+pd = 99.5%
+:::
+
+$$p \approx .01$$
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+pd = 99.95%
+:::
+
+$$p \approx .001$$
+:::
+
+:::
+
+::: {.columns}
+::: {.column width="52%"}
+- With flat or very wide priors, the two carry nearly the same information (Makowski et al., 2019)
+- This helps readers who are used to p-values, but the pd is easier to interpret: it is the probability that the effect has this direction
+:::
+
+::: {.column width="48%"}
+```{r}
+#| echo: true
+pd_to_p(.975)
+```
+
+::: {.bayes-aside}
+In our example, the pd is 100% because none of the `r format(nrow(draws), big.mark = ",")` draws is below zero. The regression with `lm()` gives *p* = `r num(summary(m_freq)$coef[2, 4], 4)`.
+:::
+:::
+:::
+
+## Reporting the result {background-color="#faf8f4"}
+
+```{r}
+#| include: false
+slope <- posteriors$b_perceptions_std
+r_hdi <- bayestestR::hdi(slope, ci = .95)
+r_rope <- bayestestR::rope(slope, range = c(-.1, .1), ci = .95)
+```
+
+::: {.bayes-eq}
+Norm perceptions predicted disclosure positively, $\beta$ = `r num(median(slope))`, 95% HDI `r interval(r_hdi$CI_low, r_hdi$CI_high)`, pd = `r num(100 * mean(slope > 0), 0)`%. Of the HDI, `r num(100 * r_rope$ROPE_Percentage, 0)`% fell into the region of practical equivalence, [-0.10, 0.10], so we reject the null value.
+:::
+
+::: {.bayes-terms .bayes-terms--compact}
+::: {.bayes-term .is-prior}
+::: {.bayes-term__label}
+Before
+:::
+
+The priors, the limits of the ROPE, and the reasons for both
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Result
+:::
+
+Median (or mode) and HDI, then pd and ROPE if you need them
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Diagnostics
+:::
+
+R-hat, effective sample size and a posterior predictive check
+:::
+
+:::
+
+## Posterior predictive checks {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="48%"}
+- "Simulating replicated data under the fitted model and then comparing these to the observed data" (Gelman & Hill, 2007, p. 158)
+- If the model describes the data well, the simulated data ($y_{rep}$) look like the observed data ($y$)
+
+```{r}
+#| label: pp
+#| echo: true
+#| eval: false
+library(bayesplot)
+pp_check(m_bay,
+         ndraws = 100)
+```
+:::
+
+::: {.column width="52%"}
+```{r}
+#| ref.label: pp
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.6
+#| fig-alt: "One hundred petrol densities of data simulated from the model, all with one peak, and the orange density of the observed outcome, which has two peaks."
+```
+:::
+:::
+
+::: {.bayes-take}
+Our model expects one peak, but the data have two. The slope can still be useful, but the model does not capture everything.
+:::
+
+## The other approach: Bayes factors {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$BF_{10} = \frac{\textcolor{#b85410}{P(y \mid H_1)}}{\textcolor{#b85410}{P(y \mid H_0)}}$$
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+Numerator
+:::
+
+$$\textcolor{#b85410}{P(y \mid H_1)}$$
+
+How probable are the data if there is an effect?
+:::
+
+::: {.bayes-term .is-lik}
+::: {.bayes-term__label}
+Denominator
+:::
+
+$$\textcolor{#b85410}{P(y \mid H_0)}$$
+
+How probable are the data if there is no effect?
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Example
+:::
+
+$$BF_{10} = 3$$
+
+The data are three times as probable under $H_1$ as under $H_0$
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$H_1$, $H_0$ two competing models]{} [$P(y \mid H)$ the evidence of a model: its likelihood, averaged over the prior]{}
+:::
+
+::: {.bayes-take}
+Because the prior is part of the evidence, Bayes factors depend strongly on it. In this workshop, we stay with the estimation approach.
+:::
+
+::: {.bayes-aside}
+Wagenmakers (2007); Rouder et al. (2009). In R: `bayestestR::bayesfactor_parameters()`
+:::
+
+## {.center .dark background-color="#00292d"}
+
+```{=html}
+<span class="bayes-era" data-era="3" hidden></span>
+```
+
+::: {.bayes-label}
+Session 3 · Part 2
+:::
+
+::: {.bayes-title}
+Subjective beliefs and\
+knowledge cumulation
+:::
+
+::: {.bayes-take}
+Understanding and quantifying prior beliefs
+:::
+
+```{r}
+#| label: setup-part-2
+#| include: false
+source(here::here("slides", "_setup.R"))
+library(brms)
+library(tidybayes)
+library(insight)
+library(bayestestR)
+library(see)
+library(bayesplot)
+
+d <- load_norms()
+m_bay2 <- fit_m_bay2(d)
+m_bay3 <- fit_m_bay3(d)
+
+# Four consecutive "studies" of n = 100: the posterior of one is the prior of
+# the next. attr(steps, "priors") holds the priors that were actually used.
+steps <- fit_steps(d)
+d$norm_n <- as.numeric(as.factor(d$norm))
+
+# The priors implied by m_bay2, without the data (prior predictive check).
+m_prior_only <- brm(formula = behavior_std ~ 1 + perceptions_std,
+                    prior = c(prior(normal(0, 10), class = "Intercept"),
+                              prior(normal(0, 10), class = "b")),
+                    sample_prior = "only",
+                    data = d[1:100, ],
+                    seed = 2, refresh = 0,
+                    file = fit_path("m_prior_only"))
+
+# Prior predictive check: observed data in orange, data implied by the prior in grey.
+bayesplot_theme_set(theme_bayes(base_size = 13, grid = "none"))
+color_scheme_set(c("#c9c6bd", "#c9c6bd", bayes_trio[["prior"]], bayes_trio[["prior"]],
+                   bayes_lik(), bayes_lik()))
+
+
+# Writes the brm() call of one study as a code block, with the priors that
+# fit_steps() really used, so that the numbers on the slide cannot drift.
+step_code <- function(i, rows) {
+  p <- attr(steps, "priors")[[i]]
+  pr <- setNames(p$prior, p$class)
+  paste0(
+    "step", i, " <- brm(formula = perceptions ~ 1 + norm_n,\n",
+    "             prior = c(prior(", pr[["Intercept"]], ", class = \"Intercept\"),\n",
+    "                       prior(", pr[["b"]], ", class = \"b\"),\n",
+    "                       prior(", pr[["sigma"]], ", class = \"sigma\")),\n",
+    "             sample_prior = T,\n",
+    "             data = d[", rows, ",],\n",
+    "             seed = 2)")
+}
+show_code <- function(...) cat("```r\n", paste(c(...), collapse = "\n\n"), "\n```\n", sep = "")
+```
+
+## A prior belief as a distribution {background-color="#faf8f4"}
+
+::: {.bayes-eq}
+$$\textcolor{#7a7a70}{\theta \sim Normal(\mu, \sigma)}$$
+:::
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.7
+#| fig-alt: "Four normal prior distributions on the same scale: an almost flat Normal(0, 10), a wide Normal(0, 2), a narrower Normal(0, 0.75) and a narrow Normal(0.3, 0.25)."
+x <- seq(-2, 2, by = .005)
+tribble(~name, ~m, ~s,
+        "Almost flat\nNormal(0, 10)", 0, 10,
+        "Weakly informative\nNormal(0, 2)", 0, 2,
+        "Informative\nNormal(0, 0.75)", 0, .75,
+        "Highly informative\nNormal(0.3, 0.25)", .3, .25) %>%
+  mutate(name = fct_inorder(name)) %>%
+  crossing(x) %>%
+  mutate(d = dnorm(x, m, s)) %>%
+  ggplot(aes(x, d)) +
+  geom_area(fill = bayes_trio[["prior"]], alpha = .3) +
+  geom_line(colour = bayes_trio[["prior"]], linewidth = 1) +
+  geom_vline(aes(xintercept = m), linetype = "22", colour = bayes_light$ink_3) +
+  facet_wrap(~ name, nrow = 1) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = expression(theta)) +
+  theme_bayes(base_size = 13, grid = "none") +
+  theme(panel.spacing = unit(1.5, "lines"))
+```
+
+::: {.bayes-notation}
+**Notation** [$\theta$ the parameter, e.g., a slope]{} [$\sim$ "is distributed as"]{} [$\mu$ our best guess]{} [$\sigma$ our uncertainty about it]{}
+:::
+
+::: {.bayes-take}
+The smaller the standard deviation, the stronger the belief. In `brms`, we write such a prior as `prior(normal(0, 2), class = "b")`.
+:::
+
+## A prior does not have to be normal {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="42%"}
+- Sometimes another shape fits our belief better, e.g., if we are sure that an effect cannot be negative
+- Standard deviations such as $\sigma$ are never negative, so `brms` restricts their priors to positive values
+- Technically, any prior is possible. The difficulty is to justify it based on existing literature
+:::
+
+::: {.column width="58%"}
+```{r}
+#| echo: false
+#| fig-width: 6.4
+#| fig-height: 3.4
+#| fig-alt: "Two priors that only allow positive values: a skewed Beta(2, 4) distribution between 0 and 1, and a half-Cauchy distribution that is highest at 0 and declines slowly."
+pos <- seq(0, 3, by = .005)
+bind_rows(tibble(name = "Skewed\nBeta(2, 4)", x = pos, d = dbeta(pos, 2, 4)),
+          tibble(name = "Half-Cauchy\nCauchy(0, 1), positive half", x = pos, d = 2 * dcauchy(pos))) %>%
+  mutate(name = fct_inorder(name)) %>%
+  ggplot(aes(x, d)) +
+  geom_area(fill = bayes_trio[["prior"]], alpha = .3) +
+  geom_line(colour = bayes_trio[["prior"]], linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = "22", colour = bayes_light$ink_3) +
+  facet_wrap(~ name) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  coord_cartesian(xlim = c(-1, 3)) +
+  labs(x = expression(theta)) +
+  theme_bayes(base_size = 13, grid = "none") +
+  theme(panel.spacing = unit(1.5, "lines"))
+```
+:::
+:::
+
+## Prior vs. posterior in our example {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="48%"}
+```{r}
+#| echo: true
+#| eval: false
+m_bay2 <- brm(
+  formula = behavior_std ~ 1 + perceptions_std,
+  prior = c(prior(normal(0, 10), class = "Intercept"),
+            prior(normal(0, 10), class = "b")),
+  sample_prior = T,
+  data = d[1:100,],
+  seed = 2)
+```
+
+::: {.bayes-aside}
+With `sample_prior = T`, the model also stores draws from the prior distributions. The function on the right plots them together with the draws from the posterior.
+:::
+:::
+
+::: {.column width="52%"}
+```{r}
+#| echo: true
+#| eval: false
+plot_prior_post <- function(model, effect) {
+  effect <- enquo(effect)
+  # Get prior and posterior samples
+  posteriors <- get_parameters(model) %>% as_tibble()
+  priors <- prior_draws(model) %>% as_tibble() %>%
+    set_names(names(posteriors))
+  # Plot
+  bind_rows(prior = priors, posterior = posteriors,
+            .id = "type") %>%
+    mutate(type = fct_inorder(type)) %>%
+    ggplot(aes(x = !!effect, fill = type)) +
+    geom_density(alpha = .8) +
+    theme(legend.position = "top") +
+    labs(x = expr(theta), y = "", fill = "") +
+    scale_fill_manual(values = c("#8a8a80", "#00757f"))
+}
+```
+:::
+:::
+
+## Prior vs. posterior in our example {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="40%"}
+```{r}
+#| label: prior1
+#| echo: true
+#| eval: false
+plot_prior_post(m_bay2,
+                b_perceptions_std) +
+  xlim(-5, 5)
+```
+
+- The prior, Normal(0, 10), is almost flat in this range
+- The posterior is much narrower, as the data dominate such a wide prior
+:::
+
+::: {.column width="60%"}
+```{r}
+#| ref.label: prior1
+#| echo: false
+#| fig-width: 6.2
+#| fig-height: 3.9
+#| fig-alt: "A flat grey prior density between -5 and 5 and a narrow petrol posterior density around 0.4."
+```
+:::
+:::
+
+## Prior predictive checks {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+- A prior is easier to judge when we look at what it implies for the data: before seeing any data, which outcomes does the model consider plausible?
+- With `sample_prior = "only"`, `brm()` ignores the data and draws from the priors alone (Gabry et al., 2019)
+- Here, the priors of `m_bay2` allow for outcomes far beyond the range of a standardized variable
+
+```{r}
+#| label: priorpc
+#| echo: true
+#| eval: false
+m_prior <- brm(
+  formula = behavior_std ~ 1 + perceptions_std,
+  prior = c(prior(normal(0, 10), class = "Intercept"),
+            prior(normal(0, 10), class = "b")),
+  sample_prior = "only",
+  data = d[1:100,],
+  seed = 2)
+pp_check(m_prior, ndraws = 100) + xlim(-60, 60)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "Density of the observed standardized outcome as narrow orange peaks around zero, and one hundred grey densities of data simulated from the priors alone, most of which are far wider and centred somewhere between -40 and 40."
+pp_check(m_prior_only, ndraws = 100) + xlim(-60, 60) +
+  theme(plot.margin = margin(4, 14, 4, 14))
+```
+:::
+:::
+
+## Using what we already know {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+- Normal(0, 10) treats a slope of 5 as almost as plausible as a slope of 0. For standardized variables, this makes no sense
+- Rains et al. (2018) summarize 60 years of communication research: the average effect is *r* = .21
+- With standardized variables and one predictor, the slope is a correlation, so we can use this as our best guess
+- We keep the prior fairly wide: 95% of it lies between `r num(qnorm(.025, .2, .5))` and `r num(qnorm(.975, .2, .5))`
+:::
+
+::: {.column width="54%"}
+```{r}
+#| echo: false
+#| fig-width: 5.8
+#| fig-height: 3.9
+#| fig-alt: "Two prior distributions between -2 and 2. The old prior, Normal(0, 10), is an almost flat line close to zero. The new prior, Normal(0.2, 0.5), is a bell curve centred on 0.2."
+tibble(x = seq(-2, 2, by = .005), old = dnorm(x, 0, 10), new = dnorm(x, .2, .5)) %>%
+  ggplot(aes(x)) +
+  geom_area(aes(y = new), fill = bayes_trio[["prior"]], alpha = .3) +
+  geom_line(aes(y = new), colour = bayes_trio[["prior"]], linewidth = 1.1) +
+  geom_line(aes(y = old), colour = bayes_light$ink_2, linewidth = .9, linetype = "42") +
+  annotate("segment", x = .2, xend = .2, y = 0, yend = dnorm(0, 0, .5), linetype = "22", colour = bayes_light$ink_3) +
+  annotate("text", x = .82, y = .62, label = "New prior\nNormal(0.2, 0.5)", hjust = 0, size = 4.2, lineheight = .95,
+           fontface = "bold", family = bayes_font(), colour = "#6b6b62") +
+  annotate("text", x = -2, y = .12, label = "Old prior\nNormal(0, 10)", hjust = 0, size = 4.2, lineheight = .95,
+           fontface = "bold", family = bayes_font(), colour = bayes_light$ink_2) +
+  scale_y_continuous(NULL, breaks = NULL) +
+  labs(x = expression(theta~(slope))) +
+  theme_bayes(base_size = 13, grid = "none")
+```
+:::
+:::
+
+## The model with the new prior {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: true
+#| eval: false
+m_bay3 <- brm(
+  formula = behavior_std ~ 1 + perceptions_std,
+  prior = c(prior(normal(0, 5), class = "Intercept"),
+            prior(normal(0.2, 0.5), class = "b")),
+  sample_prior = T,
+  data = d[1:100,],
+  seed = 2)
+```
+
+```{r}
+#| label: prior3
+#| echo: true
+#| eval: false
+plot_prior_post(m_bay3, b_perceptions_std)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| ref.label: prior3
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 3.8
+#| fig-alt: "A wide grey prior density centred on 0.2 and a narrower petrol posterior density around 0.4."
+```
+:::
+:::
+
+## How much does the prior change the result? {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+list("Flat (default of brms)" = m_bay, "Normal(0, 10)" = m_bay2, "Normal(0.2, 0.5)" = m_bay3) %>%
+  map_dfr(function(m) {
+    b <- as_draws_df(m)$b_perceptions_std
+    q <- quantile(b, c(.5, .025, .975))
+    tibble(Median = num(q[1]), `95% interval` = interval(q[2], q[3]), Width = num(q[3] - q[2]))
+  }, .id = "Prior of the slope") %>%
+  knitr::kable(align = "lrrr")
+```
+
+- A prior matters more the less data we have, the noisier the data are, and the narrower the prior is
+- Even with enough data, sensible priors rule out impossible values and help the sampler
+- The best reason comes next: priors let us build on earlier studies
+
+::: {.bayes-take}
+Hardly at all: with 100 participants, the data outweigh all three priors.
+:::
+
+## Cumulative knowledge: The example {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="37%"}
+- Participants saw a social media feed in which 0%, 20% or 80% of the posts showed faces. How common did they then think it is to show one's face?
+- Let's imagine that this experiment was run four times, with *n* = 100 each
+- The figure shows the first study
+:::
+
+::: {.column width="63%"}
+```{r}
+#| echo: false
+#| fig-width: 6.9
+#| fig-height: 4.5
+#| fig-alt: "Norm perceptions of the participants of the first study as orange dots in three conditions. The means, marked in dark and joined by a line, rise from the condition with 0% to the one with 80% of posts with faces."
+study1 <- d[1:100, ] %>%
+  mutate(condition = factor(norm, levels = c("n0", "n20", "n80"), labels = c("0%", "20%", "80%")))
+means1 <- study1 %>%
+  group_by(condition) %>%
+  summarize(m = mean(perceptions, na.rm = TRUE), n = sum(!is.na(perceptions)))
+
+set.seed(7)
+ggplot(study1, aes(x = condition, y = perceptions)) +
+  stat_slab(side = "right", fill = bayes_lik(), alpha = .18, scale = .42, justification = -.12, normalize = "panels") +
+  geom_point(position = position_jitter(width = .07, height = 0), colour = bayes_lik(), alpha = .6, size = 2.4) +
+  geom_line(data = means1, aes(y = m, group = 1), colour = bayes_light$ink_2, linewidth = .8) +
+  geom_point(data = means1, aes(y = m), shape = 21, size = 4.5, stroke = 1.3,
+             fill = bayes_light$paper, colour = bayes_light$ink) +
+  geom_text(data = means1, aes(y = m, label = paste("M =", num(m, 1))), hjust = 1, nudge_x = -.14, size = 4.4,
+            fontface = "bold", family = bayes_font(), colour = bayes_light$ink) +
+  scale_y_continuous(breaks = 1:7, limits = c(1, 7)) +
+  labs(x = "Posts that showed faces", y = "Norm perceptions (1 to 7)") +
+  theme_bayes(base_size = 14)
+```
+:::
+:::
+
+## Yesterday's posterior is today's prior {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| results: asis
+show_code("d$norm_n <- as.numeric(as.factor(d$norm))",
+          step_code(1, "1:100"),
+          step_code(2, "101:200"))
+```
+
+::: {.bayes-aside}
+`norm_n` codes the three conditions as 1, 2 and 3, so `b` is the average increase from one condition to the next. The priors of study 2 are the means and standard deviations of the posteriors of study 1. Studies 3 and 4 follow the same pattern.
+:::
+
+## Four studies, one growing body of knowledge {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 3.5
+#| fig-alt: "Four panels with prior and posterior of the slope in the four studies. In the first panel the prior is flat and the posterior narrow. In the following panels the prior is the previous posterior, and prior and posterior become more and more alike."
+panel <- function(i, limits) {
+  pr <- attr(steps, "priors")[[i]]
+  plot_prior_post(steps[[i]], b_norm_n) +
+    coord_cartesian(xlim = limits) +
+    labs(title = paste("Study", i), subtitle = paste("Prior:", pr$prior[pr$class == "b"]),
+         x = expression(b)) +
+    theme_bayes(base_size = 12, grid = "none") +
+    theme(legend.position = "none")
+}
+panels <- c(list(panel(1, c(-3, 5))), lapply(2:4, panel, limits = c(.7, 2.1)))
+legend <- cowplot::get_plot_component(
+  plot_prior_post(steps[[1]], b_norm_n) + theme_bayes(base_size = 12), "guide-box-top", return_all = TRUE)
+cowplot::plot_grid(legend, cowplot::plot_grid(plotlist = panels, nrow = 1), ncol = 1, rel_heights = c(.1, 1))
+```
+
+::: {.incremental}
+- Within a Bayesian framework, we can connect the findings of consecutive studies and learn more and more about the parameter of interest
+- Over time, we might even reach a point at which new data hardly add anything to what we already know (study 4)
+:::
+
+## Try it yourself {background-color="#faf8f4"}
+
+```{=html}
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/sequential-updating/index.html"
+          title="Interactive explainer: run one study after the other and see how the posterior of one study becomes the prior of the next"
+          style="background:transparent"></iframe>
+</div>
+```
+
+## Cumulative evidence, better estimates {background-color="#faf8f4"}
+
+```{r}
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 3.6
+#| fig-alt: "Point estimates and 95% intervals of the slope after each of the four studies. The interval becomes narrower with every study."
+after <- map_dfr(steps, ~ as_tibble(t(fixef(.x)["norm_n", ]))) %>%
+  mutate(study = factor(c("After study 1", "After study 2", "After study 3", "After study 4")),
+         label = paste(num(Estimate), interval(Q2.5, Q97.5)))
+
+ggplot(after, aes(x = Estimate, xmin = Q2.5, xmax = Q97.5, y = fct_rev(study))) +
+  geom_linerange(colour = bayes_accent(), linewidth = 2.2, alpha = .45) +
+  geom_point(colour = bayes_accent(), size = 4.5) +
+  geom_text(aes(x = 1.86, label = label), hjust = 0, size = 5, family = bayes_font(), colour = bayes_light$ink_2) +
+  scale_x_continuous(limits = c(1, 2.12), breaks = seq(1, 1.8, .2)) +
+  labs(x = "Average increase per condition (b), mean and 95% interval", y = NULL) +
+  theme_bayes(base_size = 15, grid = "x")
+```
+
+```{r}
+#| include: false
+width <- after$Q97.5 - after$Q2.5
+```
+
+::: {.bayes-take}
+After four studies, the 95% interval is `r num(width[4])` wide instead of `r num(width[1])`. The last estimate contains the information of all four.
+:::
+
+## Literature {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.bayes-aside}
+Gabry, J., Simpson, D., Vehtari, A., Betancourt, M., & Gelman, A. (2019). Visualization in Bayesian workflow. *Journal of the Royal Statistical Society: Series A (Statistics in Society), 182*(2), 389–402.
+
+Gelman, A., & Hill, J. (2007). *Data analysis using regression and multilevel/hierarchical models.* Cambridge University Press.
+
+Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
+
+Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian estimation. *Advances in Methods and Practices in Psychological Science, 1*(2), 270–280.
+
+Kurz, A. S. (2026). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.3.0). <https://solomon.quarto.pub/dbda2/>
+:::
+:::
+
+::: {.column width="50%"}
+::: {.bayes-aside}
+Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019). Indices of effect existence and significance in the Bayesian framework. *Frontiers in Psychology, 10*, 2767.
+
+Makowski, D., Ben-Shachar, M. S., & Lüdecke, D. (2019). bayestestR: Describing effects and their uncertainty, existence and significance within the Bayesian framework. *Journal of Open Source Software, 4*(40), 1541.
+
+Rains, S. A., Levine, T. R., & Weber, R. (2018). Sixty years of quantitative communication research summarized: Lessons from 149 meta-analyses. *Annals of the International Communication Association, 42*(2), 105–124.
+
+Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G. (2009). Bayesian t tests for accepting and rejecting the null hypothesis. *Psychonomic Bulletin & Review, 16*(2), 225–237.
+
+Wagenmakers, E.-J. (2007). A practical solution to the pervasive problems of p values. *Psychonomic Bulletin & Review, 14*(5), 779–804.
+:::
+:::
+:::

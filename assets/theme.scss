@@ -1,0 +1,6 @@
+/*-- scss:rules --*/
+// Self-hosted fonts first, then the shared component rules (also imported by
+// slides/theme.scss), then what only this workshop site adds.
+@import "fonts-site";
+@import "bayes-components";
+@import "bayes-workshop";

@@ -1,0 +1,38 @@
+# Shared defaults for every deck in slides/. Per-deck .qmd files only set title,
+# author, and the era their strip lights.
+format:
+  revealjs:
+    theme: [default, theme.scss]
+    width: 1280
+    height: 720
+    margin: 0.07
+    center: false             # NOT reveal's centring: the title would move with
+                              # the length of the body. theme.scss pins the h2 at a
+                              # constant top and centres the body under it instead.
+    display: flex             # reveal writes this straight onto the showing slide as
+                              # an INLINE style, which no stylesheet can beat. Without
+                              # it every section stays display:block and the layout
+                              # above silently does nothing.
+    slide-number: c/t
+    # A dark code theme. theme.scss then moves the panel onto div.sourceCode so
+    # the fill and the rounded box are the same element, full content width.
+    highlight-style: atom-one-dark
+    transition: fade
+    background-transition: fade
+    include-after-body: _chrome.html
+    # Quarto wraps any lone image on a slide in r-stretch, which measures the
+    # free height of a display:block section. Under the flex layout above that
+    # comes out as 0px and the image vanishes. Size images with width= instead.
+    auto-stretch: false
+    link-external-newwindow: true
+    # The self-hosted copy of KaTeX (see _quarto.yml); the default is a CDN.
+    html-math-method:
+      method: katex
+      url: ../assets/katex/
+
+# AGG rather than R's quartz device: sharper text, and it does not fall back to
+# escapes like "<U+00B7>" for the middle dot used in every model and method name.
+# (Render in a UTF-8 locale — a shell with LC_CTYPE=C makes every device escape it.)
+knitr:
+  opts_chunk:
+    dev: ragg_png

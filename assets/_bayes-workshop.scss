@@ -1,0 +1,193 @@
+/* ============================================================================
+   What the workshop site adds to the shared design system.
+
+     .bayes-route      the five sessions, in order (home page)
+     .bayes-routebar   the same five as a thin strip on a session page
+     .bayes-proc       prior, data, posterior: the update every session returns to
+     .bayes-prog       the timetable rows inside a day
+     .bayes-sign       the three colours of a Bayesian update
+
+   The update colours are the only place the site leaves the petrol family:
+   grey is the prior, orange is the likelihood (the data), petrol is the
+   posterior. Every figure and every explainer uses them in this way, and they
+   are never used for decoration.
+   ========================================================================= */
+
+:root {
+  --bayes-prior: #8a8a80;
+  --bayes-lik:   #d0661a;
+  --bayes-post:  #00757f;
+}
+body.quarto-dark {
+  --bayes-prior: #b8b0a8;
+  --bayes-lik:   #f2a25c;
+  --bayes-post:  #57b6c0;
+}
+
+/* ---------------------------------------------------------------- the route */
+
+.bayes-route {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem;
+}
+a.bayes-stop {
+  display: flex; flex-direction: column; gap: .35rem;
+  padding: 1rem 1rem 1.1rem;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-hairline);
+  border-top: 4px solid var(--bayes-accent, var(--bayes-primary));
+  border-radius: var(--bayes-r-lg);
+  text-decoration: none; color: var(--bayes-ink);
+  transition: transform .15s ease, border-color .15s ease;
+}
+a.bayes-stop:hover { transform: translateY(-2px); border-color: var(--bayes-accent, var(--bayes-primary)); }
+.bayes-stop__n {
+  font-size: 1.7rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+.bayes-stop__name { font-size: 1rem; font-weight: 700; line-height: 1.25; }
+.bayes-stop__meta { font-size: .78rem; line-height: 1.45; color: var(--bayes-ink-3); }
+
+.bayes-routebar {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+  margin: 0 0 2.2rem;
+}
+a.bayes-routebar__stop {
+  display: flex; align-items: baseline; gap: .45rem;
+  padding: .45rem .1rem 0;
+  border-top: 4px solid var(--bayes-hairline);
+  font-size: .72rem; line-height: 1.3; text-decoration: none;
+  color: var(--bayes-faint);
+}
+a.bayes-routebar__stop:hover { color: var(--bayes-ink-2); border-top-color: var(--bayes-accent); }
+a.bayes-routebar__stop.is-here {
+  border-top-color: var(--bayes-accent, var(--bayes-primary)); color: var(--bayes-ink);
+  font-weight: 700;
+}
+.bayes-routebar__n { font-weight: 700; }
+
+/* ------------------------------------------------------------ the procedure */
+
+.bayes-proc {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem;
+}
+/* One card per term of Bayes' rule. The operator between two cards (× and ∝)
+   sits in the gap, so that the row reads as prior × likelihood ∝ posterior. */
+.bayes-proc__step {
+  position: relative;
+  display: flex; flex-direction: column; gap: .55rem;
+  padding: .95rem 1.05rem 1.05rem;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-hairline); border-radius: var(--bayes-r-lg);
+  border-top: 4px solid var(--bayes-step, var(--bayes-primary));
+  opacity: .55;
+}
+.bayes-proc__step--prior     { --bayes-step: var(--bayes-prior); }
+.bayes-proc__step--data      { --bayes-step: var(--bayes-lik); }
+.bayes-proc__step--posterior { --bayes-step: var(--bayes-post); }
+.bayes-proc__step.is-on { opacity: 1; }
+.bayes-proc__step[data-op]::after {
+  content: attr(data-op);
+  position: absolute; top: 50%; right: -1.6rem; transform: translateY(-50%);
+  width: 1rem; text-align: center;
+  /* the UI fonts have no ∝; KaTeX's math font has both operators */
+  font-family: KaTeX_Main, "Cambria Math", "STIX Two Math", serif;
+  font-size: 1.9rem; font-weight: 400; line-height: 1; color: var(--bayes-muted);
+}
+.bayes-proc__head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.bayes-proc__n {
+  font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--bayes-step);
+}
+.bayes-proc__label { font-size: 1.02rem; font-weight: 700; color: var(--bayes-ink); }
+.bayes-proc__fn {
+  margin-left: auto; font-size: .78rem;
+  background: var(--bayes-strip); color: var(--bayes-ink-2);
+  padding: .1rem .4rem; border-radius: 5px;
+}
+/* The PNGs are drawn at 3.2 x 1.55in; reserving the ratio keeps the cards
+   from jumping while the lazy images load. */
+/* Four classes, to beat the gallery frame for images under /img/
+   (.bayes-page > .bayes-block img[src*="/img/"], three classes). */
+.bayes-page .bayes-proc .bayes-proc__fig img {
+  display: block; width: 100%; height: auto; aspect-ratio: 320 / 155;
+  border: 0; border-radius: 0;
+}
+.bayes-page .bayes-proc .bayes-proc__fig img.bayes-proc__dark { display: none; }
+body.quarto-dark .bayes-page .bayes-proc .bayes-proc__fig img.bayes-proc__light { display: none; }
+body.quarto-dark .bayes-page .bayes-proc .bayes-proc__fig img.bayes-proc__dark  { display: block; }
+.bayes-proc__note { font-size: .82rem; line-height: 1.45; color: var(--bayes-ink-3); }
+.bayes-proc__caption { margin-top: .55rem; font-size: .8rem; color: var(--bayes-muted); }
+
+/* ---------------------------------------------------------------- programme */
+
+.bayes-prog {
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-hairline);
+  border-left: 4px solid var(--bayes-accent, var(--bayes-primary));
+  border-radius: var(--bayes-r-lg);
+  overflow: hidden; margin-bottom: 1rem;
+}
+.bayes-sess--exercise { background: color-mix(in oklab, var(--bayes-play) 7%, transparent); }
+.bayes-sess--exercise .bayes-sess__kind { color: var(--bayes-play); }
+.bayes-sess--discussion .bayes-sess__kind { color: var(--bayes-ink-2); }
+.bayes-sess--break { padding-top: .45rem; padding-bottom: .45rem; }
+.bayes-sess--break .bayes-sess__title { font-weight: 400; color: var(--bayes-muted); font-size: .85rem; }
+
+/* ------------------------------------------------------- the update's colours */
+
+.bayes-sign { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.bayes-sign::before {
+  content: ""; width: .7em; height: .7em; border-radius: 50%;
+  background: var(--bayes-prior);
+}
+.bayes-sign--lik::before  { background: var(--bayes-lik); }
+.bayes-sign--post::before { background: var(--bayes-post); }
+
+/* ------------------------------------------------------ solutions, on a page */
+
+details.bayes-solution {
+  margin: 1rem 0 1.4rem;
+  border: 1px solid var(--bayes-hairline);
+  border-left: 4px solid var(--bayes-play);
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-surface);
+}
+details.bayes-solution > summary {
+  cursor: pointer; padding: .65rem 1rem;
+  font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--bayes-play);
+}
+details.bayes-solution[open] > summary { border-bottom: 1px solid var(--bayes-hairline); }
+details.bayes-solution > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+details.bayes-solution > :last-child { margin-bottom: 1rem; }
+details.bayes-solution > summary + * { margin-top: .9rem; }
+
+@media (max-width: 900px) {
+  .bayes-route { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bayes-proc { grid-template-columns: 1fr; gap: 2.4rem; }
+  .bayes-proc__step[data-op]::after { top: auto; bottom: -2rem; right: 50%; transform: translateX(50%); }
+  .bayes-routebar__t { display: none; }
+}
+
+/* -------------------------------------------------------- explainer icons */
+/* A small ggplot per explainer (R/make-explainer-icons.R), in the update
+   colours. Four classes, to beat the gallery frame for images under /img/. */
+.bayes-toolcard__icon {
+  float: right; width: 56px; height: 56px; margin: .5rem -6px 4px 12px;
+}
+.bayes-page .bayes-toolgrid .bayes-toolcard__icon img {
+  display: block; width: 100%; height: 100%; border: 0; border-radius: 0;
+}
+.bayes-page .bayes-toolgrid .bayes-toolcard__icon img.bayes-icon--dark { display: none; }
+body.quarto-dark .bayes-page .bayes-toolgrid .bayes-toolcard__icon img.bayes-icon--light { display: none; }
+body.quarto-dark .bayes-page .bayes-toolgrid .bayes-toolcard__icon img.bayes-icon--dark  { display: block; }
+
+/* The band is dark in both colour schemes, so it always shows the dark set. */
+.bayes-play-icons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.bayes-page .bayes-play-band .bayes-play-icons img {
+  width: 44px; height: 44px; border: 0; border-radius: 0; display: block;
+}
+
+/* A card grid that stands directly on the page (exercises, explainers) keeps
+   the same distance to what follows as a block does. */
+.bayes-page > .bayes-toolgrid { margin-bottom: 4.2rem; }

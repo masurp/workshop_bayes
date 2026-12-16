@@ -1,0 +1,86 @@
+/* ============================================================================
+   Shared look of the explainers.
+
+   An explainer is a self-contained page that the site and the decks embed in
+   an iframe. An iframe cannot inherit the parent's CSS variables, so this file
+   carries its own copy of the palette from assets/_bayes-components.scss and
+   assets/_bayes-workshop.scss. When a token changes there, change it here.
+
+   Light by default; `?dark` in the address (or class="dark" on <body>) gives
+   the dark ground used on {.dark} slides. shared/base.js sets the class.
+
+   The three update colours (--prior, --lik, --post) mean prior, likelihood
+   and posterior, as in every figure of the workshop. --lik-ink is the same
+   orange, dark enough for text on the light ground. Do not use them for
+   anything else.
+   ========================================================================= */
+@import url("../../assets/fonts/fonts.css");
+
+:root{
+  --ink:#1a1a17; --ink-2:#3a3a34; --ink-3:#5a5a52; --muted:#7a7a70; --faint:#9a9a90;
+  --hair:#e7e3d9; --border:#e0dcd0; --surface:#ffffff; --strip:#f2f0ea; --paper:#faf8f4;
+  --accent:#00757f; --accent-deep:#004f57; --accent-tint:#ddf1f3;
+  --play:#6d2e5f; --play-tint:#f6eaf3;
+  --prior:#8a8a80; --lik:#d0661a; --lik-ink:#b85410; --post:#00757f;
+  --era-1:#3899a4; --era-2:#208892; --era-3:#047781; --era-4:#00666f; --era-5:#00555c;
+  --font:"Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body:"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-sm:7px; --r-md:9px; --r-lg:12px;
+}
+body.dark{
+  --ink:#e0eced; --ink-2:#c2d8da; --ink-3:#9cc6ca; --muted:#6ba2a9; --faint:#589299;
+  --hair:#024d54; --border:#024d54; --surface:#00363c; --strip:#00363c; --paper:#00292d;
+  --accent:#57b6c0; --accent-deep:#75d2dd; --accent-tint:#003e44;
+  --play:#efc4e2; --play-tint:#43283d;
+  --prior:#b8b0a8; --lik:#f2a25c; --lik-ink:#f2a25c; --post:#57b6c0;
+}
+*{box-sizing:border-box}
+html,body{margin:0; height:100%}
+body{font-family:var(--body); background:var(--paper); color:var(--ink);
+     -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent}
+body.embedded{background:transparent}   /* inside a deck: the slide is the ground */
+h1,h2,h3,.kick,.num,button,label,.chip{font-family:var(--font)}
+svg text{font-family:var(--font); fill:var(--ink)}
+code,.mono{font-family:var(--mono)}
+
+/* the header every tool page starts with */
+.head{padding:16px 22px 6px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+.kick{font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent)}
+.task{font-size:15px; font-weight:700; color:var(--ink-2)}
+/* the explainer's icon (R/make-explainer-icons.R), the same as on its card;
+   left out inside a deck, where the slide already says what the tool is */
+.head__icon{flex:0 0 auto; align-self:center; width:34px; height:34px; margin-right:-2px}
+.head__icon img{display:block; width:100%; height:100%}
+.head__icon .icon-dark{display:none}
+body.dark .head__icon .icon-light{display:none}
+body.dark .head__icon .icon-dark{display:block}
+body.embedded .head__icon{display:none}
+.lede{padding:0 22px 10px; max-width:70ch; font-size:14px; line-height:1.55; color:var(--ink-3)}
+
+/* controls */
+button, .btn{
+  font-size:13px; font-weight:700; padding:.5rem .85rem; border-radius:var(--r-sm);
+  border:1px solid var(--border); background:var(--surface); color:var(--ink-2); cursor:pointer;
+}
+button:hover{border-color:var(--accent); color:var(--accent)}
+button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+button.primary:hover{background:var(--accent-deep); color:#fff}
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.chip{
+  display:inline-flex; align-items:center; gap:.4rem; font-size:12.5px; font-weight:500;
+  padding:.36rem .7rem; border-radius:999px; border:1px solid var(--border);
+  background:var(--surface); color:var(--ink-2); cursor:pointer; user-select:none;
+}
+.chip.on{background:var(--accent-tint); border-color:var(--accent); color:var(--accent-deep); font-weight:700}
+body.dark .chip.on{color:var(--ink)}
+.panel{background:var(--surface); border:1px solid var(--hair); border-radius:var(--r-lg)}
+.num{font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.note{font-size:12.5px; line-height:1.5; color:var(--muted)}
+.lab{font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+
+/* step counter of the click-through explainers (shared/stepnav.js) */
+.step{font-size:11px; fill:var(--faint)}
+.stepnav{cursor:pointer}
+.fade{transition:opacity .45s ease}
+.hid{opacity:0; pointer-events:none}

@@ -1,0 +1,97 @@
+# schedule.yml is the timetable. Merging it into project metadata is what lets
+# {{< programme >}} render itself from that file: times and durations are
+# edited there and nowhere else.
+metadata-files:
+  - schedule.yml
+
+# Source comments (<!-- ... -->) are notes for editors; this keeps them out of
+# every rendered page.
+filters:
+  - _extensions/bayes/strip-comments.lua
+
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "sessions/*.qmd"
+    - "exercises/*.qmd"
+    - "slides/*.qmd"
+    - "!_old/"
+    - "!explainers/"
+    - "!exercises/files/"
+    - "!tests/"
+  # explainers/ holds self-contained interactive pages (not Quarto documents);
+  # they are copied verbatim so that pages and decks can embed them.
+  resources:
+    - "explainers/**"
+    - "assets/fonts/**"
+    - "assets/img/**"
+    - "assets/katex/**"
+    - "exercises/files/*"
+    - "data/*.csv"
+    - "data/README.md"
+    - "CITATION.cff"
+    - "!_site/**"
+    - "!_old/**"
+
+website:
+  title: "Introduction to Bayesian Statistics"
+  description: "A workshop on Bayesian data analysis in R with brms"
+  site-url: "https://masurp.github.io/workshop_bayes/"
+  repo-url: "https://github.com/masurp/workshop_bayes"
+  navbar:
+    pinned: true
+    logo: assets/img/vu-logo-white.png
+    logo-alt: "Vrije Universiteit Amsterdam"
+    right:
+      - text: "Programme"
+        href: programme.qmd
+      - text: "Exercises"
+        href: exercises.qmd
+      - text: "Explainers"
+        href: explainers.qmd
+      - text: "Readings"
+        href: readings.qmd
+      - text: "Preparation"
+        href: setup.qmd
+      - text: "Info"
+        href: info.qmd
+  page-footer:
+    left: "Introduction to Bayesian Statistics · Dr. Philipp K. Masur"
+    center: "[Licence & citation](/license.qmd) · [Privacy](/privacy.qmd) · [Source code](https://github.com/masurp/workshop_bayes)"
+    right: "Vrije Universiteit Amsterdam · CC BY 4.0"
+
+format:
+  html:
+    theme:
+      light: [cosmo, assets/light.scss, assets/theme.scss]
+      dark:  [cosmo, assets/dark.scss,  assets/theme.scss]
+    toc: true
+    code-copy: true
+    code-tools: false
+    smooth-scroll: true
+    link-external-newwindow: false
+    # Quarto loads MathJax and KaTeX from a CDN by default. A copy of KaTeX is
+    # kept in assets/katex/ and each folder's _metadata.yml points to it, so no
+    # page asks a third party for anything (see privacy.qmd).
+    html-math-method:
+      method: katex
+      url: assets/katex/
+    # Keeps the dark-mode toggle across pages when _site is opened from disk.
+    include-after-body: assets/remember-colour-scheme.html
+
+# Every figure is an R chart built with theme_bayes() from R/theme-bayes.R, on
+# the site and in the decks. ragg gives sharper text than R's default device.
+# freeze: auto keeps the results of the model fits in _freeze/, so the site
+# renders without Stan unless a document's code has changed.
+execute:
+  freeze: auto
+  warning: false
+  message: false
+
+knitr:
+  opts_chunk:
+    dev: ragg_png
+    dpi: 200
+    fig.showtext: false

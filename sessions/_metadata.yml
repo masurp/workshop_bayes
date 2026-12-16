@@ -1,0 +1,7 @@
+# Pages in this folder sit one level below the site root, so the path to the
+# self-hosted KaTeX differs from the one in _quarto.yml.
+format:
+  html:
+    html-math-method:
+      method: katex
+      url: ../assets/katex/

@@ -1,0 +1,1629 @@
+/* ============================================================================
+   BAYES lecture theme.
+
+   THE RULES. Break one and the deck stops looking like one deck.
+
+   1. TWO FACES.  Space Grotesk = headings, numerals, UI labels.
+                  IBM Plex Sans = every word you actually read.
+                  There is no third face. (The old serif refrain is gone.)
+
+   2. EIGHT SIZES, declared once below as --fs-* in DESIGN PIXELS, never in em.
+      Nothing in this file or in a .qmd sets a font-size any other way — that
+      is what stops the drift.
+        --fs-display  the title slide, and the one big number on a data slide
+        --fs-title    h1 / h2 — the only size that did NOT come down
+        --fs-body     bullets, paragraphs, tables
+        --fs-take     the takeaway line: deliberately below body size, so it
+                      reads as an aside to the slide rather than competing
+        --fs-note     sources, captions, asides
+        --fs-ref      the pinned APA reference footer
+        --fs-cap      a figure caption
+        --fs-code     code panels — small on purpose, they get long
+
+   3. BULLETS ARE THE DEFAULT. A slide is a title and a list. Columns, tables
+      and the display number are exceptions that need a reason.
+
+   4. ONE EMPHASIS. **bold** marks a key term on first mention. No italics,
+      no colour runs, no size changes inside a sentence.
+
+   5. ONE ACCENT DEVICE PER SLIDE — a .bayes-take line, or a display number, or
+      a highlighted table row. Not two.
+
+   6. THE TITLE DOES NOT MOVE. Every content slide reserves the same two-line
+      block for its h2 and vertically centres the body underneath it. See
+      "fixed title, centred body" below; the wrapper it needs is built by
+      _chrome.html.
+   ========================================================================= */
+
+/*-- scss:defaults --*/
+
+$bayes-body-face: "IBM Plex Sans", system-ui, -apple-system, sans-serif !default;
+
+// revealjs reads $presentation-font-family (-> --r-main-font).
+$presentation-font-family:  $bayes-body-face !default;
+$font-family-sans-serif:    $bayes-body-face !default;
+$presentation-heading-font: "Space Grotesk", system-ui, sans-serif !default;
+$presentation-heading-font-weight: 700 !default;
+$presentation-heading-line-height: 1.06 !default;
+$presentation-font-size-root: 36px !default;
+
+// The deck is LIGHT. Title and divider slides opt in with {.dark}.
+$body-bg:      #faf8f4 !default;
+$body-color:   #1a1a17 !default;
+$link-color:   #00757f !default;
+$selection-bg: #00757f !default;
+
+$code-block-bg:     #f4f2ec !default;
+$code-block-border: #e7e3d9 !default;
+$code-color:        #3a3a34 !default;
+
+/*-- scss:rules --*/
+@import "fonts-deck";
+@import "../assets/bayes-components";
+@import "../assets/bayes-workshop";
+
+/* ---------------------------------------------------------- the four sizes */
+
+.reveal {
+  --fs-display: 58px;
+  --fs-title:   42px;
+  --fs-body:    23px;
+  --fs-take:    20px;
+  --fs-note:    16px;
+  --fs-ref:     12px;    /* references are attribution, not reading matter */
+  --fs-cap:     13px;   /* figure captions: smaller than an aside, but still
+                           meant to be read — deliberately NOT --fs-ref */
+  --fs-code:    12px;   /* smaller than body ON PURPOSE, more than once asked
+                          for — chunks get long, and this is presented on a
+                          large screen */
+
+  /* the code panel: dark on the light slide, so code reads as its own object */
+  --bayes-code-bg:     #10282b;
+  --bayes-code-fg:     #dde6e4;
+  --bayes-code-gutter: #4b7074;
+
+  /* printed output uses the same dark panel as code; only the text dims a
+     touch, since it carries no syntax colour of its own */
+  --bayes-output-fg: #93a8ab;
+
+  --lh-body: 1.42;
+
+  --pad-x:      72px;
+  --pad-top:    76px;   /* clears the strip and the VU mark */
+  --pad-bottom: 68px;   /* leaves the pinned .bayes-ref its own band */
+  --title-gap:  .85rem;
+
+  letter-spacing: -.01em;
+}
+
+/* ------------------------------------------- fixed title, centred body
+
+   center: false in _metadata.yml, so reveal does not translate the whole
+   section. Instead each section is a flex column: the h2 sits at a constant
+   top with a two-line box reserved for it, and .bayes-body takes the rest and
+   centres itself in it. A one-line title and a two-line title therefore put
+   the body in exactly the same place.                                       */
+
+.reveal .slides { text-align: left; }
+
+/* :not(.stack) is not decoration — it lifts these to the same specificity as
+   reveal's own `.reveal .slides>section.present{display:block}`, which this
+   file loads after and therefore wins. Drop it and the sections silently stay
+   display:block and nothing below centres. */
+.reveal .slides > section:not(.stack),
+.reveal .slides > section > section:not(.stack) {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  display: flex;
+  flex-direction: column;
+}
+
+/* the wrapper reveal builds around a vertical stack is pure structure */
+.reveal .slides > section.stack { padding: 0; height: 100%; }
+
+.reveal .slides section > h2 {
+  flex: 0 0 auto;
+  margin: 0 0 var(--title-gap) 0;
+  font-size: var(--fs-title);
+  color: var(--bayes-ink);
+  letter-spacing: -.025em;
+  min-height: 1.95em;          /* two lines, always reserved */
+  text-transform: none;
+}
+
+/* a section divider is a whole slide of heading, so it takes display size.
+   The long selector outruns reveal's `[data-navigation-mode=linear]
+   .title-slide h1`, which would otherwise impose 2.5em. */
+.reveal .slides > section > section.title-slide > h1,
+.reveal .slides section > h1 {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: var(--fs-display);
+  line-height: 1.02;
+  letter-spacing: -.03em;
+  min-height: 0;
+  text-transform: none;
+}
+
+.reveal .bayes-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* `safe` is load-bearing, not a nicety. Plain `center` on a flex column
+     overflows in BOTH directions once the content is taller than the band, so
+     an over-full slide slides its first figure up underneath the h2 and the
+     two print on top of each other. `safe center` centres while there is room
+     and falls back to flex-start when there is not, which turns that silent
+     collision into ordinary bottom overflow the slide audit can see. */
+  justify-content: safe center;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+/* .center — title and divider slides. Everything centres together and the
+   title box stops reserving space it does not need. */
+.reveal .slides > section.center:not(.stack),
+.reveal .slides > section > section.center:not(.stack) { justify-content: center; }
+.reveal .slides section.center > h2 { min-height: 0; }
+.reveal .slides section.center .bayes-body { flex: 0 0 auto; margin-top: 1.5rem; }
+
+/* ------------------------------------------------------------------ body */
+
+.reveal .bayes-body > *:first-child { margin-top: 0; }
+.reveal .bayes-body > *:last-child  { margin-bottom: 0; }
+.reveal p { margin: 0 0 .85em; max-width: 30em; }
+/* a paragraph that holds nothing but an image is a figure, not prose: the
+   30em measure above would shrink the picture to the width of a text column */
+.reveal p:has(> img:only-child) { max-width: none; }
+
+/* bullets — the default form of a slide */
+.reveal .bayes-body ul { list-style: none; margin: 0 0 .2em; padding: 0; }
+.reveal .bayes-body ul > li {
+  position: relative;
+  padding-left: 1.45em;
+  margin: 0 0 .74em;
+  max-width: 30em;
+}
+.reveal .bayes-body ul > li::before {
+  content: "";
+  position: absolute; left: .2em; top: .58em;
+  width: .40em; height: .40em; border-radius: 2px;
+  background: var(--bayes-accent, var(--bayes-primary));
+}
+.reveal .bayes-body ul ul { margin: .6em 0 .1em; }
+.reveal .bayes-body ul ul > li::before { background: var(--bayes-faint); }
+
+.reveal .bayes-body ol { margin: 0 0 .2em; padding-left: 1.5em; }
+.reveal .bayes-body ol > li { margin: 0 0 .74em; max-width: 44em; }  /* numbered steps are long */
+.reveal .bayes-body ol > li::marker {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 500; color: var(--bayes-muted);
+}
+
+/* the only emphasis */
+.reveal strong { font-weight: 600; color: var(--bayes-ink); }
+.reveal .bayes-body em { font-style: italic; }
+
+/* ------------------------------------------------------------ components */
+
+/* one takeaway line, at most one per slide */
+.reveal .bayes-take {
+  font-size: var(--fs-take);
+  margin: 2.6rem 0 0;
+  padding-left: .95rem;
+  border-left: 3px solid var(--bayes-accent, var(--bayes-primary));
+  font-weight: 500;
+  color: var(--bayes-ink);
+  max-width: 52em;
+}
+.reveal .bayes-take p { margin: 0; max-width: none; font-size: inherit; }
+
+/* sources, captions, asides.  NOT .bayes-note — that name belongs to the lab
+   callout in assets/_bayes-components.scss, which this file imports. */
+.reveal .bayes-aside {
+  margin-top: 1.3rem;
+  font-size: var(--fs-note);
+  line-height: 1.45;
+  color: var(--bayes-ink-3);
+  max-width: 42em;
+}
+.reveal .bayes-aside p:last-child { margin-bottom: 0; }
+
+/* THE READING KEY. The gallery's "How to read it" (assets/_bayes-components.scss),
+   cut down for a slide: two to four short lines saying what one mark is and what
+   each axis or colour carries, on the slide where a dataset or a published chart
+   first appears — so the room can read the figure before a point is made with it
+   (planning/consistency-review.md, R2). One line per row, the thing named in bold.
+   Same ground and rule as the site's key, so the two read as one device.     */
+.reveal .bayes-key {
+  margin-top: 1rem;
+  padding: .55rem .9rem .6rem;
+  border-left: 3px solid var(--bayes-border);
+  background: var(--bayes-strip);
+  border-radius: 0 6px 6px 0;
+  font-size: var(--fs-note);
+  line-height: 1.4;
+  color: var(--bayes-ink-2);
+  max-width: 46em;
+}
+.reveal .bayes-key p { margin: 0 0 .18rem; font-size: inherit; max-width: none; }
+.reveal .bayes-key p:last-child { margin-bottom: 0; }
+.reveal .bayes-key strong { color: var(--bayes-ink); font-weight: 600; }
+.reveal .bayes-key__title {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-ref); font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--bayes-muted); margin-bottom: .25rem;
+}
+
+/* one big number or word — a whole slide's worth of content */
+.reveal .bayes-display {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-display);
+  font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--bayes-accent, var(--bayes-primary));
+}
+
+/* THE DATA-SET LINE. Which corpus a figure rests on, named on the slide itself
+   (Philipp, 2026-09-14: "make it clearer which data set is the basis; it gets
+   lost"). It sits INSIDE the h2, because the theme already reserves a two-line
+   title block and most titles use one — so this costs no body height, which a
+   line added to the body does: adding one there pushed four slides into
+   overflow and their content up under the title. One line only; keep it short. */
+.reveal h2 .bayes-data {
+  display: block;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-note);
+  font-weight: 500;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--bayes-muted);
+  margin-top: .5rem;
+}
+.reveal section.dark h2 .bayes-data { color: #6ba2a9; }
+
+/* UI label — the ONLY tracked-uppercase device in the deck */
+.reveal .bayes-label {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-note);
+  font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--bayes-muted);
+}
+
+/* reference footer — pinned to the bottom of the slide, NOT part of the
+   centred body. It is absolutely positioned, so it takes no part in the flex
+   layout and cannot shift where the body sits. The right inset clears the
+   slide number. Always the full APA reference.                              */
+/* .bayes-ref is taken out of flow (position:absolute, below), so the body knows
+   nothing about it and a full slide prints its last line straight THROUGH the
+   citation. Twelve slides in week 1 alone carry a ref, so the band is reserved
+   here rather than by trimming each slide by hand until it happens to fit.
+   :has() is already used in this file — see the lone-image rule above. */
+/* 78px = the 26px bottom offset plus three lines of --fs-ref. Three lines is
+   the longest reference in the deck (Cleveland & McGill plus Heer & Bostock). */
+.reveal .slides section:has(.bayes-ref) .bayes-body { padding-bottom: 78px; }
+
+.reveal .bayes-ref {
+  position: absolute;
+  left: var(--pad-x);
+  right: calc(var(--pad-x) + 90px);
+  bottom: 26px;
+  font-size: var(--fs-ref);
+  line-height: 1.35;
+  color: var(--bayes-faint);
+  text-indent: -1.1em;
+  padding-left: 1.1em;      /* APA hanging indent */
+}
+.reveal .bayes-ref p { margin: 0 0 .25em; max-width: none; font-size: inherit; }
+.reveal .bayes-ref p:last-child { margin-bottom: 0; }
+.reveal .bayes-ref em { font-style: italic; }
+.reveal .bayes-ref a { color: inherit; text-decoration: none; }
+.reveal section.dark .bayes-ref,
+.reveal section.dark .bayes-ref p { color: #5c9298; }
+
+/* a figure that should take every pixel the body band allows */
+/* The {{< explainer >}} shortcode wraps its iframe in a <figure>, so the
+   `.bayes-figfill > iframe` rule below cannot reach it. Rather than have the
+   deck hand-roll the iframe the way CADC's does — which loses the noscript
+   fallback and the full-screen link — the wrapper is taught to fill. The
+   shortcode's inline height:560px is an intrinsic default for the site; on a
+   slide the available band wins, hence the !important. */
+.reveal .bayes-figfill > .bayes-explainer {
+  flex: 1 1 auto; min-width: 0; min-height: 0; margin: 0;
+  display: flex; flex-direction: column;
+}
+.reveal .bayes-figfill > .bayes-explainer > iframe {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  height: auto !important;
+  max-width: none; max-height: none;
+}
+.reveal .bayes-figfill > .bayes-explainer > .bayes-explainer__cap {
+  flex: 0 0 auto; font-size: var(--fs-cap); margin-top: .5rem;
+  color: var(--bayes-muted);
+}
+
+/* ----------------------------------------------------- a derived principle
+
+   Five slides close an act by writing down what the room just concluded.
+   They are the spine of the lecture — the thing a student should still be able
+   to recite in week 8 — so they get ONE layout and never vary from it:
+
+     h2            always "Derived principle N", never the principle itself
+     .bayes-principle   the principle, stated once, large, beside a mark that
+                        draws it
+     three bullets      why it follows
+
+   The box IS the slide's accent device (rule 5), which is why these slides
+   carry no .bayes-take. Before this existed the five slides disagreed with
+   each other: some put the principle in the title, some in a display line,
+   one had no slide at all.                                                  */
+
+.reveal .bayes-principle {
+  display: flex; align-items: center; gap: 1.4rem;
+  border: 1px solid var(--bayes-border);
+  border-left: 5px solid var(--bayes-accent, var(--bayes-primary));
+  border-radius: var(--bayes-r-lg);
+  background: var(--bayes-surface);
+  padding: 1.05rem 1.4rem;
+  margin: .2rem 0 1.3rem;
+}
+.reveal .bayes-principle__mark {
+  flex: 0 0 auto; width: 76px; height: 76px;
+  color: var(--bayes-primary);
+}
+.reveal .bayes-principle__mark svg { width: 100%; height: 100%; display: block; }
+.reveal .bayes-principle__text {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 33px; font-weight: 700; line-height: 1.13;
+  letter-spacing: -.022em;
+  color: var(--bayes-ink);
+}
+
+/* The same five, side by side, on the closing slide. Same marks, same order,
+   so the summary is recognisably the five slides compressed rather than a new
+   list that happens to agree with them. */
+
+.reveal .bayes-principles {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: .7rem; margin: .3rem 0 0;
+}
+/* Weeks 2 onward derive four principles, not five. Same cards, four across. */
+.reveal .bayes-principles--4 { grid-template-columns: repeat(4, 1fr); }
+/* The recap row at the start of a deck grows by one card a week: six in week
+   3, seven in week 4, eight in week 5, nine in week 6, ten in week 7. Narrower cards, so the text steps down a little. */
+.reveal .bayes-principles--6 { grid-template-columns: repeat(6, 1fr); gap: .55rem; }
+.reveal .bayes-principles--7 { grid-template-columns: repeat(7, 1fr); gap: .5rem; }
+.reveal .bayes-principles--8 { grid-template-columns: repeat(8, 1fr); gap: .4rem; }
+.reveal .bayes-principles--9 { grid-template-columns: repeat(9, 1fr); gap: .32rem; }
+.reveal .bayes-principles--10 { grid-template-columns: repeat(10, 1fr); gap: .28rem; }
+.reveal .bayes-principles--6 .tx,
+.reveal .bayes-principles--7 .tx { font-size: 14.5px; }
+.reveal .bayes-principles--8 .tx { font-size: 13.5px; }
+.reveal .bayes-principles--9 .tx,
+.reveal .bayes-principles--10 .tx { font-size: 13px; line-height: 1.25; }
+.reveal .bayes-principles--7 .p { padding: .6rem .6rem .75rem; }
+.reveal .bayes-principles--8 .p { padding: .55rem .45rem .7rem; }
+.reveal .bayes-principles--9 .p { padding: .5rem .35rem .65rem; }
+.reveal .bayes-principles--10 .p { padding: .5rem .28rem .65rem; }
+
+/* ------------------------------------------- from a question to a chart
+
+   The steps of a study, one row of equal boxes, with the week's steps lit
+   (.is-on). Weeks 3 and 4 open on it so the room can place each shape on a
+   chart at the step that made it. Every box is one fixed size, whatever its
+   text (uniform boxes); the arrows sit in the gaps.                         */
+
+.reveal .bayes-pipe {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1.15rem; margin: 1rem 0 1.3rem;
+}
+.reveal .bayes-pipe__step {
+  position: relative; box-sizing: border-box; height: 132px;
+  border: 1px solid var(--bayes-border); border-top-width: 3px;
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-surface);
+  padding: .55rem .65rem;
+  color: var(--bayes-muted);
+}
+.reveal .bayes-pipe__step b {
+  display: block; margin-bottom: .3rem;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 17px; font-weight: 700; letter-spacing: -.01em;
+  color: var(--bayes-ink-3);
+}
+.reveal .bayes-pipe__step span { display: block; font-size: 14px; line-height: 1.3; }
+.reveal .bayes-pipe__step + .bayes-pipe__step::before {
+  content: "\2192"; position: absolute; left: -.6rem; top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px; color: var(--bayes-muted);
+}
+.reveal .bayes-pipe__step.is-on {
+  border-color: var(--bayes-primary);
+  color: var(--bayes-ink-2);
+}
+.reveal .bayes-pipe__step.is-on b { color: var(--bayes-primary); }
+
+/* A second group of steps, lit in the contrasting accent. As a fragment
+   (.is-b.fragment) the box is always on the slide and only its colour arrives
+   with the click, so the row of boxes never changes shape. */
+.reveal .slides section .bayes-pipe__step.fragment { opacity: 1; visibility: inherit; }
+.reveal .bayes-pipe__step.is-b:not(.fragment),
+.reveal .bayes-pipe__step.is-b.fragment.visible {
+  border-color: var(--bayes-play);
+  color: var(--bayes-ink-2);
+}
+.reveal .bayes-pipe__step.is-b:not(.fragment) b,
+.reveal .bayes-pipe__step.is-b.fragment.visible b { color: var(--bayes-play); }
+/* A code panel that changes on a click: two code blocks in one .r-stack. Each
+   keeps the column's full width and its top edge, so only the lines change. */
+.reveal .r-stack.bayes-codestack > * { width: 100%; margin: 0; align-self: start; }
+
+.reveal .bayes-label.is-on { color: var(--bayes-primary); }
+.reveal .bayes-label.is-b  { color: var(--bayes-play); }
+
+/* ------------------------------------------- moderation and mediation
+
+   Two path diagrams side by side, drawn in the slide's own type. Boxes and
+   arrows in ink; the arrow that makes each diagram what it is in the primary colour.     */
+
+.reveal .bayes-paths { width: 100%; margin: .2rem 0 .6rem; }
+.reveal .bayes-paths svg { display: block; width: 100%; height: auto; }
+.reveal .bayes-paths rect { fill: var(--bayes-surface); stroke: var(--bayes-ink-3); stroke-width: 1.5; }
+.reveal .bayes-paths .lit rect { stroke: var(--bayes-primary); stroke-width: 2.5; }
+.reveal .bayes-paths text {
+  font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 17px;
+  fill: var(--bayes-ink); text-anchor: middle; dominant-baseline: central;
+}
+.reveal .bayes-paths text.h {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 21px; font-weight: 700;
+  text-anchor: start;
+}
+.reveal .bayes-paths text.s { font-size: 14px; fill: var(--bayes-muted); }
+.reveal .bayes-paths .a { stroke: var(--bayes-ink-3); stroke-width: 2; fill: none; }
+.reveal .bayes-paths .a.lit { stroke: var(--bayes-primary); stroke-width: 3; }
+.reveal .bayes-principles .p {
+  display: flex; flex-direction: column; align-items: flex-start;
+  border: 1px solid var(--bayes-border);
+  border-top: 3px solid var(--bayes-accent, var(--bayes-primary));
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-surface);
+  padding: .7rem .8rem .85rem;
+}
+.reveal .bayes-principles .n {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-note); font-weight: 700; letter-spacing: .12em;
+  color: var(--bayes-primary);
+}
+.reveal .bayes-principles .mk {
+  width: 100%; height: 58px; margin: .35rem 0 .5rem;
+  color: var(--bayes-primary);
+}
+.reveal .bayes-principles .mk svg { width: auto; height: 100%; display: block; }
+.reveal .bayes-principles .tx {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 15.5px; font-weight: 700; line-height: 1.2;
+  letter-spacing: -.01em; color: var(--bayes-ink);
+}
+
+/* ------------------------------------------------------------- the wall
+
+   A grid of gallery thumbnails whose job is VARIETY: ten forms at once, before
+   the course has named any of them. `contain` rather than `cover`, because the
+   shape of each chart is the entire content — cropping to fill a tile would
+   destroy exactly what the slide is showing. Each tile is captioned, which is
+   also what keeps this an index into the gallery's critiques rather than
+   decoration.                                                               */
+
+.reveal .bayes-wall {
+  flex: 1 1 auto; min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 14px 12px;
+  align-content: center;
+}
+.reveal .bayes-wall figure {
+  margin: 0; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column;
+}
+.reveal .bayes-wall .im {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-hairline);
+  border-radius: var(--bayes-r-sm);
+  padding: 4px;
+  overflow: hidden;
+}
+.reveal .bayes-wall img {
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
+  margin: 0; border: 0; box-shadow: none;
+}
+.reveal .bayes-wall figcaption {
+  flex: 0 0 auto;
+  margin-top: .3rem;
+  font-size: 11px; line-height: 1.25;
+  color: var(--bayes-ink-3);
+}
+.reveal .bayes-wall figcaption .yr { color: var(--bayes-faint); }
+
+/* A thumbnail inside a table cell — the honest/dishonest 2x2, where each cell
+   names a real chart and should show it. Sized by HEIGHT so four images of
+   different aspect ratios still line up as a row. */
+.reveal .bayes-smalltable td img,
+.reveal .bayes-smalltable th img {
+  height: 62px; width: auto; max-width: 100%;
+  display: block; margin: 0 0 .35rem;
+  border: 1px solid var(--bayes-hairline);
+  border-radius: 3px; background: var(--bayes-surface);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------- a quiet table
+
+   For a slide where the table is EVIDENCE rather than content — the four
+   identical columns of Anscombe's statistics, say, where the point is that
+   they are all the same and nobody is meant to read the digits. It drops to
+   note size so the figure beside it can have the room.                      */
+
+.reveal .bayes-smalltable table { font-size: var(--fs-note); }
+.reveal .bayes-smalltable table th,
+.reveal .bayes-smalltable table td { padding: .28em .5em; }
+/* top, not middle: a row whose cells hold a thumbnail is tall, and a centred
+   row label floats away from the image it belongs to. */
+.reveal .bayes-smalltable table td { vertical-align: top; }
+.reveal .bayes-smalltable { margin-bottom: .2rem; }
+
+/* ------------------------------------------------- a tall original
+
+   An infographic or a newspaper page on a slide is PORTRAIT, and a slide is
+   not. Sized by width — which is what _metadata.yml's auto-stretch:false
+   otherwise forces — it runs off the bottom and takes the title and the credit
+   line with it. This constrains the scarce dimension instead and lets the
+   width follow.                                                             */
+
+.reveal .bayes-tall {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  margin: .2rem 0 0;
+}
+/* Pandoc wraps a lone image in a <p>. That <p> has height:auto, so an
+   img with max-height:100% inside it resolves against nothing and the
+   constraint silently does not apply. The <p> has to carry the height
+   itself for the image's percentage to mean anything. */
+.reveal .bayes-tall p {
+  margin: 0; max-width: none;
+  height: 100%; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.reveal .bayes-tall img {
+  max-height: 100%; max-width: 100%; width: auto; height: auto;
+  margin: 0; display: block;
+}
+
+/* --------------------------------------------- bad on purpose, on a slide
+
+   The component in _bayes-components.scss is sized for a page. On a slide the
+   padding it carries is enough to push a chart up into the h2, so it is retuned
+   here rather than loosened there — the site still wants the roomier version. */
+
+.reveal .bayes-badexample {
+  margin: .75rem 0 0;
+  padding: .85rem .5rem .4rem;
+  border-radius: var(--bayes-r-md);
+}
+.reveal .bayes-badexample::before {
+  font-size: 9px;
+  padding: .1rem .42rem;
+  margin-left: .55rem;
+}
+.reveal .bayes-badexample > p { margin: 0; max-width: none; }
+
+.reveal .bayes-figfill { flex: 1 1 auto; min-height: 0; display: flex; }
+.reveal .bayes-figfill > iframe {
+  flex: 1 1 auto; width: 100%; height: 100%; border: 0;
+  /* reveal's own theme caps embedded media at `max-width:95%;max-height:95%`.
+     On both axes at once that leaves an explainer 90% of the band's AREA, and
+     since these SVGs scale with preserveAspectRatio=meet, whichever axis binds
+     first shrinks the whole drawing. A figfill iframe is the figure, not an
+     illustration inside it, so it opts out of the cap. */
+  max-width: none; max-height: none;
+}
+
+/* A slide whose body is one full-bleed figure has no pinned .bayes-ref to keep
+   clear, so it gives the bottom band back to the figure. Worth ~42px of height,
+   which is exactly what these wide diagrams are short of: they scale with
+   preserveAspectRatio=meet, so height is the binding axis and every pixel of it
+   widens the drawing too. Slides that DO carry a reference keep their padding. */
+.reveal .slides > section:has(> .bayes-body > .bayes-figfill):not(:has(.bayes-ref)),
+.reveal .slides > section > section:has(> .bayes-body > .bayes-figfill):not(:has(.bayes-ref)) {
+  padding-bottom: 26px;
+}
+
+/* figure placeholder — a correctly proportioned frame to design against */
+.reveal .bayes-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  border: 1px dashed var(--bayes-border);
+  border-radius: var(--bayes-r-md);
+  background: repeating-linear-gradient(45deg,
+    transparent, transparent 10px, rgba(0,0,0,.018) 10px, rgba(0,0,0,.018) 20px);
+  font-size: var(--fs-note);
+  line-height: 1.4;
+  color: var(--bayes-faint);
+}
+/* a figure caption reads as smaller print than a regular aside */
+.reveal .bayes-frame + .bayes-aside { margin-top: 1rem; font-size: var(--fs-cap); }
+
+/* ------------------------------------------------------- the contrast panel
+
+   Two facing panels making one argument: on the left what we ask for, on the
+   right what is written anyway. The rule between them does the "versus", so no
+   word has to. The right panel carries the accent, which makes it the slide's
+   one accent device (rule 5) — a slide using this takes no .bayes-take too.   */
+
+.reveal .bayes-contrast {
+  display: flex;
+  align-items: stretch;
+  gap: 2.1rem;
+  margin: .5rem 0 0;
+}
+
+.reveal .bayes-contrast__side {
+  flex: 1 1 0;
+  min-width: 0;             /* same reason as .columns > .column: a flex item
+                               otherwise refuses to shrink below its content */
+  display: flex;
+  flex-direction: column;
+}
+
+.reveal .bayes-contrast__side--on {
+  padding-left: 2.1rem;
+  border-left: 1px solid var(--bayes-border);
+  --bayes-contrast-ink: var(--bayes-accent, var(--bayes-primary));
+}
+
+.reveal .bayes-contrast__head {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-note);
+  font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--bayes-contrast-ink, var(--bayes-muted));
+  margin-bottom: 1.1rem;
+}
+
+/* icon + line. Deliberately NOT a .bayes-body ul — that list draws its own dot
+   marker and this one carries an icon in its place, so it opts out of both.
+   .bayes-body ul>li::before is (0,2,3); repeating the class here takes these to
+   (0,3,2), which wins on class count. */
+.reveal .bayes-contrast__list { list-style: none; margin: 0; padding: 0; }
+.reveal .bayes-contrast .bayes-contrast__list > li {
+  display: flex; align-items: flex-start; gap: .7rem;
+  margin: 0 0 .9rem; padding: 0;
+  font-size: var(--fs-take);
+  line-height: 1.34;
+  color: var(--bayes-ink-2);
+  max-width: none;
+}
+.reveal .bayes-contrast .bayes-contrast__list > li::before { content: none; }
+.reveal .bayes-contrast__list svg {
+  flex: 0 0 auto; width: 23px; height: 23px;
+  margin-top: .06em;
+  color: var(--bayes-muted);
+}
+
+/* the mass on the right, as chips */
+.reveal .bayes-contrast__tags { display: flex; flex-wrap: wrap; gap: .38rem; }
+.reveal .bayes-contrast__tags > span {
+  font-size: var(--fs-take);
+  line-height: 1;
+  padding: .44em .68em;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--bayes-primary) 9%, transparent);
+  color: var(--bayes-primary);
+  white-space: nowrap;
+}
+
+/* the closing line of either panel. margin-top:auto pins it to the bottom, so
+   both panels' closing lines sit on one baseline whatever is above them. */
+.reveal .bayes-contrast__foot {
+  margin: 1.25rem 0 0;
+  font-size: var(--fs-note);
+  line-height: 1.45;
+  color: var(--bayes-ink-3);
+  max-width: none;
+}
+.reveal .bayes-contrast__side > .bayes-contrast__foot:last-child { margin-top: auto; padding-top: 1.25rem; }
+
+/* -------------------------------------------------- the sequence, on a slide
+
+   {{< sequence >}} comes from _extensions/bayes and is sized in rem for a web
+   page. On a slide every size comes from the --fs-* tokens instead (rule 2);
+   only the box metrics stay in rem.
+
+   Note that the full variant puts five chart thumbnails on one slide, which is
+   a lot. Prefer {{< sequence variant="inline" >}} on a divider and keep the
+   full build for the home page, where a reader can dwell on it.             */
+
+.reveal .bayes-sequence { margin: .5em 0; gap: .5rem; }
+.reveal .bayes-seq { padding: .85rem .9rem .95rem; }
+.reveal .bayes-seq--accent { padding: .8rem .85rem .9rem; }
+.reveal .bayes-seq__n    { font-size: var(--fs-cap); }
+.reveal .bayes-seq__name { font-size: var(--fs-take); margin-top: .4rem; }
+.reveal .bayes-seq__note { font-size: var(--fs-cap); margin-top: .3rem; }
+
+.reveal .bayes-sequence--inline { padding-top: .5rem; }
+.reveal .bayes-seqstep { font-size: var(--fs-note); padding: .35rem .6rem; }
+.reveal .bayes-seqstep__n { font-size: var(--fs-ref); }
+
+/* a quoted definition. Reveal's default is a grey box with a drop shadow and
+   italics; this is a hairline in the margin and body type, so a quotation
+   reads as part of the slide rather than as a sticker on it. Not an accent
+   device: the rule is a hairline, not the accent colour. */
+.reveal blockquote {
+  width: auto; max-width: 34em;
+  margin: 0 0 .85em;
+  padding: .1em 0 .1em 1rem;
+  border-left: 2px solid var(--bayes-border);
+  background: none; box-shadow: none;
+  font-style: normal;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--bayes-ink-2);
+}
+.reveal blockquote p { margin: 0; max-width: none; }
+.reveal blockquote p + p { margin-top: .5em; font-size: var(--fs-note); color: var(--bayes-muted); }
+
+/* an explainer that lives in one column beside text, rather than full bleed.
+   Same opt-out from reveal's 95% media cap as .bayes-figfill, and the aspect
+   ratio keeps it from collapsing since a column gives it no height to fill. */
+.reveal .bayes-figcol { width: 100%; margin: 0; }
+.reveal .bayes-figcol > iframe {
+  display: block; width: 100%; aspect-ratio: 1 / 1; border: 0;
+  max-width: none; max-height: none; background: transparent;
+}
+
+/* ------------------------------------------------------------- the contents
+
+   The one slide that is a signpost rather than an argument, so it is allowed
+   to look different: six boxed parts instead of a list. The numerals match the
+   Roman numerals on the dark section dividers, so a student can place
+   themselves in the hour. The grid IS the slide's accent device (rule 5).   */
+
+.reveal .bayes-toc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .85rem;
+  margin: .4rem 0 0;
+}
+.reveal .bayes-toc__item {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--bayes-border);
+  border-top: 3px solid var(--bayes-accent, var(--bayes-primary));
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-surface);
+  padding: .85rem 1rem 1rem;
+}
+.reveal .bayes-toc__n {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-note);
+  font-weight: 700; letter-spacing: .12em;
+  color: var(--bayes-primary);
+  margin-bottom: .45rem;
+}
+.reveal .bayes-toc h3 {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-take);
+  font-weight: 700; line-height: 1.18; letter-spacing: -.01em;
+  text-transform: none;
+  color: var(--bayes-ink);
+  margin: 0 0 .4rem;
+}
+.reveal .bayes-toc p {
+  font-size: var(--fs-note);
+  line-height: 1.42;
+  color: var(--bayes-ink-3);
+  margin: 0; max-width: none;
+}
+
+/* --4: four across instead of three. CADC's decks run to six parts, which sits
+   evenly in a three-column grid; BAYES's week 1 has eight, which does not.
+
+   The selector doubles the class — .bayes-toc.bayes-toc--4 rather than
+   .bayes-toc--4 — so it wins on SPECIFICITY rather than on source order. A
+   modifier that relies on order is one stray later copy of the base rule away
+   from silently doing nothing, which is exactly how this was first written. */
+.reveal .bayes-toc.bayes-toc--4 {
+  grid-template-columns: repeat(4, 1fr);
+  gap: .7rem;
+}
+.reveal .bayes-toc.bayes-toc--4 .bayes-toc__item { padding: .7rem .8rem .8rem; }
+.reveal .bayes-toc.bayes-toc--4 h3 { font-size: var(--fs-note); line-height: 1.22; }
+.reveal .bayes-toc.bayes-toc--4 p  { font-size: 13px; line-height: 1.34; }
+
+/* --------------------------------------------------------- a calculation
+
+   An arithmetic argument shown as a receipt: the inputs, a rule, the result.
+   The card IS the slide's accent device, so a slide carrying one takes no
+   .bayes-take as well (rule 5). Figures are tabular so the column lines up.  */
+
+.reveal .bayes-calc {
+  border: 1px solid var(--bayes-border);
+  border-radius: var(--bayes-r-lg);
+  background: var(--bayes-surface);
+  padding: 1.4rem 1.5rem 1.3rem;
+}
+.reveal .bayes-calc__row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  font-size: var(--fs-note);
+  line-height: 1.5;
+  color: var(--bayes-ink-3);
+}
+.reveal .bayes-calc__row b {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: var(--fs-take);
+  color: var(--bayes-ink);
+  white-space: nowrap;
+}
+.reveal .bayes-calc__rule {
+  height: 1px; background: var(--bayes-border);
+  margin: .7rem 0 .6rem;
+}
+.reveal .bayes-calc__out {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-display);
+  font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  color: var(--bayes-accent, var(--bayes-primary));
+  margin-top: 1.1rem;
+}
+.reveal .bayes-calc__note {
+  font-size: var(--fs-note);
+  line-height: 1.4;
+  color: var(--bayes-muted);
+  margin-top: .5rem;
+}
+
+/* ------------------------------------------------------------ the CV slide
+
+   One slide's furniture: a photo beside a short list, and a career timeline
+   drawn to scale beneath it. Sizes come from the --fs-* tokens (rule 2); the
+   SVG's own text is set here rather than in the .qmd so the markup there stays
+   structure only.                                                            */
+
+.reveal .bayes-cv { display: flex; align-items: flex-start; gap: 1.8rem; }
+.reveal .bayes-cv > img {
+  flex: 0 0 auto; width: 180px;
+  border-radius: var(--bayes-r-md);
+}
+.reveal .bayes-cv > ul { list-style: none; margin: 0; padding: 0; }
+.reveal .bayes-cv ul > li {
+  position: relative; padding-left: 1.1em; margin: 0 0 .5em;
+  font-size: var(--fs-take); line-height: 1.35; max-width: none;
+  color: var(--bayes-ink-2);
+}
+.reveal .bayes-cv ul > li::before {
+  content: ""; position: absolute; left: 0; top: .55em;
+  width: .34em; height: .34em; border-radius: 2px;
+  background: var(--bayes-accent, var(--bayes-primary));
+}
+
+/* the timeline. A phase label must not be wider than its phase, so these are
+   the smallest sizes in the deck after the reference footer — they are read
+   from a chart, not from prose. */
+.reveal .bayes-cvline { width: 100%; margin-top: 1.5rem; display: block; }
+.reveal .bayes-cvline .r { font-size: 13px; font-weight: 700; fill: var(--bayes-ink); }
+.reveal .bayes-cvline .i { font-size: 10.5px; fill: var(--bayes-ink-3); }
+.reveal .bayes-cvline .y {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 11px; font-weight: 500; letter-spacing: .04em;
+  fill: var(--bayes-muted);
+}
+.reveal .bayes-cvline .pin circle { fill: var(--bayes-paper); stroke: var(--bayes-ink-2); stroke-width: 2; }
+.reveal .bayes-cvline .pin line { stroke: var(--bayes-border); stroke-width: 1; }
+.reveal .bayes-cvline .pin text {
+  font-size: 11px; fill: var(--bayes-ink-2); text-anchor: middle; font-weight: 500;
+}
+.reveal .bayes-cvline .pin text.s { font-size: 10.5px; fill: var(--bayes-muted); font-weight: 400; }
+
+/* ---------------------------------------------------------------- tables */
+
+.reveal table {
+  font-size: var(--fs-body);
+  border-collapse: collapse;
+  margin: .2em 0;
+}
+.reveal table th {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 500; font-size: var(--fs-note);
+  letter-spacing: .04em; text-transform: uppercase;
+  color: var(--bayes-muted);
+  text-align: left; padding: 0 .8em .45em 0;
+  border-bottom: 1px solid var(--bayes-border);
+}
+.reveal table td {
+  padding: .38em .8em .38em 0;
+  border-bottom: 1px solid var(--bayes-hairline);
+  vertical-align: baseline;
+}
+.reveal table td.num {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right; padding-right: 0;
+}
+/* The house's one table accent. `tr.is-on` cannot be written from a markdown
+   pipe table, so a row opts in by tagging its first cell — `| [Example]{.row-on} |`
+   — and :has() lifts that to the whole row. `.row-quote` does the same for a row
+   of quoted paraphrases, which are set in italic because they are speech. */
+.reveal table tr.is-on td,
+.reveal table tr:has(.row-on) td { color: var(--bayes-primary); font-weight: 600; }
+.reveal table tr:has(.row-quote) td:not(:first-child) { font-style: italic; }
+
+/* -------------------------------------------------------------- knitr output
+
+   Executed chunks. kable() emits a plain .table; ggplot emits an <img> inside
+   a figure div. Neither needs its own component — they inherit .reveal table
+   and just need sizing so a figure never outgrows its column.               */
+
+.reveal .cell { margin: 0; }
+.reveal .cell > *:first-child { margin-top: 0; }
+.reveal .cell-output-display { margin: 0; }
+.reveal .cell-output-display img,
+.reveal .cell-output-display svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.reveal .cell-output-display .figure,
+.reveal .cell-output-display figure { margin: 0; }
+
+/* -------------------------------------------------------------- columns
+
+   min-width:0 is load-bearing. A flex item defaults to min-width:auto, so a
+   column refuses to shrink below the intrinsic width of a `white-space: pre`
+   code block and spills over the column beside it. This is what stops the
+   code panel from running under the text.                                   */
+
+/* Quarto's own theme.css sets `.columns{display:initial;gap:initial}`, i.e.
+   block for a div. Without display:flex here, gap is a no-op and a column
+   just wraps its content at intrinsic width — which is how the code panel
+   below was spilling under the text column instead of stopping at 45%. */
+.reveal .columns {
+  display: flex;
+  flex-wrap: nowrap;   /* each .qmd sets a specific width="…%" per column, so
+                         wrapping is never wanted on a slide */
+  align-items: flex-start;
+}
+/* Each column carries a width="…%" from the .qmd, on the assumption the two
+   add up to 100%. A `gap` sits on top of that and pushes the total over —
+   which silently wraps the second column onto its own row. Padding instead
+   of gap keeps the authored ratio exact under border-box sizing. */
+.reveal .columns > .column {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.reveal .columns > .column:not(:last-child)  { padding-right: 1.3rem; }
+.reveal .columns > .column:not(:first-child) { padding-left: 1.3rem; }
+.reveal .columns > .column { font-size: .87em; }
+.reveal .columns > .column { min-width: 0; }
+.reveal .columns > .column > *:first-child { margin-top: 0; }
+
+/* ------------------------------------------------------------------ code
+
+   Quarto nests div.sourceCode > pre > code and paints the FILL on the div,
+   while any box put on `code` hugs the text. That is what produced a rounded
+   box over half the slide sitting on a full-width grey band.
+
+   So: the div IS the panel — fill, radius, padding, full content width — and
+   pre and code are made completely transparent inside it.                   */
+
+.reveal div.sourceCode {
+  box-sizing: border-box;   /* without this, `width:100%` sizes the CONTENT
+                              box and the padding below is added on top —
+                              which is exactly what was pushing the panel past
+                              its column and into the text beside it */
+  width: 100%;
+  margin: .6em 0;
+  padding: .9em 1.15em;
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-code-bg);
+  overflow-x: auto;
+  box-shadow: none;
+}
+
+.reveal div.sourceCode > pre,
+.reveal pre.sourceCode,
+.reveal pre {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.reveal pre code,
+.reveal div.sourceCode code {
+  display: block;
+  width: 100%;
+  font-size: var(--fs-code);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  max-height: none;
+  overflow: visible;
+  color: var(--bayes-code-fg);
+}
+
+/* PRINTED OUTPUT — what R said, as opposed to what you typed.
+
+   Quarto wraps a code block in div.sourceCode and paints the panel on the div
+   (see above). A fenced block with no language, and knitr's stdout, get
+   neither: they come out as a bare <pre><code> with no wrapper and no class.
+   They therefore matched `.reveal pre { background: none }` and
+   `.reveal pre code { color: var(--bayes-code-fg) }` — near-white text, no
+   panel, on a light slide. Invisible.
+
+   These two rules give them the same panel as code, in the dimmer output
+   colour, so a console transcript reads as one object with its input and is
+   still distinguishable from it. Specificity beats the rules above, and they
+   are placed after them.                                                    */
+
+.reveal pre:not(.sourceCode),
+.reveal .cell-output pre {
+  box-sizing: border-box;
+  width: 100%;
+  margin: .5em 0;
+  padding: .9em 1.15em;
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-code-bg);
+  overflow-x: auto;
+}
+.reveal pre:not(.sourceCode) > code,
+.reveal .cell-output pre > code {
+  color: var(--bayes-output-fg);
+  font-size: var(--fs-code);
+  line-height: 1.6;
+}
+
+/* Quarto writes atom-one-dark's token colours into the deck as literal
+   `code span.xx { color: … }` rules, NOT as CSS variables — so the palette can
+   only be corrected by out-specifying those rules. On this panel
+   (--bayes-code-bg, darker than atom-one's own) four of them fall under
+   3:1 and vanish from the back of a room: comments #5c6370, R's `<-`
+   (class ot) #f74c61, region markers #2980b9, `in` #c45b00, `do` #a43340.
+   Lifted, and moved to petrol tints with orange for function names. */
+/* The website's own (light) highlighting sheet, site_libs/quarto-html/
+   quarto-syntax-highlighting.css, is linked into every deck as well, and its
+   `pre > code.sourceCode > span { color: #003b4f }` — dark teal, meant for
+   white pages — wins over the panel colour by source order. That is what made
+   every plain identifier vanish on the dark panel. The line wrapper must
+   inherit from the panel, and the token classes below must beat that sheet. */
+.reveal div.sourceCode pre > code.sourceCode > span { color: inherit; }
+.reveal div.sourceCode code span { color: #c5d4d1; }        /* "Normal" tokens */
+.reveal div.sourceCode code span.co { color: #86a8ad; }   /* comments: ~5.5:1 */
+.reveal div.sourceCode code span.ot { color: #75d2dd; }   /* `<-`, `%in%`, TRUE/NULL */
+.reveal div.sourceCode code span.re { color: #f2b27a; }
+.reveal div.sourceCode code span.in { color: #e0a26a; }
+.reveal div.sourceCode code span.do { color: #76c4cd; }
+.reveal div.sourceCode code span.ss,
+.reveal div.sourceCode code span.vs,
+.reveal div.sourceCode code span.wa { color: #58b6c1; }
+.reveal div.sourceCode code span.fu { color: #f2b27a; }
+.reveal div.sourceCode code span.at { color: #4eadb7; }
+.reveal div.sourceCode code span.st { color: #67c4cf; }
+.reveal div.sourceCode code span.dv,
+.reveal div.sourceCode code span.fl,
+.reveal div.sourceCode code span.cn { color: #d19a66; }
+.reveal div.sourceCode code span.sc { color: #58b6c1; }
+.reveal div.sourceCode code span.kw,
+.reveal div.sourceCode code span.cf,
+.reveal div.sourceCode code span.op { color: #4eadb7; }
+.reveal div.sourceCode code span.va { color: #46a5b0; }
+
+/* the line-number gutter, when code-line-numbers is on */
+.reveal div.sourceCode code > span > a:first-child::before,
+.reveal pre.numberSource code > span::before { color: var(--bayes-code-gutter); }
+
+/* inline `code` is prose, not a panel, so it stays in the light palette */
+/* Quarto colours code in headings and links in its own blues */
+.reveal h2 code { color: var(--bayes-primary); background: none; }
+.reveal .slides a { color: var(--bayes-primary); }
+
+.reveal p code, .reveal li code, .reveal td code {
+  font-size: .92em;
+  padding: .08em .35em;
+  border-radius: 4px;
+  background: var(--bayes-strip);
+  color: var(--bayes-ink-2);
+}
+
+.reveal .code-copy-button { opacity: .3; }
+.reveal div.sourceCode:hover .code-copy-button { opacity: .85; }
+
+/* -------------------------------------------------------- executed output
+
+   knitr's printed console output (a tibble, a vector, anything auto-printed)
+   lands in .cell-output-stdout > pre, with no wrapping div to hang a panel
+   on the way div.sourceCode gives one for input code. Styled as that code
+   panel's sibling — same shape and font, but light where code is dark and
+   with no syntax colour, so a slide never reads as two code blocks. Pair it
+   with a `.bayes-label` reading "Output" in the .qmd for a written cue too.  */
+.reveal .cell-output-stdout > pre {
+  box-sizing: border-box;
+  width: 100%;
+  margin: .6em 0;
+  padding: .9em 1.15em;
+  border-radius: var(--bayes-r-md);
+  background: var(--bayes-code-bg);   /* same panel as input code */
+  color: var(--bayes-output-fg);      /* dimmer than code's fg — the one
+                                        deliberate difference, alongside the
+                                        "Output" label written in the .qmd */
+  font-size: var(--fs-code);
+  line-height: 1.6;
+  overflow-x: auto;
+}
+.reveal .cell-output-stdout > pre code { background: none; color: inherit; }
+
+/* ----------------------------------------------------------- dark slides */
+
+.reveal section.dark,
+.reveal section.dark h1,
+.reveal section.dark h2,
+.reveal section.dark p,
+.reveal section.dark li,
+.reveal section.dark strong { color: #f2f0ea; }
+.reveal section.dark a { color: #66c3ce; }
+.reveal section.dark .bayes-aside,  .reveal section.dark .bayes-aside p,
+.reveal section.dark .bayes-label,  .reveal section.dark .bayes-label p { color: #9cc6ca; }
+.reveal section.dark .bayes-take { color: #f2f0ea; border-left-color: #57b6c0; }
+/* the display number is the slide's whole point on a dark ground, so it stays
+   cream rather than dropping to the accent blue */
+.reveal section.dark .bayes-display,
+.reveal section.dark .bayes-display p { color: #f2f0ea; }
+.reveal section.dark .bayes-body ul > li::before { background: #57b6c0; }
+
+.reveal section.dark .bayes-seqstep { border-color: #024d54; color: #6ba2a9; }
+.reveal section.dark .bayes-seqstep--on { border-color: var(--bayes-accent, #00757f); color: #fff; }
+.reveal section.dark .bayes-seq { border-color: #024d54; background: #00363c; }
+
+/* ----------------------------------------------------------- title slide */
+
+.reveal .bayes-title {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-display);
+  font-weight: 700; line-height: 1.02; letter-spacing: -.03em;
+  margin: .5rem 0 0;
+}
+
+.reveal .bayes-foot {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  font-size: var(--fs-note); color: var(--bayes-muted);
+  margin-top: 2.6rem;
+}
+.reveal section.dark .bayes-foot { color: #7dbbc3; }
+.reveal .bayes-foot .name { color: #f2f0ea; font-weight: 500; }
+
+/* The week's glyph on the title slide — the same figure the home page files
+   the week under, in its dark variant, so the first thing on screen is a
+   chart and not a wordmark. _chrome.html has already wrapped label, title
+   and foot in .bayes-body; here that body becomes a two-column grid, with the
+   glyph placed in the right column across every row and the text left to
+   fall into the left one. The glyph is an SVG, so it is crisp at any width;
+   the dark variant is drawn on the site's dark paper, which IS the slide
+   ground (#00292d), so nothing needs recolouring. */
+.reveal section.center .bayes-body:has(> .bayes-titlefig) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 500px;
+  /* label, title, foot — declared, because `1 / -1` below counts only the
+     EXPLICIT rows; left implicit, the glyph lands in row 1 alone and the
+     label is centred against it while title and foot drop out underneath */
+  grid-template-rows: auto auto auto;
+  column-gap: 56px;
+  align-items: center;
+}
+.reveal .bayes-titlefig {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  width: 100%;
+  margin: 0;
+}
+.reveal .bayes-body:has(> .bayes-titlefig) > :not(.bayes-titlefig) { grid-column: 1; }
+
+/* ----------------------------------------------------------- deck chrome */
+
+.bayes-slide-strip {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  display: flex; gap: 4px; height: 6px;
+}
+.bayes-slide-strip > span { flex: 1; opacity: .28; }
+.bayes-slide-strip > span.on { opacity: 1; }
+
+.bayes-slide-logo {
+  position: fixed; top: 30px; right: 48px; width: 170px; z-index: 40;
+  filter: brightness(0);          /* light slides: white mark -> near-black */
+  opacity: .78;
+}
+body.bayes-dark-slide .bayes-slide-logo { filter: none; opacity: 1; }
+
+/* The wall of gallery thumbnails on a deck's last content slide (week 7). */
+.reveal .bayes-wall {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  width: 90%; margin: 0 auto;
+}
+.reveal .bayes-wall img {
+  width: 100%; aspect-ratio: 720 / 394; object-fit: cover; display: block;
+  margin: 0; border: 1px solid var(--bayes-border); border-radius: 4px;
+  background: #fff;
+}
+
+/* A slide whose background is a live page (`background-iframe`, week 7's full
+   pieces) gets the whole screen under a thin bar. The bar (built in
+   _chrome.html, shown when the slide carries `data-piece`) names the slide
+   and has its own previous and next buttons: a click inside the page moves
+   the keyboard there, and the arrow keys then drive the piece, not the deck.
+   The logo, strip, slide number and menu would sit on the page's own text. */
+.bayes-piecebar {
+  position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 60;
+  display: none; align-items: center; justify-content: space-between;
+  padding: 0 12px; background: #00292d; color: #fff;
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600;
+}
+body.bayes-piece .bayes-piecebar { display: flex; }
+.bayes-piecebar button {
+  font: inherit; font-size: 14px; color: #fff; cursor: pointer;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 6px; padding: 4px 12px;
+}
+.bayes-piecebar button:hover { background: rgba(255, 255, 255, .25); }
+.reveal .backgrounds .slide-background:has(iframe) .slide-background-content {
+  position: absolute !important; top: 40px !important; left: 0; right: 0; bottom: 0;
+  width: 100%; height: calc(100% - 40px) !important;
+}
+body.bayes-piece .bayes-slide-logo,
+body.bayes-piece .bayes-slide-strip,
+body.bayes-piece .reveal .slide-number,
+body.bayes-piece .reveal .progress,
+body.bayes-piece .slide-menu-button { display: none !important; }
+
+/* PDF export. reveal forces `display:block!important` on every section when
+   printing, which would drop the fixed-title layout out of the handout. */
+html.print-pdf .reveal .slides > section:not(.stack),
+html.print-pdf .reveal .slides > section > section:not(.stack) {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom) !important;
+}
+
+/* --------------------------------------------------------------- utility
+
+   UNVERIFIED VALUE. Deliberately ugly so it cannot reach a lecture room by
+   accident. Not a typographic style — a hazard marker.                      */
+.reveal .bayes-unset {
+  background: repeating-linear-gradient(45deg, #ffd8a8, #ffd8a8 6px, #ffe8c8 6px, #ffe8c8 12px);
+  color: #7a3d00 !important;
+  border-radius: 3px; padding: 0 .35em;
+  font-style: normal; letter-spacing: 0;
+}
+
+/* ------------------------------------------------- critique cards on a slide
+
+   The exhibits' four critique steps (assets/_bayes-components.scss), sized for
+   a slide. --4 puts the four steps in one row, for the slide that introduces
+   them; the plain grid is two by two, for a critique run on one chart. */
+.reveal .bayes-critique { gap: .7rem; margin-top: .6rem; }
+.reveal .bayes-critique.bayes-critique--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.reveal .bayes-crit__step { font-size: var(--fs-note); line-height: 1.42; padding: .75rem .9rem; }
+.reveal .bayes-crit__step p { margin: 0 0 .4rem; max-width: none; }
+.reveal .bayes-crit__step strong { color: var(--bayes-ink); }
+.reveal .bayes-crit__k { font-size: 12px; margin-bottom: .4rem; }
+
+/* A figure still to be added: a marked box where it will go, so a render
+   without the file is visibly unfinished rather than silently empty. */
+.reveal .bayes-placeholder {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 300px; padding: 1.2rem;
+  border: 2px dashed var(--bayes-border); border-radius: var(--bayes-r-md);
+  font-size: var(--fs-note); color: var(--bayes-muted);
+}
+
+/* A slide that is one screenshot and nothing else (deck 6's critique): the
+   title box is dropped and the image gets the whole body. */
+.reveal .slides section.bayes-shot > h2 { display: none; }
+.reveal .slides section.bayes-shot img {
+  height: 550px; max-height: 550px; width: auto; max-width: 100%;
+  object-fit: contain; margin: 0 auto;
+}
+
+/* A text shown as a letter: the opening of one document, set in a serif on
+   paper, so a row of a text dataset reads as the thing it is (deck 6). */
+.reveal .bayes-letter {
+  background: #fffdf8; border: 1px solid #e3ddcf; border-radius: 3px;
+  box-shadow: 0 3px 14px rgba(40, 30, 10, .10);
+  padding: 22px 28px 16px; color: #2b2a26;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 16px; line-height: 1.5; text-align: left;
+}
+.reveal .bayes-letter p { margin: 0 0 .7em; font-size: inherit; }
+.reveal .bayes-letter__head {
+  font-variant: small-caps; letter-spacing: .05em; font-size: 17px;
+  border-bottom: 1px solid #e3ddcf; padding-bottom: 8px; margin-bottom: 12px;
+}
+.reveal .bayes-letter__foot {
+  font-family: var(--r-main-font, sans-serif); font-size: 13px; color: var(--bayes-muted, #7a7a70);
+  border-top: 1px solid #e3ddcf; padding-top: 8px; margin-top: 4px;
+}
+
+/* ============================================================ formulas
+
+   .bayes-eq       a panel for a display equation; --hero for the one equation
+                   a slide is about, --small for a
+                   long one in a column, __line for text and figure in a row
+   .bayes-terms    equal cards in a row, one per term of a formula: label,
+                   symbol, words. data-op on a card prints the operator in the
+                   gap to the next one, so that the row reads as a formula
+   .bayes-eqrows   the same equation in several notations, one per row
+   .bayes-notation how to read the symbols on the slide
+
+   Cards and symbols use the colours of the update: grey prior, orange
+   likelihood and evidence, petrol posterior.                              */
+
+.reveal .bayes-eq, .reveal .bayes-term, .reveal .bayes-eqrow { color: var(--bayes-ink); }
+.reveal .bayes-eq p, .reveal .bayes-term p, .reveal .bayes-eqrow p { margin: 0; max-width: none; }
+.reveal .bayes-eq .katex-display, .reveal .bayes-term .katex-display,
+.reveal .bayes-eqrow .katex-display { margin: 0; }
+
+.reveal .bayes-eq {
+  display: flex; flex-direction: column; align-items: center; gap: .7rem;
+  box-sizing: border-box; width: 100%;
+  margin: .5rem 0 .9rem; padding: .75rem 1rem;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+}
+.reveal .bayes-eq--hero { padding: 1.3rem 1rem; margin: 0 0 1.4rem; font-size: 34px; }
+.reveal .bayes-eq--small { font-size: .84em; }
+.reveal .bayes-eq__line { display: flex; align-items: center; justify-content: center; gap: 1.2rem; padding: .6rem 0; }
+.reveal .bayes-eq__line > p { flex: 0 0 auto; }
+
+.reveal .bayes-terms {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: 2.6rem; margin: 0;
+}
+.reveal .bayes-term {
+  position: relative; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: .8rem;
+  padding: .85rem 1rem 1rem; text-align: center;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border);
+  border-top: 4px solid var(--term);
+  border-radius: var(--bayes-r-lg);
+  font-size: var(--fs-take); line-height: 1.35;
+}
+.reveal .bayes-term.is-prior { --term: #8a8a80; --term-ink: #6b6b62; }
+.reveal .bayes-term.is-lik   { --term: #d0661a; --term-ink: #b85410; }
+.reveal .bayes-term.is-post  { --term: #00757f; --term-ink: #00757f; }
+.reveal .bayes-term__label {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-note); font-weight: 700; line-height: 1.2;
+  color: var(--term-ink);
+}
+.reveal .bayes-term[data-op]::after {
+  content: attr(data-op);
+  position: absolute; left: 100%; top: 50%; width: 2.6rem;
+  transform: translateY(-50%);
+  text-align: center; line-height: 1;
+  font-family: KaTeX_Main, "Cambria Math", serif; font-size: 32px;
+  color: var(--bayes-muted);
+}
+.reveal .bayes-term.is-filled { background: var(--term); border-color: var(--term); color: #fff; }
+.reveal .bayes-term.is-filled .bayes-term__label { color: #fff; }
+
+.reveal .bayes-terms--big .bayes-term { padding: 1.3rem 1.2rem 1.5rem; gap: 1.5rem; }
+.reveal .bayes-terms--big .bayes-term .katex-display { font-size: 48px; }
+.reveal .bayes-terms--compact { gap: 1rem; margin-top: .7rem; }
+.reveal .bayes-terms--compact .bayes-term { gap: .45rem; padding: .55rem .6rem .7rem; }
+.reveal .bayes-terms--defs { gap: 1rem; }
+.reveal .bayes-terms--defs .bayes-term { font-size: var(--fs-note); }
+.reveal .bayes-terms--defs .bayes-term .katex-display { font-size: 25px; }
+.reveal .bayes-terms--flow { margin-bottom: 1.4rem; }
+.reveal .bayes-terms--flow .bayes-term { gap: .5rem; padding: .65rem .8rem .75rem; font-size: var(--fs-note); }
+.reveal .bayes-terms--flow .bayes-term .katex-display { font-size: 28px; }
+.reveal .bayes-terms--curves .bayes-term { gap: .55rem; padding: .65rem .8rem .5rem; }
+.reveal .bayes-terms--curves + .fragment { margin-top: 1rem; }
+.reveal .bayes-terms--curves + .fragment .bayes-aside { margin-top: .6rem; max-width: none; }
+.reveal .bayes-terms--curves + .fragment .bayes-aside p { max-width: none; }
+
+.reveal .bayes-eqrows {
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+  background: var(--bayes-surface);
+}
+.reveal .bayes-eqrow {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center;
+  min-height: 108px; padding: .2rem 1.4rem;
+}
+.reveal .bayes-eqrow + .bayes-eqrow { border-top: 1px solid var(--bayes-hairline); }
+.reveal .bayes-eqrow .katex-display, .reveal .bayes-eqrow .katex-display > .katex { text-align: left; }
+.reveal .bayes-eqrow__label { font-size: var(--fs-note); line-height: 1.3; }
+.reveal .bayes-eqrows + .bayes-take { margin-top: 1.5rem; }
+
+.reveal .bayes-notation {
+  margin-top: 1.1rem; padding: .5rem .9rem;
+  background: var(--bayes-strip); border-radius: var(--bayes-r-md);
+  font-size: var(--fs-note); color: var(--bayes-ink-2);
+}
+.reveal .bayes-notation p {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.8rem;
+  margin: 0; max-width: none;
+}
+
+/* figures that replace each other on a click, one exactly above the other */
+.reveal .bayes-layer, .reveal .bayes-layer .cell-output-display { width: 100%; }
+.reveal .bayes-layer { background: var(--bayes-paper); }   /* hides the figure underneath */
+.reveal .bayes-layer img { width: 800px; margin: 0 auto; }
+
+/* bullets above a full-width figure use the full width as well */
+.reveal .bayes-body .bayes-wide ul > li { max-width: none; margin-bottom: .4em; }
+/* the same for bullets below a full-width figure or output */
+.reveal .bayes-body > .cell ~ ul > li,
+.reveal .bayes-body > .fragment > .cell ~ ul > li { max-width: none; }
+
+/* ------------------------------------------------- the timetable (session 1)
+
+   Two days side by side, built from schedule.yml by timetable_html(). The
+   height of a block is its share of the day (flex-grow = minutes).          */
+.reveal .bayes-tt { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; height: 470px; }
+.reveal .bayes-tt__day { display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+.reveal .bayes-tt__head { display: flex; align-items: baseline; gap: .8rem; padding-bottom: .35rem; }
+.reveal .bayes-tt__head b {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 26px; letter-spacing: -.02em;
+  color: var(--bayes-ink);
+}
+.reveal .bayes-tt__head span { font-size: var(--fs-note); color: var(--bayes-ink-3); }
+.reveal .bayes-tt__row {
+  flex: 1 1 0; min-height: 0; box-sizing: border-box;
+  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: .6rem;
+  padding: 0 1rem; border-radius: var(--bayes-r-sm);
+  font-size: 18px; line-height: 1.2;
+}
+.reveal .bayes-tt__row .k { font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-note); font-weight: 700; }
+.reveal .bayes-tt__row .d { font-size: var(--fs-cap); font-variant-numeric: tabular-nums; opacity: .8; }
+.reveal .bayes-tt__row .t { font-weight: 500; }
+.reveal .bayes-tt__row code { font-size: .92em; background: none; padding: 0; color: inherit; }
+/* quiet cards: the colour is only in the edge and the label */
+.reveal .bayes-tt__row--session, .reveal .bayes-tt__row--exercise {
+  background: var(--bayes-surface); color: var(--bayes-ink);
+  border: 1px solid var(--bayes-border); border-left: 4px solid var(--tt);
+}
+.reveal .bayes-tt__row--session  { --tt: var(--bayes-primary); }
+.reveal .bayes-tt__row--exercise { --tt: var(--bayes-play); background: var(--bayes-strip); }
+.reveal .bayes-tt__row--session .k, .reveal .bayes-tt__row--exercise .k { color: var(--tt); }
+
+/* --------------------------------------------------- package cards (session 1) */
+.reveal .bayes-pkgs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.reveal .bayes-pkg {
+  padding: 1.4rem 1.1rem 1.2rem; box-sizing: border-box;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+  font-size: var(--fs-note); line-height: 1.4;
+}
+.reveal .bayes-pkg.is-main { border: 2px solid var(--bayes-primary); }
+.reveal .bayes-pkg img { display: block; height: 128px; width: auto; margin: 0 auto 1rem; }
+.reveal .bayes-pkg__name {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 24px; font-weight: 700;
+  letter-spacing: -.02em; line-height: 1.1;
+}
+.reveal .bayes-pkg__role { color: var(--bayes-muted); margin: .2rem 0 .8rem; }
+.reveal .bayes-pkg.is-main .bayes-pkg__role { color: var(--bayes-primary); font-weight: 600; }
+
+/* ------------------------------------------------------------- a quick vote
+
+   Four answers to choose from by show of hands, before the solution comes. */
+.reveal .bayes-vote { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.reveal .bayes-vote p {
+  display: flex; align-items: center; gap: .7rem; margin: 0; padding: .8rem .9rem;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-border);
+  border-radius: var(--bayes-r-md);
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 25px; font-weight: 700;
+}
+.reveal .bayes-vote strong {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; line-height: 32px;
+  text-align: center; font-size: var(--fs-note); font-weight: 700;
+  background: var(--bayes-primary); color: #fff;
+}
+.reveal .bayes-label + .bayes-vote { margin-top: .8rem; }
+
+/* learning goals: two by two */
+.reveal .bayes-toc.bayes-toc--2 { grid-template-columns: 1fr 1fr; gap: 1rem; }
+.reveal .bayes-toc--2 .bayes-toc__item { padding: 1.1rem 1.3rem 1.2rem; }
+.reveal .bayes-toc--2 p { font-size: var(--fs-take); color: var(--bayes-ink-2); }
+
+/* a chain of percentages (.bayes-terms--big) that leaves room for an equation */
+.reveal .bayes-terms--chain .bayes-term { gap: .7rem; padding: .9rem 1rem 1rem; }
+.reveal .bayes-terms--chain + .bayes-eq { margin-top: 1.5rem; }
+
+/* a takeaway line directly below a full-width figure sits closer to it */
+.reveal .bayes-body > .cell + .bayes-take { margin-top: 1.5rem; }
+
+/* cards that are no part of the update (steps, definitions) stay neutral */
+.reveal .bayes-term.is-step { --term: var(--bayes-faint); --term-ink: var(--bayes-ink); }
+.reveal .bayes-terms--steps { margin: .4rem 0 1.2rem; }
+.reveal .bayes-terms--steps .bayes-term { text-align: left; align-items: flex-start; font-size: 18px; }
+.reveal .bayes-terms--model .bayes-term { gap: 1rem; padding: 1.1rem .7rem 1.3rem; font-size: 18px; }
+.reveal .bayes-eqrows + .bayes-terms { margin-top: 1rem; }
+
+/* -------------------------------------------------- the example report (session 5)
+
+   .bayes-report       a paragraph from a paper beside numbered notes
+   .bayes-swap         weak and better sentences, side by side
+   .bayes-check        a checklist whose boxes can be ticked
+   .bayes-terms--lists cards that hold a list instead of a formula           */
+
+.reveal .bayes-report { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 1.8rem; }
+.reveal .bayes-report__paper {
+  padding: 1.3rem 1.6rem 1.4rem; background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+}
+.reveal .bayes-report__paper p { max-width: none; margin: 0; font-size: 21px; line-height: 1.62; }
+.reveal .column .bayes-report__paper p { font-size: 19px; line-height: 1.55; }
+.reveal .bayes-report__paper .bayes-label p { font-size: var(--fs-cap); line-height: 1.3; margin-bottom: .6rem; }
+.reveal .bayes-report .mk, .reveal .bayes-report__paper .mk {
+  background: color-mix(in oklab, var(--bayes-primary) 9%, transparent);
+  border-bottom: 2px solid var(--bayes-primary);
+}
+.reveal .bayes-report__paper .n, .reveal .bayes-report__note .n, .reveal .bayes-report__legend .n {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--bayes-primary); color: #fff;
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 12px; font-weight: 700; line-height: 1;
+}
+.reveal .bayes-report__paper .n { margin: 0 2px 0 5px; vertical-align: 2px; }
+.reveal .bayes-report__notes { display: flex; flex-direction: column; gap: 1rem; justify-content: center; }
+.reveal .bayes-report__note p { display: grid; grid-template-columns: 20px 1fr; gap: .7rem; margin: 0; font-size: 17px; line-height: 1.35; }
+.reveal .bayes-report__legend p { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem 1rem; margin: .9rem 0 0; max-width: none; font-size: var(--fs-note); line-height: 1.3; }
+.reveal .bayes-report__legend .n { margin-right: .4rem; }
+
+.reveal .bayes-swap { display: grid; grid-template-columns: 2fr 3fr; gap: .6rem 1rem; }
+.reveal .bayes-swap__head { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 19px; font-weight: 700; }
+.reveal .bayes-swap__head.is-bad { color: var(--bayes-bad); }
+.reveal .bayes-swap__head.is-good { color: var(--bayes-primary); }
+.reveal .bayes-swap__cell {
+  display: flex; align-items: center; padding: .75rem 1.1rem;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-border);
+  border-left: 4px solid var(--bayes-primary); border-radius: var(--bayes-r-md);
+}
+.reveal .bayes-swap__cell.is-bad { border-left-color: var(--bayes-bad); color: var(--bayes-ink-3); }
+.reveal .bayes-swap__cell p { margin: 0; max-width: none; font-size: 19px; line-height: 1.4; }
+
+.reveal .bayes-check { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.reveal .bayes-check > div {
+  padding: 1.1rem 1.2rem 1.2rem; box-sizing: border-box;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-border);
+  border-top: 4px solid var(--bayes-primary); border-radius: var(--bayes-r-lg);
+}
+.reveal .bayes-check h3 { margin: 0 0 .8rem; font-size: 20px; font-weight: 700; color: var(--bayes-primary); }
+.reveal .bayes-check label {
+  display: grid; grid-template-columns: 20px 1fr; gap: .7rem; padding: .42rem 0;
+  font-size: 18px; line-height: 1.35; cursor: pointer;
+}
+.reveal .bayes-check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--bayes-primary); }
+.reveal .bayes-check input:checked + span { color: var(--bayes-muted); text-decoration: line-through; }
+
+.reveal .bayes-terms--lists { gap: 1rem; }
+.reveal .bayes-terms--lists .bayes-term { align-items: stretch; text-align: left; padding: 1.2rem 1.3rem; }
+.reveal .bayes-terms--lists .bayes-term__label, .reveal .bayes-terms--lists .bayes-term__label p { font-size: 21px; }
+.reveal .bayes-terms--lists ul { margin: 0; }
+.reveal .bayes-terms--lists ul > li { max-width: none; font-size: 19px; line-height: 1.4; margin-bottom: .6em; }
+.reveal .bayes-terms--five { gap: 1.6rem; }
+.reveal .bayes-terms--five .bayes-term[data-op]::after { width: 1.6rem; font-size: 22px; }
+

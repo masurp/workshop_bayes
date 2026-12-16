@@ -1,0 +1,131 @@
+---
+pagetitle: "Session 3 · Inference and prior beliefs"
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.bayes-page}
+
+{{< route variant="bar" active="3" >}}
+
+::: {.bayes-pagehead}
+::: {.bayes-eyebrow}
+Session 3 of 5 · Day 2
+:::
+
+# Inference and prior beliefs
+
+::: {.bayes-lede}
+How to summarize a posterior and draw inferences from it, and how to set priors, the most debated part of a Bayesian analysis and the one that lets knowledge accumulate.
+:::
+:::
+
+{{< procedure active="1,3" base="../" >}}
+
+<div style="height:3rem"></div>
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+THE SESSION
+:::
+
+::: {.bayes-lecture style="--bayes-accent:var(--bayes-era-3)"}
+::: {.bayes-lecture__meta}
+75 minutes, in two parts
+:::
+## Inference and prior beliefs
+
+Once we have a posterior distribution, we can describe it in several ways. We look at point estimates (mean, median, mode), at the highest density interval (HDI) as an expression of uncertainty, at the region of practical equivalence (ROPE) as a way to decide whether an effect is large enough to matter, and at the probability of direction. All of them are available in the package `bayestestR`.
+
+So far, we have mostly let `brms` choose the priors. In the second part, we set them ourselves. We compare uninformative, weakly informative and informative priors, see how much (or how little) they change the posterior, and learn how to inspect them before fitting a model. Finally, we use the posterior of one analysis as the prior of the next, and watch the estimate become more precise with every batch of data.
+
+{{< deck file="03_inference-priors" base="../" >}}
+:::
+
+::: {.bayes-caption}
+The slides open in their own tab, so you can keep them beside this page. Press `S` in the deck for the speaker notes. The order of all sessions is on the [programme](../programme.qmd).
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+AFTER THIS SESSION, YOU CAN
+:::
+
+- summarize a posterior with a point estimate and a highest density interval
+- use a region of practical equivalence and the probability of direction to draw inferences
+- specify priors in `brms` with `prior()` and explain when they influence the posterior strongly
+- use the posterior of one analysis as the prior of the next
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+EXPLAINERS
+:::
+
+::: {.bayes-toolgrid}
+```{=html}
+<a class="bayes-toolcard" href="../explainers/posterior-summaries/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/posterior-summaries-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/posterior-summaries-dark.png" alt=""></span>
+  <h3>Summarizing a posterior</h3>
+  <p>Equal-tailed interval, HDI, ROPE and probability of direction, all on one posterior that you can reshape.</p>
+</a>
+<a class="bayes-toolcard" href="../explainers/sequential-updating/index.html" target="_blank" rel="noopener" style="--bayes-accent:var(--bayes-era-3)">
+  <div class="bayes-toolcard__wk">Explainer</div>
+  <span class="bayes-toolcard__icon" aria-hidden="true"><img class="bayes-icon--light" src="../assets/img/explainers/sequential-updating-light.png" alt=""><img class="bayes-icon--dark" src="../assets/img/explainers/sequential-updating-dark.png" alt=""></span>
+  <h3>Yesterday's posterior is today's prior</h3>
+  <p>Add data in batches and see how each posterior becomes the prior of the next step.</p>
+</a>
+```
+:::
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+READINGS
+:::
+
+::: {.bayes-cards .bayes-cards--3}
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Rejecting or accepting parameter values
+The decision rule based on HDI and ROPE.
+
+::: {.bayes-card__cite}
+Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian estimation. *Advances in Methods and Practices in Psychological Science, 1*(2), 270–280. <https://doi.org/10.1177/2515245918771304>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### Indices of effect existence and significance
+A comparison of the indices, including the probability of direction.
+
+::: {.bayes-card__cite}
+Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019). Indices of effect existence and significance in the Bayesian framework. *Frontiers in Psychology, 10*, 2767. <https://doi.org/10.3389/fpsyg.2019.02767>
+:::
+:::
+
+::: {.bayes-card}
+::: {.bayes-card__label}
+Article
+:::
+### The prior in the context of the likelihood
+Why a prior cannot be judged in isolation.
+
+::: {.bayes-card__cite}
+Gelman, A., Simpson, D., & Betancourt, M. (2017). The prior can often only be understood in the context of the likelihood. *Entropy, 19*(10), 555. <https://doi.org/10.3390/e19100555>
+:::
+:::
+:::
+:::
+
+{{< sessionnav n="3" >}}
+
+:::
