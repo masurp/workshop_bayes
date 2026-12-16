@@ -4,6 +4,7 @@ suppressPackageStartupMessages({
 })
 source(here::here("R", "theme-bayes.R"))
 source(here::here("R", "helpers.R"))
+source(here::here("R", "people.R"))
 
 knitr::opts_chunk$set(dev.args = list(bg = "transparent"), comment = "")
 options(width = 80, scipen = 2, digits = 4)

@@ -104,10 +104,11 @@ follow the textbooks the workshop is based on, and the slides name them.
 | The coin toss, and the influence of prior and sample size | Session 1 and the explainer | Examples in Kruschke (2015), chapters 5 and 6 |
 | King Markov and his islands | Session 2 and the explainer | The story is told by McElreath (2020), chapter 9; Kruschke (2015) tells it with a politician |
 | HDI and ROPE as a decision rule | Session 3 | Kruschke (2018) |
-| Translation of textbook code to `brms` | Several sessions | Kurz (2023a, 2023b) |
+| Translation of textbook code to `brms` | Several sessions | Kurz (2026a, 2026b) |
 | Portrait said to show Thomas Bayes | Session 1 | Public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thomas_Bayes.gif). Whether it shows Bayes is doubtful |
 | KaTeX | Formulas on all pages | © Khan Academy and other contributors, [MIT License](https://github.com/KaTeX/KaTeX/blob/main/LICENSE), served from this site |
 | Fonts | Whole site | Space Grotesk, Newsreader, IBM Plex Sans and IBM Plex Mono, each under the [SIL Open Font License 1.1](https://openfontlicense.org), served from this site |
+| Logos of the packages `brms`, `bayestestR`, `tidybayes` and `bayesplot` | Session 1 | Taken from the source repositories of the packages: [brms](https://github.com/paul-buerkner/brms), [bayestestR](https://github.com/easystats/bayestestR), [tidybayes](https://github.com/mjskay/tidybayes), [bayesplot](https://github.com/stan-dev/bayesplot); not covered by the licence of this site |
 | Logo of Vrije Universiteit Amsterdam | Navigation bar, slides | © Vrije Universiteit Amsterdam; not covered by the licence of this site |
 :::
 

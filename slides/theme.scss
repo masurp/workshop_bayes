@@ -50,8 +50,8 @@ $presentation-font-size-root: 36px !default;
 // The deck is LIGHT. Title and divider slides opt in with {.dark}.
 $body-bg:      #faf8f4 !default;
 $body-color:   #1a1a17 !default;
-$link-color:   #a81132 !default;
-$selection-bg: #a81132 !default;
+$link-color:   #00757f !default;
+$selection-bg: #00757f !default;
 
 $code-block-bg:     #f4f2ec !default;
 $code-block-border: #e7e3d9 !default;
@@ -78,13 +78,13 @@ $code-color:        #3a3a34 !default;
                           large screen */
 
   /* the code panel: dark on the light slide, so code reads as its own object */
-  --bayes-code-bg:     #311e1e;
+  --bayes-code-bg:     #10282b;
   --bayes-code-fg:     #dde6e4;
-  --bayes-code-gutter: #7f5f60;
+  --bayes-code-gutter: #4b7074;
 
   /* printed output uses the same dark panel as code; only the text dims a
      touch, since it carries no syntax colour of its own */
-  --bayes-output-fg: #b29e9e;
+  --bayes-output-fg: #93a8ab;
 
   --lh-body: 1.42;
 
@@ -196,7 +196,7 @@ $code-color:        #3a3a34 !default;
 .reveal .bayes-body ul ul > li::before { background: var(--bayes-faint); }
 
 .reveal .bayes-body ol { margin: 0 0 .2em; padding-left: 1.5em; }
-.reveal .bayes-body ol > li { margin: 0 0 .74em; max-width: 30em; }
+.reveal .bayes-body ol > li { margin: 0 0 .74em; max-width: 44em; }  /* numbered steps are long */
 .reveal .bayes-body ol > li::marker {
   font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 500; color: var(--bayes-muted);
@@ -216,7 +216,7 @@ $code-color:        #3a3a34 !default;
   border-left: 3px solid var(--bayes-accent, var(--bayes-primary));
   font-weight: 500;
   color: var(--bayes-ink);
-  max-width: 34em;
+  max-width: 52em;
 }
 .reveal .bayes-take p { margin: 0; max-width: none; font-size: inherit; }
 
@@ -282,7 +282,7 @@ $code-color:        #3a3a34 !default;
   color: var(--bayes-muted);
   margin-top: .5rem;
 }
-.reveal section.dark h2 .bayes-data { color: #b98989; }
+.reveal section.dark h2 .bayes-data { color: #6ba2a9; }
 
 /* UI label — the ONLY tracked-uppercase device in the deck */
 .reveal .bayes-label {
@@ -321,7 +321,7 @@ $code-color:        #3a3a34 !default;
 .reveal .bayes-ref em { font-style: italic; }
 .reveal .bayes-ref a { color: inherit; text-decoration: none; }
 .reveal section.dark .bayes-ref,
-.reveal section.dark .bayes-ref p { color: #a87a7a; }
+.reveal section.dark .bayes-ref p { color: #5c9298; }
 
 /* a figure that should take every pixel the body band allows */
 /* The {{< explainer >}} shortcode wraps its iframe in a <figure>, so the
@@ -1104,7 +1104,7 @@ $code-color:        #3a3a34 !default;
    (--bayes-code-bg, darker than atom-one's own) four of them fall under
    3:1 and vanish from the back of a room: comments #5c6370, R's `<-`
    (class ot) #f74c61, region markers #2980b9, `in` #c45b00, `do` #a43340.
-   Same hues, lifted. */
+   Lifted, and moved to petrol tints with orange for function names. */
 /* The website's own (light) highlighting sheet, site_libs/quarto-html/
    quarto-syntax-highlighting.css, is linked into every deck as well, and its
    `pre > code.sourceCode > span { color: #003b4f }` — dark teal, meant for
@@ -1113,31 +1113,35 @@ $code-color:        #3a3a34 !default;
    inherit from the panel, and the token classes below must beat that sheet. */
 .reveal div.sourceCode pre > code.sourceCode > span { color: inherit; }
 .reveal div.sourceCode code span { color: #c5d4d1; }        /* "Normal" tokens */
-.reveal div.sourceCode code span.co { color: #b89898; }   /* comments: ~5.5:1 */
-.reveal div.sourceCode code span.ot { color: #ffa4a6; }   /* `<-`, `%in%`, TRUE/NULL */
-.reveal div.sourceCode code span.re { color: #61afef; }
+.reveal div.sourceCode code span.co { color: #86a8ad; }   /* comments: ~5.5:1 */
+.reveal div.sourceCode code span.ot { color: #75d2dd; }   /* `<-`, `%in%`, TRUE/NULL */
+.reveal div.sourceCode code span.re { color: #f2b27a; }
 .reveal div.sourceCode code span.in { color: #e0a26a; }
-.reveal div.sourceCode code span.do { color: #e2a1a8; }
+.reveal div.sourceCode code span.do { color: #76c4cd; }
 .reveal div.sourceCode code span.ss,
 .reveal div.sourceCode code span.vs,
-.reveal div.sourceCode code span.wa { color: #ef7f8b; }
-.reveal div.sourceCode code span.fu { color: #61afef; }
-.reveal div.sourceCode code span.at { color: #f96370; }
-.reveal div.sourceCode code span.st { color: #fe8e93; }
+.reveal div.sourceCode code span.wa { color: #58b6c1; }
+.reveal div.sourceCode code span.fu { color: #f2b27a; }
+.reveal div.sourceCode code span.at { color: #4eadb7; }
+.reveal div.sourceCode code span.st { color: #67c4cf; }
 .reveal div.sourceCode code span.dv,
 .reveal div.sourceCode code span.fl,
 .reveal div.sourceCode code span.cn { color: #d19a66; }
-.reveal div.sourceCode code span.sc { color: #e68689; }
+.reveal div.sourceCode code span.sc { color: #58b6c1; }
 .reveal div.sourceCode code span.kw,
 .reveal div.sourceCode code span.cf,
-.reveal div.sourceCode code span.op { color: #f96370; }
-.reveal div.sourceCode code span.va { color: #e06c75; }
+.reveal div.sourceCode code span.op { color: #4eadb7; }
+.reveal div.sourceCode code span.va { color: #46a5b0; }
 
 /* the line-number gutter, when code-line-numbers is on */
 .reveal div.sourceCode code > span > a:first-child::before,
 .reveal pre.numberSource code > span::before { color: var(--bayes-code-gutter); }
 
 /* inline `code` is prose, not a panel, so it stays in the light palette */
+/* Quarto colours code in headings and links in its own blues */
+.reveal h2 code { color: var(--bayes-primary); background: none; }
+.reveal .slides a { color: var(--bayes-primary); }
+
 .reveal p code, .reveal li code, .reveal td code {
   font-size: .92em;
   padding: .08em .35em;
@@ -1181,19 +1185,19 @@ $code-color:        #3a3a34 !default;
 .reveal section.dark p,
 .reveal section.dark li,
 .reveal section.dark strong { color: #f2f0ea; }
-.reveal section.dark a { color: #f79195; }
+.reveal section.dark a { color: #66c3ce; }
 .reveal section.dark .bayes-aside,  .reveal section.dark .bayes-aside p,
-.reveal section.dark .bayes-label,  .reveal section.dark .bayes-label p { color: #d8b2b2; }
-.reveal section.dark .bayes-take { color: #f2f0ea; border-left-color: #f17d83; }
+.reveal section.dark .bayes-label,  .reveal section.dark .bayes-label p { color: #9cc6ca; }
+.reveal section.dark .bayes-take { color: #f2f0ea; border-left-color: #57b6c0; }
 /* the display number is the slide's whole point on a dark ground, so it stays
    cream rather than dropping to the accent blue */
 .reveal section.dark .bayes-display,
 .reveal section.dark .bayes-display p { color: #f2f0ea; }
-.reveal section.dark .bayes-body ul > li::before { background: #f17d83; }
+.reveal section.dark .bayes-body ul > li::before { background: #57b6c0; }
 
-.reveal section.dark .bayes-seqstep { border-color: #613436; color: #b98989; }
-.reveal section.dark .bayes-seqstep--on { border-color: var(--bayes-accent, #a81132); color: #fff; }
-.reveal section.dark .bayes-seq { border-color: #613436; background: #492123; }
+.reveal section.dark .bayes-seqstep { border-color: #024d54; color: #6ba2a9; }
+.reveal section.dark .bayes-seqstep--on { border-color: var(--bayes-accent, #00757f); color: #fff; }
+.reveal section.dark .bayes-seq { border-color: #024d54; background: #00363c; }
 
 /* ----------------------------------------------------------- title slide */
 
@@ -1209,7 +1213,7 @@ $code-color:        #3a3a34 !default;
   font-size: var(--fs-note); color: var(--bayes-muted);
   margin-top: 2.6rem;
 }
-.reveal section.dark .bayes-foot { color: #d59f9f; }
+.reveal section.dark .bayes-foot { color: #7dbbc3; }
 .reveal .bayes-foot .name { color: #f2f0ea; font-weight: 500; }
 
 /* The week's glyph on the title slide — the same figure the home page files
@@ -1219,7 +1223,7 @@ $code-color:        #3a3a34 !default;
    glyph placed in the right column across every row and the text left to
    fall into the left one. The glyph is an SVG, so it is crisp at any width;
    the dark variant is drawn on the site's dark paper, which IS the slide
-   ground (#381819), so nothing needs recolouring. */
+   ground (#00292d), so nothing needs recolouring. */
 .reveal section.center .bayes-body:has(> .bayes-titlefig) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 500px;
@@ -1274,7 +1278,7 @@ body.bayes-dark-slide .bayes-slide-logo { filter: none; opacity: 1; }
 .bayes-piecebar {
   position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 60;
   display: none; align-items: center; justify-content: space-between;
-  padding: 0 12px; background: #381819; color: #fff;
+  padding: 0 12px; background: #00292d; color: #fff;
   font-family: "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600;
 }
 body.bayes-piece .bayes-piecebar { display: flex; }
@@ -1361,3 +1365,265 @@ html.print-pdf .reveal .slides > section > section:not(.stack) {
   font-family: var(--r-main-font, sans-serif); font-size: 13px; color: var(--bayes-muted, #7a7a70);
   border-top: 1px solid #e3ddcf; padding-top: 8px; margin-top: 4px;
 }
+
+/* ============================================================ formulas
+
+   .bayes-eq       a panel for a display equation; --hero for the one equation
+                   a slide is about, --small for a
+                   long one in a column, __line for text and figure in a row
+   .bayes-terms    equal cards in a row, one per term of a formula: label,
+                   symbol, words. data-op on a card prints the operator in the
+                   gap to the next one, so that the row reads as a formula
+   .bayes-eqrows   the same equation in several notations, one per row
+   .bayes-notation how to read the symbols on the slide
+
+   Cards and symbols use the colours of the update: grey prior, orange
+   likelihood and evidence, petrol posterior.                              */
+
+.reveal .bayes-eq, .reveal .bayes-term, .reveal .bayes-eqrow { color: var(--bayes-ink); }
+.reveal .bayes-eq p, .reveal .bayes-term p, .reveal .bayes-eqrow p { margin: 0; max-width: none; }
+.reveal .bayes-eq .katex-display, .reveal .bayes-term .katex-display,
+.reveal .bayes-eqrow .katex-display { margin: 0; }
+
+.reveal .bayes-eq {
+  display: flex; flex-direction: column; align-items: center; gap: .7rem;
+  box-sizing: border-box; width: 100%;
+  margin: .5rem 0 .9rem; padding: .75rem 1rem;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+}
+.reveal .bayes-eq--hero { padding: 1.3rem 1rem; margin: 0 0 1.4rem; font-size: 34px; }
+.reveal .bayes-eq--small { font-size: .84em; }
+.reveal .bayes-eq__line { display: flex; align-items: center; justify-content: center; gap: 1.2rem; padding: .6rem 0; }
+.reveal .bayes-eq__line > p { flex: 0 0 auto; }
+
+.reveal .bayes-terms {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: 2.6rem; margin: 0;
+}
+.reveal .bayes-term {
+  position: relative; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: .8rem;
+  padding: .85rem 1rem 1rem; text-align: center;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border);
+  border-top: 4px solid var(--term);
+  border-radius: var(--bayes-r-lg);
+  font-size: var(--fs-take); line-height: 1.35;
+}
+.reveal .bayes-term.is-prior { --term: #8a8a80; --term-ink: #6b6b62; }
+.reveal .bayes-term.is-lik   { --term: #d0661a; --term-ink: #b85410; }
+.reveal .bayes-term.is-post  { --term: #00757f; --term-ink: #00757f; }
+.reveal .bayes-term__label {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--fs-note); font-weight: 700; line-height: 1.2;
+  color: var(--term-ink);
+}
+.reveal .bayes-term[data-op]::after {
+  content: attr(data-op);
+  position: absolute; left: 100%; top: 50%; width: 2.6rem;
+  transform: translateY(-50%);
+  text-align: center; line-height: 1;
+  font-family: KaTeX_Main, "Cambria Math", serif; font-size: 32px;
+  color: var(--bayes-muted);
+}
+.reveal .bayes-term.is-filled { background: var(--term); border-color: var(--term); color: #fff; }
+.reveal .bayes-term.is-filled .bayes-term__label { color: #fff; }
+
+.reveal .bayes-terms--big .bayes-term { padding: 1.3rem 1.2rem 1.5rem; gap: 1.5rem; }
+.reveal .bayes-terms--big .bayes-term .katex-display { font-size: 48px; }
+.reveal .bayes-terms--compact { gap: 1rem; margin-top: .7rem; }
+.reveal .bayes-terms--compact .bayes-term { gap: .45rem; padding: .55rem .6rem .7rem; }
+.reveal .bayes-terms--defs { gap: 1rem; }
+.reveal .bayes-terms--defs .bayes-term { font-size: var(--fs-note); }
+.reveal .bayes-terms--defs .bayes-term .katex-display { font-size: 25px; }
+.reveal .bayes-terms--flow { margin-bottom: 1.4rem; }
+.reveal .bayes-terms--flow .bayes-term { gap: .5rem; padding: .65rem .8rem .75rem; font-size: var(--fs-note); }
+.reveal .bayes-terms--flow .bayes-term .katex-display { font-size: 28px; }
+.reveal .bayes-terms--curves .bayes-term { gap: .55rem; padding: .65rem .8rem .5rem; }
+.reveal .bayes-terms--curves + .fragment { margin-top: 1rem; }
+.reveal .bayes-terms--curves + .fragment .bayes-aside { margin-top: .6rem; max-width: none; }
+.reveal .bayes-terms--curves + .fragment .bayes-aside p { max-width: none; }
+
+.reveal .bayes-eqrows {
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+  background: var(--bayes-surface);
+}
+.reveal .bayes-eqrow {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: center;
+  min-height: 108px; padding: .2rem 1.4rem;
+}
+.reveal .bayes-eqrow + .bayes-eqrow { border-top: 1px solid var(--bayes-hairline); }
+.reveal .bayes-eqrow .katex-display, .reveal .bayes-eqrow .katex-display > .katex { text-align: left; }
+.reveal .bayes-eqrow__label { font-size: var(--fs-note); line-height: 1.3; }
+.reveal .bayes-eqrows + .bayes-take { margin-top: 1.5rem; }
+
+.reveal .bayes-notation {
+  margin-top: 1.1rem; padding: .5rem .9rem;
+  background: var(--bayes-strip); border-radius: var(--bayes-r-md);
+  font-size: var(--fs-note); color: var(--bayes-ink-2);
+}
+.reveal .bayes-notation p {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.8rem;
+  margin: 0; max-width: none;
+}
+
+/* figures that replace each other on a click, one exactly above the other */
+.reveal .bayes-layer, .reveal .bayes-layer .cell-output-display { width: 100%; }
+.reveal .bayes-layer { background: var(--bayes-paper); }   /* hides the figure underneath */
+.reveal .bayes-layer img { width: 800px; margin: 0 auto; }
+
+/* bullets above a full-width figure use the full width as well */
+.reveal .bayes-body .bayes-wide ul > li { max-width: none; margin-bottom: .4em; }
+/* the same for bullets below a full-width figure or output */
+.reveal .bayes-body > .cell ~ ul > li,
+.reveal .bayes-body > .fragment > .cell ~ ul > li { max-width: none; }
+
+/* ------------------------------------------------- the timetable (session 1)
+
+   Two days side by side, built from schedule.yml by timetable_html(). The
+   height of a block is its share of the day (flex-grow = minutes).          */
+.reveal .bayes-tt { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; height: 470px; }
+.reveal .bayes-tt__day { display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+.reveal .bayes-tt__head { display: flex; align-items: baseline; gap: .8rem; padding-bottom: .35rem; }
+.reveal .bayes-tt__head b {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 26px; letter-spacing: -.02em;
+  color: var(--bayes-ink);
+}
+.reveal .bayes-tt__head span { font-size: var(--fs-note); color: var(--bayes-ink-3); }
+.reveal .bayes-tt__row {
+  flex: 1 1 0; min-height: 0; box-sizing: border-box;
+  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: .6rem;
+  padding: 0 1rem; border-radius: var(--bayes-r-sm);
+  font-size: 18px; line-height: 1.2;
+}
+.reveal .bayes-tt__row .k { font-family: "Space Grotesk", system-ui, sans-serif; font-size: var(--fs-note); font-weight: 700; }
+.reveal .bayes-tt__row .d { font-size: var(--fs-cap); font-variant-numeric: tabular-nums; opacity: .8; }
+.reveal .bayes-tt__row .t { font-weight: 500; }
+.reveal .bayes-tt__row code { font-size: .92em; background: none; padding: 0; color: inherit; }
+/* quiet cards: the colour is only in the edge and the label */
+.reveal .bayes-tt__row--session, .reveal .bayes-tt__row--exercise {
+  background: var(--bayes-surface); color: var(--bayes-ink);
+  border: 1px solid var(--bayes-border); border-left: 4px solid var(--tt);
+}
+.reveal .bayes-tt__row--session  { --tt: var(--bayes-primary); }
+.reveal .bayes-tt__row--exercise { --tt: var(--bayes-play); background: var(--bayes-strip); }
+.reveal .bayes-tt__row--session .k, .reveal .bayes-tt__row--exercise .k { color: var(--tt); }
+
+/* --------------------------------------------------- package cards (session 1) */
+.reveal .bayes-pkgs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.reveal .bayes-pkg {
+  padding: 1.4rem 1.1rem 1.2rem; box-sizing: border-box;
+  background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+  font-size: var(--fs-note); line-height: 1.4;
+}
+.reveal .bayes-pkg.is-main { border: 2px solid var(--bayes-primary); }
+.reveal .bayes-pkg img { display: block; height: 128px; width: auto; margin: 0 auto 1rem; }
+.reveal .bayes-pkg__name {
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 24px; font-weight: 700;
+  letter-spacing: -.02em; line-height: 1.1;
+}
+.reveal .bayes-pkg__role { color: var(--bayes-muted); margin: .2rem 0 .8rem; }
+.reveal .bayes-pkg.is-main .bayes-pkg__role { color: var(--bayes-primary); font-weight: 600; }
+
+/* ------------------------------------------------------------- a quick vote
+
+   Four answers to choose from by show of hands, before the solution comes. */
+.reveal .bayes-vote { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.reveal .bayes-vote p {
+  display: flex; align-items: center; gap: .7rem; margin: 0; padding: .8rem .9rem;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-border);
+  border-radius: var(--bayes-r-md);
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 25px; font-weight: 700;
+}
+.reveal .bayes-vote strong {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; line-height: 32px;
+  text-align: center; font-size: var(--fs-note); font-weight: 700;
+  background: var(--bayes-primary); color: #fff;
+}
+.reveal .bayes-label + .bayes-vote { margin-top: .8rem; }
+
+/* learning goals: two by two */
+.reveal .bayes-toc.bayes-toc--2 { grid-template-columns: 1fr 1fr; gap: 1rem; }
+.reveal .bayes-toc--2 .bayes-toc__item { padding: 1.1rem 1.3rem 1.2rem; }
+.reveal .bayes-toc--2 p { font-size: var(--fs-take); color: var(--bayes-ink-2); }
+
+/* a chain of percentages (.bayes-terms--big) that leaves room for an equation */
+.reveal .bayes-terms--chain .bayes-term { gap: .7rem; padding: .9rem 1rem 1rem; }
+.reveal .bayes-terms--chain + .bayes-eq { margin-top: 1.5rem; }
+
+/* a takeaway line directly below a full-width figure sits closer to it */
+.reveal .bayes-body > .cell + .bayes-take { margin-top: 1.5rem; }
+
+/* cards that are no part of the update (steps, definitions) stay neutral */
+.reveal .bayes-term.is-step { --term: var(--bayes-faint); --term-ink: var(--bayes-ink); }
+.reveal .bayes-terms--steps { margin: .4rem 0 1.2rem; }
+.reveal .bayes-terms--steps .bayes-term { text-align: left; align-items: flex-start; font-size: 18px; }
+.reveal .bayes-terms--model .bayes-term { gap: 1rem; padding: 1.1rem .7rem 1.3rem; font-size: 18px; }
+.reveal .bayes-eqrows + .bayes-terms { margin-top: 1rem; }
+
+/* -------------------------------------------------- the example report (session 5)
+
+   .bayes-report       a paragraph from a paper beside numbered notes
+   .bayes-swap         weak and better sentences, side by side
+   .bayes-check        a checklist whose boxes can be ticked
+   .bayes-terms--lists cards that hold a list instead of a formula           */
+
+.reveal .bayes-report { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 1.8rem; }
+.reveal .bayes-report__paper {
+  padding: 1.3rem 1.6rem 1.4rem; background: var(--bayes-surface);
+  border: 1px solid var(--bayes-border); border-radius: var(--bayes-r-lg);
+}
+.reveal .bayes-report__paper p { max-width: none; margin: 0; font-size: 21px; line-height: 1.62; }
+.reveal .column .bayes-report__paper p { font-size: 19px; line-height: 1.55; }
+.reveal .bayes-report__paper .bayes-label p { font-size: var(--fs-cap); line-height: 1.3; margin-bottom: .6rem; }
+.reveal .bayes-report .mk, .reveal .bayes-report__paper .mk {
+  background: color-mix(in oklab, var(--bayes-primary) 9%, transparent);
+  border-bottom: 2px solid var(--bayes-primary);
+}
+.reveal .bayes-report__paper .n, .reveal .bayes-report__note .n, .reveal .bayes-report__legend .n {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--bayes-primary); color: #fff;
+  font-family: "Space Grotesk", system-ui, sans-serif; font-size: 12px; font-weight: 700; line-height: 1;
+}
+.reveal .bayes-report__paper .n { margin: 0 2px 0 5px; vertical-align: 2px; }
+.reveal .bayes-report__notes { display: flex; flex-direction: column; gap: 1rem; justify-content: center; }
+.reveal .bayes-report__note p { display: grid; grid-template-columns: 20px 1fr; gap: .7rem; margin: 0; font-size: 17px; line-height: 1.35; }
+.reveal .bayes-report__legend p { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem 1rem; margin: .9rem 0 0; max-width: none; font-size: var(--fs-note); line-height: 1.3; }
+.reveal .bayes-report__legend .n { margin-right: .4rem; }
+
+.reveal .bayes-swap { display: grid; grid-template-columns: 2fr 3fr; gap: .6rem 1rem; }
+.reveal .bayes-swap__head { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 19px; font-weight: 700; }
+.reveal .bayes-swap__head.is-bad { color: var(--bayes-bad); }
+.reveal .bayes-swap__head.is-good { color: var(--bayes-primary); }
+.reveal .bayes-swap__cell {
+  display: flex; align-items: center; padding: .75rem 1.1rem;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-border);
+  border-left: 4px solid var(--bayes-primary); border-radius: var(--bayes-r-md);
+}
+.reveal .bayes-swap__cell.is-bad { border-left-color: var(--bayes-bad); color: var(--bayes-ink-3); }
+.reveal .bayes-swap__cell p { margin: 0; max-width: none; font-size: 19px; line-height: 1.4; }
+
+.reveal .bayes-check { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.reveal .bayes-check > div {
+  padding: 1.1rem 1.2rem 1.2rem; box-sizing: border-box;
+  background: var(--bayes-surface); border: 1px solid var(--bayes-border);
+  border-top: 4px solid var(--bayes-primary); border-radius: var(--bayes-r-lg);
+}
+.reveal .bayes-check h3 { margin: 0 0 .8rem; font-size: 20px; font-weight: 700; color: var(--bayes-primary); }
+.reveal .bayes-check label {
+  display: grid; grid-template-columns: 20px 1fr; gap: .7rem; padding: .42rem 0;
+  font-size: 18px; line-height: 1.35; cursor: pointer;
+}
+.reveal .bayes-check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--bayes-primary); }
+.reveal .bayes-check input:checked + span { color: var(--bayes-muted); text-decoration: line-through; }
+
+.reveal .bayes-terms--lists { gap: 1rem; }
+.reveal .bayes-terms--lists .bayes-term { align-items: stretch; text-align: left; padding: 1.2rem 1.3rem; }
+.reveal .bayes-terms--lists .bayes-term__label, .reveal .bayes-terms--lists .bayes-term__label p { font-size: 21px; }
+.reveal .bayes-terms--lists ul { margin: 0; }
+.reveal .bayes-terms--lists ul > li { max-width: none; font-size: 19px; line-height: 1.4; margin-bottom: .6em; }
+.reveal .bayes-terms--five { gap: 1.6rem; }
+.reveal .bayes-terms--five .bayes-term[data-op]::after { width: 1.6rem; font-size: 22px; }
+

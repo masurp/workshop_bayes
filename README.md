@@ -62,7 +62,11 @@ ignore the script.
 
 ## Adapting the workshop
 
-- **Timetable:** edit `schedule.yml`. The programme page reads from it.
+- **Timetable:** edit `schedule.yml`. The programme page reads from it, and so
+  does the slide "The two days" in the first deck. The slide is only updated
+  when the deck is rendered on its own: `quarto render slides/01_basics.qmd`.
+- **Rapid-test example:** the numbers of people are set once, in the setup chunk
+  of `slides/01_basics.qmd`; the figures are drawn by `R/people.R`.
 - **Slides:** each deck in `slides/` is a Quarto document. `slides/_setup.R`
   loads the packages, the figure theme and the helper functions for all decks.
 - **Models:** the models shown in several decks are defined once, in

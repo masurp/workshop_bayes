@@ -1,22 +1,19 @@
 /* ============================================================================
    BAYES design system — shared by light and dark, by the site and the decks.
 
-   Forked from the CADC design system (masurp/cadc) and retuned to a crimson
-   primary on a dark red-brown ground. The two files are kept structurally
+   Forked from the CADC design system (masurp/cadc) and retuned to a petrol
+   primary on a dark petrol ground. The two files are kept structurally
    parallel on purpose: the end state is one neutrally-named house system that
    both courses import, supplying only a palette. Until that extraction, a fix
    made here should be made there, and vice versa.
 
    Colour: --bayes-primary is the primary and carries every interactive
-   element; it is a crimson derived from the Stan logo, at the weight of CADC's
-   blue in oklch, so the sites sit in one family at equal visual weight. The
-   dark ground is the CADC navy rotated to the same hue, lightness and chroma
-   held, so the sites stay identical in weight and contrast.
+   element; it is a petrol (oklch hue 205) at about the weight of CADC's
+   blue, so the sites sit in one family at equal visual weight. The
+   dark ground is the same hue at the lightness of CADC's navy.
 
-   NOTE ON THE GROUND: --bayes-paper/-deep in dark mode sit at the sRGB gamut
-   edge at hue 185, so their chroma is capped slightly below the CADC
-   equivalent. Use these hexes as given — re-deriving them by rotating the
-   CADC values will not land in the same place.
+   NOTE ON THE GROUND: petrol sits at the edge of the sRGB gamut, so its chroma
+   is capped. Use these hexes as given.
 
    Two wayfinding devices, deliberately different shapes so they never read as
    the same thing:
@@ -34,22 +31,22 @@
   --vu-green:       oklch(0.55 0.11 158);  /* stand-in — awaiting official hex */
   --vu-purple:      oklch(0.48 0.14 305);  /* stand-in — awaiting official hex */
 
-  --bayes-primary:      #a81132;
-  --bayes-primary-deep: #800121;
+  --bayes-primary:      #00757f;
+  --bayes-primary-deep: #004f57;
 
   /* --- the five moves of the route ---------------------------------------
      The route is ORDERED (move 1 … move 5), so it gets a sequential ramp and
      not a categorical one. Lightness descends monotonically at near-constant
-     chroma; hue drifts only 176°→140° to keep the ramp alive. This is the
+     chroma; hue stays at about 205°. This is the
      encoding the course argues for, on the course's own site: an ordered
      variable read off one channel that carries order. It is also why the dots
      survive colour-vision deficiency — lightness does the work, hue decorates.
      Every stop clears 3:1 against its ground (WCAG 1.4.11, non-text). */
-  --bayes-era-1: #ce646a;   /* L .63  C .105  H 176 */
-  --bayes-era-2: #bd5059;   /* L .575 C .11   H 167 */
-  --bayes-era-3: #ac3e49;   /* L .52  C .11   H 158 */
-  --bayes-era-4: #96323c;   /* L .465 C .105  H 149 */
-  --bayes-era-5: #7f2630;   /* L .41  C .095  H 140 */
+  --bayes-era-1: #3899a4;   /* L 0.63  C 0.09  H 206 */
+  --bayes-era-2: #208892;   /* L 0.58  C 0.09  H 205 */
+  --bayes-era-3: #047781;   /* L 0.52  C 0.09  H 205 */
+  --bayes-era-4: #00666f;   /* L 0.47  C 0.08  H 205 */
+  --bayes-era-5: #00555c;   /* L 0.41  C 0.07  H 204 */
 
   /* --- neutrals ----------------------------------------------------------- */
   --bayes-paper:     #faf8f4;
@@ -63,19 +60,19 @@
   --bayes-muted:     #7a7a70;
   --bayes-faint:     #9a9a90;
   --bayes-dim:       #a5a199;
-  --bayes-deep:      #32191a;   /* dark surface inside a light page */
-  --bayes-deep-2:    #381819;   /* slide ground */
-  --bayes-play:      #1d7480;   /* the one contrasting accent, used by
+  --bayes-deep:      #03272a;   /* dark surface inside a light page */
+  --bayes-deep-2:    #00292d;   /* slide ground */
+  --bayes-play:      #6d2e5f;   /* the one contrasting accent, used by
                                             the gallery band — see .bayes-play-* */
-  --bayes-play-lift: #6fc3cc;  /* purple on dark */
+  --bayes-play-lift: #efc4e2;  /* the same plum on dark */
 
   /* --- bad on purpose -----------------------------------------------------
-     The one warm colour in the system, reserved for .bayes-badexample and used
-     nowhere else. It has to read as "not ours" against a crimson page, which is
+     A red that nothing else in the system uses, reserved for .bayes-badexample and used
+     nowhere else. It has to read as "not ours" against a petrol page, which is
      exactly what a complementary hue does — and reserving it means the frame
      never has to compete with a chart's own palette for meaning. */
-  --bayes-bad:      #9a5b12;
-  --bayes-bad-tint: rgba(154, 91, 18, .045);
+  --bayes-bad:      #a32a3e;
+  --bayes-bad-tint: rgba(163, 42, 62, .045);
 
   /* --- shape and rhythm ---------------------------------------------------- */
   --bayes-r-sm: 7px;
@@ -85,31 +82,31 @@
 }
 
 body.quarto-dark {
-  --bayes-paper:    #381819;
-  --bayes-surface:  #492123;
-  --bayes-strip:    #492123;
-  --bayes-hairline: #613436;
-  --bayes-border:   #613436;
+  --bayes-paper:    #00292d;
+  --bayes-surface:  #00363c;
+  --bayes-strip:    #00363c;
+  --bayes-hairline: #024d54;
+  --bayes-border:   #024d54;
   --bayes-ink:      #e7ebea;
   --bayes-ink-2:    #ccd8d6;
-  --bayes-ink-3:    #d8b2b2;
-  --bayes-muted:    #b98989;
-  --bayes-faint:    #a97879;
-  --bayes-dim:      #a97879;
-  --bayes-deep:     #261011;
-  --bayes-primary:    #f17d83;
+  --bayes-ink-3:    #9cc6ca;
+  --bayes-muted:    #6ba2a9;
+  --bayes-faint:    #589299;
+  --bayes-dim:      #589299;
+  --bayes-deep:     #001c20;
+  --bayes-primary:    #57b6c0;
 
   /* the ramp inverts rather than lifting: on a dark ground the ordered
      variable still reads off lightness, so move 1 stays the darkest stop. */
-  --bayes-bad:      #e0a85a;   /* lifted for the dark ground, same hue */
-  --bayes-bad-tint: rgba(224, 168, 90, .08);
+  --bayes-bad:      #f08a90;   /* lifted for the dark ground, same hue */
+  --bayes-bad-tint: rgba(240, 138, 144, .08);
 
-  --bayes-era-1: #c35a61;
-  --bayes-era-2: #de6e74;
-  --bayes-era-3: #f88288;
-  --bayes-era-4: #ffa4a6;
-  --bayes-era-5: #fec8c8;
-  --bayes-play:  #6fc3cc;
+  --bayes-era-1: #2b8f9a;
+  --bayes-era-2: #46a5b0;
+  --bayes-era-3: #5dbbc6;
+  --bayes-era-4: #75d2dd;
+  --bayes-era-5: #a8e4eb;
+  --bayes-play:  #efc4e2;
 }
 
 /* --------------------------------------------------------------- page shell */
@@ -227,7 +224,7 @@ body.quarto-dark .bayes-glyph img.bayes-glyph__dark  { display: block; }
   transition: border-color .15s ease, transform .15s ease;
 }
 /* The accent is the move's own stop on the sequential ramp, so the rule under
-   the thumbnail and the colour inside it are always the same crimson. */
+   the thumbnail and the colour inside it are always the same petrol. */
 .bayes-move .bayes-glyph {
   border-bottom: 2px solid var(--bayes-accent, var(--bayes-primary));
   padding-bottom: .55rem; margin-bottom: .7rem;
@@ -681,11 +678,11 @@ body.quarto-dark .bayes-schematic .bayes-schematic__dark { display: block; }
 
 .bayes-badexample {
   position: relative;
-  border: 1px solid var(--bayes-bad, #9a5b12);
+  border: 1px solid var(--bayes-bad, #a32a3e);
   border-radius: var(--bayes-r-lg);
   padding: 1.6rem .9rem .9rem;
   margin: 1.4rem 0;
-  background: var(--bayes-bad-tint, rgba(154, 91, 18, .045));
+  background: var(--bayes-bad-tint, rgba(163, 42, 62, .045));
 }
 .bayes-badexample::before {
   content: attr(data-why);
@@ -694,7 +691,7 @@ body.quarto-dark .bayes-schematic .bayes-schematic__dark { display: block; }
   margin-left: .9rem;
   padding: .12rem .5rem;
   font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: #fff; background: var(--bayes-bad, #9a5b12);
+  color: #fff; background: var(--bayes-bad, #a32a3e);
   border-radius: 999px;
 }
 /* No data-why given: still say something, never nothing. */
@@ -738,7 +735,7 @@ a.bayes-toolcard:hover { border-color: var(--bayes-accent, var(--bayes-primary))
   flex-wrap: wrap;
 }
 .bayes-play-band h3 { font-size: 1.05rem; font-weight: 700; margin: 0; color: #f2f0ea; }
-.bayes-play-band p { font-size: .85rem; color: #bcaaaa; margin: .45rem 0 0; line-height: 1.5; }
+.bayes-play-band p { font-size: .85rem; color: #a0b3b5; margin: .45rem 0 0; line-height: 1.5; }
 .bayes-play-band a { color: var(--bayes-play-lift) !important; font-weight: 500; font-size: .9rem; white-space: nowrap; text-decoration: none; }
 
 /* ------------------------------------------------------------------ the critique
@@ -1531,7 +1528,7 @@ a.bayes-weight:hover { border-color: var(--bayes-accent, var(--bayes-primary)); 
   border-color: var(--bayes-play-lift); background: rgba(255, 255, 255, .09);
 }
 .bayes-play-band__tool h4 { font-size: .95rem; font-weight: 700; margin: 0; color: #f2f0ea; }
-.bayes-play-band__tool p { font-size: .8rem; color: #bcaaaa; line-height: 1.5; margin: .45rem 0 0; }
+.bayes-play-band__tool p { font-size: .8rem; color: #a0b3b5; line-height: 1.5; margin: .45rem 0 0; }
 .bayes-play-band__tool .go { display: inline-block; margin-top: .4rem; font-weight: 500; }
 .bayes-play-band__time {
   font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
@@ -1585,7 +1582,7 @@ a.bayes-weight:hover { border-color: var(--bayes-accent, var(--bayes-primary)); 
 
 /* "Think twice" is a caution, not a mistake, so it does not borrow
    --bayes-bad (reserved for .bayes-badexample). A pale peach instead: the one
-   second note on a crimson page, quiet enough to sit beside the thumbnails. */
+   second note on a petrol page, quiet enough to sit beside the thumbnails. */
 .bayes-ch {
   --bayes-ch-caution:      #8f5530;   /* 5:1 on the tint below */
   --bayes-ch-caution-bg:   #fbecdf;

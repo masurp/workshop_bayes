@@ -8,8 +8,11 @@
 #   metropolis_islands()    King Markov's travel route (McElreath, 2020)
 #   load_norms()            the experiment data, with the two mean indices
 #   plot_prior_post()       prior and posterior draws of one parameter
+#   effect_summary()        median, HDI, pd and share in the ROPE of several effects
+#   plot_effects()          these effects in one figure, with the ROPE
 #
-# The first five are pure functions and are tested in tests/testthat/.
+# The first five and effect_summary() are pure functions and are tested in
+# tests/testthat/.
 # =============================================================================
 
 # Posterior on a grid. `prior` and `likelihood` are evaluated at the same
@@ -54,7 +57,7 @@ bayes_rule <- function(prevalence, sensitivity, specificity) {
 }
 
 # Highest density interval of a distribution with a known quantile function
-# (Kruschke, 2015; code after Kurz, 2023). `name` is the quantile function,
+# (Kruschke, 2015; code after Kurz, 2026). `name` is the quantile function,
 # for example qbeta, and `...` are its parameters.
 hdi_of_icdf <- function(name, width = .95, tol = 1e-8, ...) {
   if (width <= 0 || width >= 1) stop("`width` must lie between 0 and 1.")
@@ -152,4 +155,63 @@ load_schools <- function(n_schools = 20, seed = 42) {
     ids <- sample(ids, n_schools)
   }
   tibble::as_tibble(d[d$school %in% ids, ])
+}
+
+# One row per effect: median, HDI, probability of direction and the share of
+# the HDI inside the ROPE. `draws` is a data frame with one column of posterior
+# draws per effect; its names become the labels.
+effect_summary <- function(draws, rope = c(-.1, .1), ci = .95) {
+  if (length(rope) != 2 || rope[1] >= rope[2]) stop("`rope` must be a lower and a higher limit.")
+  rows <- lapply(names(draws), function(name) {
+    x <- draws[[name]]
+    hdi <- bayestestR::hdi(x, ci = ci)
+    inside <- x[x >= hdi$CI_low & x <= hdi$CI_high]
+    data.frame(effect = name, median = stats::median(x), low = hdi$CI_low, high = hdi$CI_high,
+               pd = max(mean(x > 0), mean(x < 0)),
+               in_rope = mean(inside >= rope[1] & inside <= rope[2]))
+  })
+  out <- do.call(rbind, rows)
+  out$effect <- factor(out$effect, levels = names(draws))
+  out
+}
+
+# All posterior distributions in one figure, with the ROPE as a grey band and
+# the summary of every effect written next to it.
+plot_effects <- function(draws, rope = c(-.1, .1), ci = .95, base_size = 14, text_size = 4.2) {
+  s <- effect_summary(draws, rope, ci)
+  # One density per effect, scaled to the height of its row. The first effect
+  # is on top, so row i sits at height k - i + 1.
+  k <- ncol(draws)
+  s$row <- k - seq_len(k) + 1
+  curves <- do.call(rbind, lapply(seq_len(k), function(i) {
+    dens <- stats::density(draws[[i]], n = 1024)
+    data.frame(row = s$row[i], value = dens$x, top = s$row[i] + .8 * dens$y / max(dens$y),
+               inside = dens$x >= s$low[i] & dens$x <= s$high[i])
+  }))
+  num <- function(x) formatC(x, format = "f", digits = 2)
+  s$label <- sprintf("%s [%s, %s]\npd %.0f%% · %.0f%% in ROPE", num(s$median), num(s$low), num(s$high),
+                     floor(100 * s$pd), 100 * s$in_rope)
+  right <- max(curves$value)
+  ribbon <- function(data, fill) {
+    ggplot2::geom_ribbon(data = data, ggplot2::aes(x = value, ymin = row, ymax = top, group = row), fill = fill)
+  }
+  ggplot2::ggplot() +
+    ggplot2::annotate("rect", xmin = rope[1], xmax = rope[2], ymin = -Inf, ymax = Inf,
+                      fill = bayes_light$muted, alpha = .25) +
+    ggplot2::geom_vline(xintercept = 0, linetype = "22", colour = bayes_light$muted) +
+    ribbon(curves, "#9dd1d7") +
+    ribbon(curves[curves$inside, ], bayes_accent()) +
+    ggplot2::geom_linerange(data = s, ggplot2::aes(y = row, xmin = low, xmax = high),
+                            colour = bayes_light$ink, linewidth = 1.1) +
+    ggplot2::geom_point(data = s, ggplot2::aes(x = median, y = row), colour = bayes_light$ink, size = 2.8) +
+    ggplot2::geom_text(data = s, ggplot2::aes(x = right, y = row, label = label), hjust = 0, vjust = -.15,
+                       size = text_size, lineheight = 1, family = bayes_font(), colour = bayes_light$ink_2) +
+    ggplot2::scale_y_continuous(breaks = s$row, labels = s$effect,
+                                expand = ggplot2::expansion(add = c(.15, .1))) +
+    ggplot2::scale_x_continuous(breaks = function(limits) {
+      b <- pretty(range(curves$value)); b[b <= right]
+    }, expand = ggplot2::expansion(mult = c(.02, .42))) +
+    ggplot2::labs(x = NULL, y = NULL) +
+    theme_bayes(base_size = base_size, grid = "none") +
+    ggplot2::theme(axis.text.y = ggplot2::element_text(colour = bayes_light$ink_2, vjust = 0))
 }

@@ -157,3 +157,41 @@ test_that("load_schools returns students nested in schools", {
   expect_equal(nrow(load_schools(500)), 7185)
   expect_error(load_schools(0), "at least 1")
 })
+
+test_that("effect_summary() describes every column", {
+  skip_if_not_installed("bayestestR")
+  # Squares of 1 to 100, divided by 1000: closest together at the lower end, so
+  # the 95% HDI starts at the smallest draw and leaves out the largest ones.
+  squares <- (1:100)^2 / 1000
+  s <- effect_summary(data.frame(up = squares, down = -squares), rope = c(-.1005, .1005))
+  expect_equal(as.character(s$effect), c("up", "down"))
+  expect_equal(s$median, c(2.5505, -2.5505))          # mean of 50^2 and 51^2
+  expect_equal(s$pd, c(1, 1))
+  expect_equal(s$low[1], .001); expect_equal(s$high[2], -.001)
+  expect_true(s$high[1] >= 95^2 / 1000 && s$high[1] <= 96^2 / 1000)
+  # ten draws (1^2 to 10^2) lie in the ROPE, out of 95 or 96 in the HDI
+  expect_equal(s$in_rope, c(10, 10) / 95.5, tolerance = .01)
+})
+
+test_that("effect_summary() counts only draws inside the HDI for the ROPE", {
+  skip_if_not_installed("bayestestR")
+  # 90 draws between 1 and 2, and 10 near zero that the 80% HDI leaves out.
+  draws <- data.frame(x = c(seq(1, 2, length.out = 90), seq(-.05, .05, length.out = 10)))
+  expect_equal(effect_summary(draws, ci = .80)$in_rope, 0)
+  expect_gt(effect_summary(draws, ci = .97)$in_rope, .05)
+})
+
+test_that("effect_summary() takes the larger side for negative effects and refuses a bad ROPE", {
+  skip_if_not_installed("bayestestR")
+  expect_equal(effect_summary(data.frame(x = c(-(1:9), 1)))$pd, .9)
+  expect_error(effect_summary(data.frame(x = 1:10), rope = c(.1, -.1)), "rope")
+})
+
+test_that("plot_effects() shows the effects in the given order, first on top", {
+  skip_if_not_installed("bayestestR")
+  set.seed(1)
+  p <- plot_effects(data.frame(b = rnorm(200, 1, .1), a = rnorm(200, 0, .1)))
+  built <- ggplot2::ggplot_build(p)
+  axis <- built$layout$panel_params[[1]]$y
+  expect_equal(as.character(axis$get_labels())[order(-axis$breaks)], c("b", "a"))
+})

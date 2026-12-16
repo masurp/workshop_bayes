@@ -52,7 +52,7 @@ data, and the result is a posterior belief. The figures show this for the coin
 toss of Session 1: a broad prior about the probability of heads, seven heads in
 ten tosses, and a posterior that lies between both and is narrower than either.
 You will meet these three parts in every session and exercise, always in the
-same three colours: grey for the prior, blue for the data, crimson for the
+same three colours: grey for the prior, orange for the data, petrol for the
 posterior.
 :::
 :::

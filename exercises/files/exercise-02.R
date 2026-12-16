@@ -85,7 +85,7 @@ posteriors
 # Plot posterior distribution
 posteriors %>%
   ggplot(aes(x = b_Petal.Length)) +
-  geom_histogram(color = "white", fill = "#a81132", bins = 40) +
+  geom_histogram(color = "white", fill = "#00757f", bins = 40) +
   labs(x = "Effect of petal length on sepal length")
 
 # Everything the summary reports about the slope can be computed from this

@@ -7,21 +7,21 @@
      .bayes-prog       the timetable rows inside a day
      .bayes-sign       the three colours of a Bayesian update
 
-   The update colours are the only place the site leaves the crimson family:
-   grey is the prior, blue is the likelihood (the data), crimson is the
+   The update colours are the only place the site leaves the petrol family:
+   grey is the prior, orange is the likelihood (the data), petrol is the
    posterior. Every figure and every explainer uses them in this way, and they
    are never used for decoration.
    ========================================================================= */
 
 :root {
   --bayes-prior: #8a8a80;
-  --bayes-lik:   #2f74b5;
-  --bayes-post:  #a81132;
+  --bayes-lik:   #d0661a;
+  --bayes-post:  #00757f;
 }
 body.quarto-dark {
   --bayes-prior: #b8b0a8;
-  --bayes-lik:   #7fb4e6;
-  --bayes-post:  #f17d83;
+  --bayes-lik:   #f2a25c;
+  --bayes-post:  #57b6c0;
 }
 
 /* ---------------------------------------------------------------- the route */

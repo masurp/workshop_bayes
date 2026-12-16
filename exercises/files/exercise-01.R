@@ -117,7 +117,7 @@ y <- dbinom(4, 10, x)
 
 # Plot
 ggplot(NULL, aes(x = x, y = y)) +
-  geom_line(color = "#2f74b5")
+  geom_line(color = "#d0661a")
 
 # Question: How could we produce a beta density plot with the shapes $\alpha$
 # = 2 and $\beta$ = 20 across probabilities from 0 to 1? How would you plot
@@ -175,7 +175,7 @@ table(toss)
 # Frequency Plot
 ggplot(NULL,
        aes(x = toss)) +
-  geom_bar(fill = "#2f74b5", width = .5) +
+  geom_bar(fill = "#d0661a", width = .5) +
   scale_y_continuous(n.breaks = 5, limits = c(0, 8)) +
   labs(x = "")
 
@@ -203,7 +203,7 @@ d %>%
                       levels = c("prior", "likelihood"))) %>%
   ggplot(aes(x = prob, y = value, color = key)) +
   geom_line() +
-  scale_color_manual(values = c("#8a8a80", "#2f74b5")) +
+  scale_color_manual(values = c("#8a8a80", "#d0661a")) +
   labs(x = expr(theta),
        y = "",
        color = "",
@@ -230,7 +230,7 @@ d %>%
                       levels = c("prior", "likelihood", "posterior"))) %>%
   ggplot(aes(x = prob, y = value, color = key)) +
   geom_line() +
-  scale_color_manual(values = c("#8a8a80", "#2f74b5", "#a81132")) +
+  scale_color_manual(values = c("#8a8a80", "#d0661a", "#00757f")) +
   labs(x = expr(theta), y = "", color = "",
        title = "Prior, likelihood & posterior")
 

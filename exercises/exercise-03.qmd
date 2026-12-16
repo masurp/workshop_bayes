@@ -13,7 +13,7 @@ toc-depth: 3
 source(here::here("R", "theme-bayes.R"))
 ggplot2::theme_set(theme_bayes(base_size = 11))
 bayesplot::bayesplot_theme_set(theme_bayes(base_size = 11))
-bayesplot::color_scheme_set("red")
+bayesplot::color_scheme_set("teal")
 dir.create(here::here("fits"), showWarnings = FALSE)
 knitr::opts_chunk$set(dev.args = list(bg = "transparent"), comment = "#>",
                       fig.width = 6, fig.height = 3.4, fig.align = "center")
@@ -174,7 +174,7 @@ We can now use this data set and visualize the posterior distribution for our ef
 # Histogram
 posterior %>%
   ggplot(aes(x = b_perceptions)) +
-  geom_histogram(color = "white", fill = "#a81132") +
+  geom_histogram(color = "white", fill = "#00757f") +
   labs(x = "Effect of norm perceptions on intention to disclose")
 ```
 
@@ -191,7 +191,7 @@ posterior %>%
   geom_abline(aes(intercept = b_Intercept,
                   slope = b_perceptions,
                   group = .draw),
-              color = "#a81132", linewidth = 1/4, alpha = .1)
+              color = "#00757f", linewidth = 1/4, alpha = .1)
 ```
 
 Although you can technically run any analysis like this, the real benefit of using Bayesian analysis comes with adjusting priors, investigating the convergence of the MCMC draws in more detail and using the posterior in different, more tailored-to-the-hypothesis/interest type of way.
@@ -307,7 +307,7 @@ bind_rows(posteriors, priors) %>%
   geom_density(alpha = .8) +
   xlim(-1, 1) +
   labs(x = expr(theta), y = "", fill = "") +
-  scale_fill_manual(values = c("#a81132", "#8a8a80"))
+  scale_fill_manual(values = c("#00757f", "#8a8a80"))
 ```
 
 ## Convergence diagnostics

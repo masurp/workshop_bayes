@@ -9,8 +9,8 @@
 
      theta is the probability that the coin shows heads. One chart, three
      curves over theta: the Beta(a, b) prior (grey), the binomial likelihood of
-     the tosses so far (blue) and the posterior Beta(a + heads, b + tails)
-     (crimson). As in the slides, each curve is scaled to an area of 1.
+     the tosses so far (orange) and the posterior Beta(a + heads, b + tails)
+     (petrol). As in the slides, each curve is scaled to an area of 1.
 
      It opens on the example of the slides: Beta(30, 30), 4 heads in 10 tosses,
      posterior Beta(34, 36). From there: choose another prior, toss the coin
@@ -37,7 +37,7 @@
   .legend i{width:22px; height:0; border-top:3px solid; border-radius:2px}
   .legend b{font-weight:700}
   .k-pr i{border-color:var(--prior)} .k-lk i{border-color:var(--lik)} .k-po i{border-color:var(--post)}
-  .k-lk b{color:var(--lik)} .k-po b{color:var(--post)} .k-pr b{color:var(--ink-3)}
+  .k-lk b{color:var(--lik-ink)} .k-po b{color:var(--post)} .k-pr b{color:var(--ink-3)}
   body.dark .k-pr b{color:var(--prior)}
   .chart{flex:1 1 auto; min-height:0}
   svg{width:100%; height:100%; display:block}
@@ -45,7 +45,7 @@
   .tile{flex:0 0 auto; padding:7px 12px 8px; min-width:104px}
   .tile .num{font-size:20px; display:block; margin-top:1px; white-space:nowrap}
   .tile.po .num{color:var(--post)}
-  .tile.lk .num{color:var(--lik)}
+  .tile.lk .num{color:var(--lik-ink)}
   #says{flex:1 1 0; min-width:0; margin:0; align-self:center; font-size:13.5px; line-height:1.45; color:var(--ink-2); padding-left:6px}
 
   .side{flex:0 0 300px; padding:12px 14px; display:flex; flex-direction:column; gap:9px; overflow:auto}
@@ -57,7 +57,7 @@
   .f input[type=range]{width:100%; margin:4px 0 0; cursor:pointer; accent-color:var(--prior)}
   .btns{display:flex; flex-wrap:wrap; gap:6px}
   .btns button{flex:1 1 auto; padding:.45rem .6rem}
-  .btns button.toss{background:var(--lik); border-color:var(--lik); color:#fff}
+  .btns button.toss{background:var(--lik-ink); border-color:var(--lik-ink); color:#fff}
   body.dark .btns button.toss{color:#10202e}
   .btns button.toss:hover{filter:brightness(.92)}
   hr{border:0; border-top:1px solid var(--hair); margin:1px 0; width:100%}

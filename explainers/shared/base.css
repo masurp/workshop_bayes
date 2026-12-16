@@ -10,7 +10,8 @@
    the dark ground used on {.dark} slides. shared/base.js sets the class.
 
    The three update colours (--prior, --lik, --post) mean prior, likelihood
-   and posterior, as in every figure of the workshop. Do not use them for
+   and posterior, as in every figure of the workshop. --lik-ink is the same
+   orange, dark enough for text on the light ground. Do not use them for
    anything else.
    ========================================================================= */
 @import url("../../assets/fonts/fonts.css");
@@ -18,21 +19,21 @@
 :root{
   --ink:#1a1a17; --ink-2:#3a3a34; --ink-3:#5a5a52; --muted:#7a7a70; --faint:#9a9a90;
   --hair:#e7e3d9; --border:#e0dcd0; --surface:#ffffff; --strip:#f2f0ea; --paper:#faf8f4;
-  --accent:#a81132; --accent-deep:#800121; --accent-tint:#fae7e7;
-  --play:#1d7480; --play-tint:#e2f1f2;
-  --prior:#8a8a80; --lik:#2f74b5; --post:#a81132;
-  --era-1:#ce646a; --era-2:#bd5059; --era-3:#ac3e49; --era-4:#96323c; --era-5:#7f2630;
+  --accent:#00757f; --accent-deep:#004f57; --accent-tint:#ddf1f3;
+  --play:#6d2e5f; --play-tint:#f6eaf3;
+  --prior:#8a8a80; --lik:#d0661a; --lik-ink:#b85410; --post:#00757f;
+  --era-1:#3899a4; --era-2:#208892; --era-3:#047781; --era-4:#00666f; --era-5:#00555c;
   --font:"Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --body:"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --r-sm:7px; --r-md:9px; --r-lg:12px;
 }
 body.dark{
-  --ink:#f2e6e6; --ink-2:#e2cdcd; --ink-3:#d8b2b2; --muted:#b98989; --faint:#a97879;
-  --hair:#613436; --border:#613436; --surface:#492123; --strip:#492123; --paper:#381819;
-  --accent:#f17d83; --accent-deep:#ffa4a6; --accent-tint:#552528;
-  --play:#6fc3cc; --play-tint:#1e3c40;
-  --prior:#b8b0a8; --lik:#7fb4e6; --post:#f17d83;
+  --ink:#e0eced; --ink-2:#c2d8da; --ink-3:#9cc6ca; --muted:#6ba2a9; --faint:#589299;
+  --hair:#024d54; --border:#024d54; --surface:#00363c; --strip:#00363c; --paper:#00292d;
+  --accent:#57b6c0; --accent-deep:#75d2dd; --accent-tint:#003e44;
+  --play:#efc4e2; --play-tint:#43283d;
+  --prior:#b8b0a8; --lik:#f2a25c; --lik-ink:#f2a25c; --post:#57b6c0;
 }
 *{box-sizing:border-box}
 html,body{margin:0; height:100%}

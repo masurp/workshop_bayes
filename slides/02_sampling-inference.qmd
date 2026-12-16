@@ -4,7 +4,7 @@ pagetitle: "Session 2 · Sampling and inference"
 # NOTE: nothing may go above the first `##`.
 ---
 
-## {.center .dark background-color="#381819"}
+## {.center .dark background-color="#00292d"}
 
 ```{=html}
 <span class="bayes-era" data-era="2" hidden></span>
@@ -38,44 +38,14 @@ Markov Chain Monte Carlo · Bayesian inference vs. NHST
 source(here::here("slides", "_setup.R"))
 library(ggdist)
 
-# The draws of the "Example" slides: 100 draws that are revealed step by step,
-# and two long series of 5000 draws each.
-set.seed(42)
-t  <- replicate(rbeta(1, 14, 7), n = 100)
-t1 <- replicate(rbeta(1, 14, 7), n = 5000)
-t2 <- replicate(rbeta(1, 14, 7), n = 5000)
-
-# The first `n` draws of `x` as a trace (left) and as a histogram (right).
-# `steps` is the length of the x-axis, so that the trace grows into a fixed frame.
-plot_draws <- function(n, x = t, steps = length(x)) {
-  draws <- tibble(r = seq_len(n), t = x[seq_len(n)])
-  p1 <- ggplot(draws, aes(x = r, y = t)) +
-    geom_line(colour = bayes_blue(), linewidth = .35) +
-    geom_point(colour = bayes_blue(), shape = 1, size = if (n > 500) .6 else 1.6) +
-    scale_x_continuous("Sampling steps", limits = c(1, steps)) +
-    scale_y_continuous(expression(theta), limits = c(0, 1), breaks = c(0, .5, 1)) +
-    theme_bayes(base_size = 12)
-  p2 <- ggplot(draws, aes(x = t)) +
-    geom_histogram(colour = "white", fill = bayes_blue(), bins = 30, boundary = 0) +
-    scale_x_continuous(NULL, limits = c(0, 1), breaks = c(0, .5, 1)) +
-    labs(y = "count") +
-    coord_flip() +
-    theme_bayes(base_size = 12, grid = "none")
-  cowplot::plot_grid(p1, p2, rel_widths = c(4, 1), align = "h")
-}
-
 # King Markov's archipelago: ten islands on a ring, numbered (and sized) by
 # their relative population.
 islands <- tibble(island = 1:10,
                   angle = pi / 2 - 2 * pi * (island - 1) / 10,
                   x = cos(angle), y = sin(angle))
-
-# His travel route. The same algorithm, seed and start as the loop on the slide.
-set.seed(7)
-positions <- metropolis_islands(num_weeks = 5e4, n_islands = 10, start = 4)
 ```
 
-## {.center .dark background-color="#381819"}
+## {.center .dark background-color="#00292d"}
 
 ```{=html}
 <span class="bayes-era" data-era="2" hidden></span>
@@ -123,7 +93,7 @@ omega <- (15 - 1) / (15 + 7 - 2)
 tibble(theta = seq(from = 0, to = 1, length.out = 1000)) |>
   mutate(density = dbeta(theta, shape1 = 15, shape2 = 7)) |>
   ggplot() +
-  geom_area(aes(x = theta, y = density), fill = bayes_blue()) +
+  geom_area(aes(x = theta, y = density), fill = bayes_accent()) +
   annotate("segment", x = h[1], xend = h[2], y = 0, yend = 0,
            linewidth = 2, colour = bayes_light$ink) +
   annotate("point", x = omega, y = 0, size = 4, shape = 19, colour = bayes_light$ink) +
@@ -151,7 +121,7 @@ tibble(n = c(500, 5000, 50000)) |>
   mutate(key = fct_inorder(str_c("Sample N = ", n))) |>
   ggplot(aes(x = theta, y = 0)) +
   stat_histinterval(point_interval = mode_hdi, .width = .95,
-                    breaks = 30, fill = bayes_blue()) +
+                    breaks = 30, fill = bayes_accent()) +
   scale_x_continuous(expression(theta), limits = c(0, 1)) +
   scale_y_continuous(NULL, breaks = NULL) +
   facet_wrap(~ key, ncol = 3, scales = "free") +
@@ -159,154 +129,7 @@ tibble(n = c(500, 5000, 50000)) |>
 ```
 
 ::: {.bayes-aside}
-Figures on this and the previous slide after Kruschke (2015) and Kurz (2023).
-:::
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 2.2
-#| fig-alt: "An empty frame of 100 sampling steps with the first draw as a single point, and next to it a histogram with one bar."
-plot_draws(1)
-```
-
-```{r}
-#| echo: true
-set.seed(42)
-t <- replicate(rbeta(1, 14, 7), n = 100)
-t[1]
-```
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 2.2
-#| fig-alt: "The first two draws connected by a line, and a histogram with two bars."
-plot_draws(2)
-```
-
-```{r}
-#| echo: true
-t[1:2]
-```
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 2.2
-#| fig-alt: "The first four draws connected by a line, and a histogram with four bars."
-plot_draws(4)
-```
-
-```{r}
-#| echo: true
-t[1:4]
-```
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 2.2
-#| fig-alt: "The first ten draws as a jagged line, and a histogram of these ten values."
-plot_draws(10)
-```
-
-```{r}
-#| echo: true
-t[1:10]
-```
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 2.2
-#| fig-alt: "The first 25 draws as a jagged line, and a histogram of these 25 values."
-plot_draws(25)
-```
-
-```{r}
-#| echo: true
-t[1:25]
-```
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 2.2
-#| fig-alt: "The first 50 draws as a jagged line that fills half of the frame, and a histogram that begins to pile up around 0.65."
-plot_draws(50)
-```
-
-```{r}
-#| echo: true
-t[1:50]
-```
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 2.2
-#| fig-alt: "All 100 draws as a jagged line across the whole frame, and a histogram with a rough peak around 0.65."
-plot_draws(100)
-```
-
-```{r}
-#| echo: true
-t[1:100]
-```
-
-## Example {background-color="#faf8f4"}
-
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 1.5
-#| fig-alt: "5000 draws form a dense horizontal band, the caterpillar, and the histogram next to it is a smooth bell shape."
-plot_draws(5000, x = t1)
-```
-
-::: {.fragment}
-```{r}
-#| echo: false
-#| fig-width: 11.5
-#| fig-height: 1.5
-#| fig-alt: "Two series of 5000 draws each lie on top of each other as one band, and their two densities overlap almost completely."
-two <- tibble(r = 1:5000, t1, t2) |>
-  pivot_longer(-r, names_to = "key")
-two_colours <- c(t1 = bayes_blue(), t2 = bayes_light$ink_2)
-
-p1 <- ggplot(two, aes(x = r, y = value, colour = key)) +
-  geom_line(linewidth = .3, alpha = .8) +
-  scale_colour_manual(values = two_colours, guide = "none") +
-  scale_y_continuous("probability", limits = c(0, 1), breaks = c(0, .5, 1)) +
-  labs(x = "Sampling steps") +
-  theme_bayes(base_size = 12)
-p2 <- ggplot(two, aes(x = value, colour = key, fill = key)) +
-  geom_density(alpha = .5) +
-  scale_colour_manual(values = two_colours, guide = "none") +
-  scale_fill_manual(values = two_colours, guide = "none") +
-  scale_x_continuous(NULL, limits = c(0, 1), breaks = c(0, .5, 1)) +
-  coord_flip() +
-  theme_bayes(base_size = 12, grid = "none")
-cowplot::plot_grid(p1, p2, rel_widths = c(4, 1), align = "h")
-```
-
-- Even when we resample from the same distribution, in the long run, the data will converge towards the target distribution
-- Here, we can already see one approach to "check" whether the chains have converged: If they form caterpillar plots like the one at the bottom, and the two chains overlap significantly, they both have converged perfectly
+Figures on this and the previous slide after Kruschke (2015) and Kurz (2026).
 :::
 
 ## Try it yourself {background-color="#faf8f4"}
@@ -344,10 +167,13 @@ cowplot::plot_grid(p1, p2, rel_widths = c(4, 1), align = "h")
 ::: {.columns}
 ::: {.column width="60%"}
 - King Markov is a benevolent autocrat of an island kingdom
-- The king's island kingdom is displayed in the figure on the right, with the islands numbered by their relative population sizes
-- He wants to visit each island in his kingdom from time to time
-- Everyone agreed that the king should visit each island in proportion to its population size, visiting the largest island 10 times as often as the smallest, for example
-- The Good King Markov wanted a way to fulfill his obligation without planning his travels months ahead of time and further insisted that he only move among adjacent islands, to minimize time spent on the water (sea monsters, etc.)
+- The islands are numbered by their relative population sizes: island 10 has ten times as many people as island 1
+- He wants to visit each island in proportion to its population size
+- But he does not want to plan his travels months ahead of time, and he only moves among adjacent islands, to minimize time spent on the water (sea monsters, etc.)
+
+::: {.bayes-take}
+How can he get the proportions right without a plan?
+:::
 :::
 
 ::: {.column width="40%"}
@@ -359,8 +185,8 @@ cowplot::plot_grid(p1, p2, rel_widths = c(4, 1), align = "h")
 ggplot(islands, aes(x, y)) +
   annotate("path", x = cos(seq(0, 2 * pi, length.out = 200)),
            y = sin(seq(0, 2 * pi, length.out = 200)),
-           colour = bayes_light$hairline, linewidth = .8, linetype = "dashed") +
-  geom_point(aes(size = island), colour = bayes_blue(), alpha = .9) +
+           colour = "#cbc5b7", linewidth = .8, linetype = "dashed") +
+  geom_point(aes(size = island), colour = bayes_light$ink_3) +
   geom_text(aes(label = island), colour = "white", fontface = "bold",
             size = 3.6) +
   scale_size_area(max_size = 19, guide = "none") +
@@ -374,85 +200,43 @@ ggplot(islands, aes(x, y)) +
 See McElreath (2020), chapter 9.1
 :::
 
-## Theory of the travel computation {background-color="#faf8f4"}
+## The king's rule {background-color="#faf8f4"}
 
-His advisor engineered a clever solution to these demands and here's how it works:
+Each week, the king takes three steps:
 
-1. Wherever the King is, each week he decides between staying put for another week or moving to one of the two adjacent islands. To decide his next move, he **flips a coin**.
-2. If the coin turns up heads, the King considers moving to the adjacent island clockwise around the archipelago. If the coin turns up tails, he considers instead moving counterclockwise. Call the island the coin nominates **the proposal** island.
-
-## Theory of the travel computation {background-color="#faf8f4"}
-
-3. Now, to see whether or not he moves to the proposal island, King Markov counts out **a number of seashells** equal to the relative population size of the proposal island. So for example, if the proposal island is number 9, then he counts out 9 seashells. Then he also counts out **a number of stones** equal to the relative population of the current island. So for example, if the current island is number 10, then King Markov ends up holding 10 stones, in addition to the 9 seashells.
-4. When there are **more seashells than stones**, King Markov always moves to the proposal island. But if there are fewer shells than stones, he discards a number of stones equal to the number of shells. So for example, if there are 4 shells and 6 stones, he ends up with 4 shells and 6 - 4 = 2 stones. Then he places the shells and the remaining stones in a bag. He reaches in and **randomly pulls out one object**. If it is a shell, he moves to the proposal island. Otherwise, he stays put another week. As a result, the probability that he moves is equal to the number of shells divided by the original number of stones.
-
-## Computation of King Markov's travel route {background-color="#faf8f4"}
-
-::: {.columns}
-::: {.column width="54%"}
-```{r}
-#| echo: true
-#| eval: false
-set.seed(7)
-num_weeks <- 5e4
-positions <- rep(0, num_weeks)
-current   <- 4
-for (i in 1:num_weeks) {
-  # record current position
-  positions[i] <- current
-  # flip coin to generate proposal
-  proposal <- current + sample(c(-1, 1), size = 1)
-  # now make sure he loops around from 10 back to 1
-  if (proposal < 1) proposal <- 10
-  if (proposal > 10) proposal <- 1
-  # move?
-  prob_accept_the_proposal <- proposal/current
-  current <- ifelse(runif(1) < prob_accept_the_proposal,
-                    proposal, current)
-}
-```
+::: {.bayes-terms .bayes-terms--steps}
+::: {.bayes-term .is-step data-op="→"}
+::: {.bayes-term__label}
+1 · Flip a coin
 :::
 
-::: {.column width="46%"}
-```{r}
-#| echo: false
-#| fig-width: 4.6
-#| fig-height: 4.2
-#| fig-alt: "The island the King is on in each of the first 500 weeks, with time on a logarithmic vertical axis. He starts on island 4 and wanders back and forth between neighbouring islands."
-tibble(t = 1:5e4, theta = positions) |>
-  slice(1:500) |>
-  ggplot(aes(x = theta, y = t)) +
-  geom_path(linewidth = 1/2, colour = bayes_blue()) +
-  geom_point(size = 1, alpha = .8, colour = bayes_blue()) +
-  scale_x_continuous(expression(theta ~ "(island)"), breaks = 1:10) +
-  scale_y_log10("Time step (week)", breaks = c(1, 2, 5, 20, 100, 500)) +
-  theme_bayes(base_size = 13, grid = "none")
-```
-:::
+Heads: the island next to him clockwise is **the proposal**. Tails: the one counterclockwise.
 :::
 
-## Resulting distribution of time on each island {background-color="#faf8f4"}
-
-::: {.columns}
-::: {.column width="52%"}
-```{r}
-#| echo: false
-#| fig-width: 5.2
-#| fig-height: 3.8
-#| fig-alt: "Bar chart of the number of weeks the King spent on each of the ten islands. The bars rise in even steps from island 1 to island 10."
-tibble(t = 1:5e4, island = positions) |>
-  mutate(island = factor(island)) |>
-  ggplot(aes(x = island)) +
-  geom_bar(fill = bayes_blue()) +
-  labs(y = "weeks")
-```
+::: {.bayes-term .is-step data-op="→"}
+::: {.bayes-term__label}
+2 · Count
 :::
 
-::: {.column width="48%"}
-- Even though the King seems to move randomly across the archipelago, in the end, he visits each island proportional to its population size
-- This is of course a fictitious, somewhat artificial example, but it shows that the algorithm works
-- Drawing from a posterior distribution is, to a certain degree (slightly more complex), similar to such a random walk
+One **seashell** per unit of population on the proposal island, one **stone** per unit on the current island.
 :::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+3 · Decide
+:::
+
+More shells than stones: he moves. Fewer shells: he moves only with a certain probability. Otherwise he stays another week.
+:::
+
+:::
+
+::: {.bayes-eq}
+$$P(\text{move}) = \min\left(1,\; \frac{\text{shells}}{\text{stones}}\right) = \min\left(1,\; \frac{\text{population of the proposal}}{\text{population of the current island}}\right)$$
+:::
+
+::: {.bayes-notation}
+**Example** [from island 10 to island 9: $\frac{9}{10} = 0.9$, he moves in 90% of the cases]{} [from 9 to 10: $\frac{10}{9} > 1$, he always moves]{}
 :::
 
 ## Try it yourself {background-color="#faf8f4"}
@@ -464,6 +248,33 @@ tibble(t = 1:5e4, island = positions) |>
           style="background:transparent"></iframe>
 </div>
 ```
+
+## From islands to parameter values {background-color="#faf8f4"}
+
+::: {.columns}
+::: {.column width="46%"}
+| King Markov | MCMC |
+|---|---|
+| Island | A value of $\theta$ |
+| Population | Its posterior probability |
+| One week | One draw |
+| Weeks per island | The posterior distribution |
+:::
+
+::: {.column width="54%"}
+- Even though the King seems to move randomly, in the end, he visits each island proportional to its population size
+- In the same way, the chain visits each value of $\theta$ in proportion to its posterior probability
+- For each move, it only needs the **ratio** of two posterior probabilities
+:::
+:::
+
+::: {.bayes-eq}
+$$\frac{\textcolor{#00757f}{P(\theta_{new} \mid y)}}{\textcolor{#00757f}{P(\theta_{current} \mid y)}} = \frac{\textcolor{#b85410}{P(y \mid \theta_{new})} \times \textcolor{#7a7a70}{P(\theta_{new})} \;/\; \cancel{P(y)}}{\textcolor{#b85410}{P(y \mid \theta_{current})} \times \textcolor{#7a7a70}{P(\theta_{current})} \;/\; \cancel{P(y)}}$$
+:::
+
+::: {.bayes-take}
+$P(y)$ cancels out: the integral that we could not solve in Session 1 is not needed anymore.
+:::
 
 ## Preliminary summary on MCMC {background-color="#faf8f4"}
 
@@ -478,7 +289,7 @@ An important step in Bayesian simulation-based inference is to check whether the
 :::
 :::
 
-## {.center .dark background-color="#381819"}
+## {.center .dark background-color="#00292d"}
 
 ```{=html}
 <span class="bayes-era" data-era="2" hidden></span>
@@ -510,7 +321,7 @@ knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 # bayesplot does not use ggplot2's theme_set(): give it the deck theme and the
 # posterior colour.
 bayesplot_theme_set(theme_bayes(base_size = 12, grid = "none"))
-color_scheme_set("red")
+color_scheme_set("teal")
 
 # Data and model of the running example. The slides show the equivalent code.
 d <- load_norms()
@@ -588,7 +399,7 @@ d |>
   select(perceptions, behavior) |>
   pivot_longer(everything(), names_to = "key") |>
   ggplot(aes(x = value)) +
-  geom_histogram(colour = "white", fill = bayes_blue(), bins = 30) +
+  geom_histogram(colour = "white", fill = bayes_lik(), bins = 30) +
   facet_wrap(~ key) +
   labs(x = "Likert-type scale from 1 to 7") +
   theme_bayes(base_size = 12, grid = "none")
@@ -613,30 +424,81 @@ d %>%
   psych::describe()
 ```
 
-## Frequentist linear regression {background-color="#faf8f4"}
+## The regression model as a formula {background-color="#faf8f4"}
 
-::: {.columns}
-::: {.column width="36%"}
-We can define this model with the following formula:
-
-$$y_i = \beta_0 + \beta_1x_i + \epsilon_i$$
-
-or alternatively as:
-
-$$y_i \sim Normal(\mu_i, \sigma)$$
-
-$$\mu_i = \beta_0 + \beta_1x_i$$
+::: {.bayes-eqrows}
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+**A line plus an error**
 :::
 
-::: {.column width="64%"}
+$$y_i = \beta_0 + \beta_1 x_i + \epsilon_i$$
+:::
+
+::: {.bayes-eqrow}
+::: {.bayes-eqrow__label}
+**The same as a distribution**
+:::
+
+$$y_i \sim Normal(\mu_i, \sigma) \qquad \text{with} \qquad \mu_i = \beta_0 + \beta_1 x_i$$
+:::
+:::
+
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Data
+:::
+
+$$y_i,\; x_i$$
+
+Self-disclosure and norm perceptions of person $i$
+:::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Intercept
+:::
+
+$$\beta_0$$
+
+Expected self-disclosure at average norm perceptions ($x = 0$)
+:::
+
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Slope
+:::
+
+$$\beta_1$$
+
+Change in $y$ if $x$ increases by 1. This is what we are interested in
+:::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Residual SD
+:::
+
+$$\sigma$$
+
+How far the observations scatter around the line
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$\sim$ "is distributed as"]{} [$\mu_i$ the point on the line for person $i$]{} [$\epsilon_i$ the distance of person $i$ from the line]{}
+:::
+
+## Frequentist linear regression {background-color="#faf8f4"}
+
 ```{r}
 #| echo: true
 m_freq <- lm(behavior_std ~ perceptions_std,
              data = d[1:100,])
 summary(m_freq)
 ```
-:::
-:::
 
 ## Visualization {background-color="#faf8f4"}
 
@@ -650,7 +512,7 @@ summary(m_freq)
                   aes(x = perceptions_std,
                       y = behavior_std)) +
   geom_point(alpha = .5, size = 2) +
-  geom_smooth(method = "lm", color = "#2f74b5") +
+  geom_smooth(method = "lm", color = "#d0661a") +
   labs(title = "One line equals the best fit",
        subtitle = "Frequentist Estimation",
        x = "Norm Perceptions",
@@ -664,37 +526,60 @@ summary(m_freq)
 #| echo: false
 #| fig-width: 5.2
 #| fig-height: 3.8
-#| fig-alt: "Scatterplot of self-disclosure against norm perceptions with one blue regression line that rises from left to right, and its confidence band."
+#| fig-alt: "Scatterplot of self-disclosure against norm perceptions with one orange regression line that rises from left to right, and its confidence band."
 ```
 :::
 :::
 
-## Bayesian linear regression {background-color="#faf8f4"}
+## Bayesian linear regression: The model {background-color="#faf8f4"}
 
-::: {.columns}
-::: {.column width="36%"}
-This model can be expressed with the following formula
+::: {.bayes-terms .bayes-terms--model}
+::: {.bayes-term .is-prior data-op="×"}
+::: {.bayes-term__label}
+Priors (brms defaults)
+:::
 
-::: {.bayes-label}
+$$\textcolor{#7a7a70}{\beta_0 \sim Student\text{-}t(3, -0.1, 2.5)}$$
+
+$$\textcolor{#7a7a70}{\beta_1 \sim flat}$$
+
+$$\textcolor{#7a7a70}{\sigma \sim Student\text{-}t^{+}(3, 0, 2.5)}$$
+:::
+
+::: {.bayes-term .is-lik data-op="∝"}
+::: {.bayes-term__label}
 Likelihood
 :::
 
-$$y_i \sim Normal(\mu_i, \sigma)$$
+$$\textcolor{#b85410}{y_i \sim Normal(\mu_i, \sigma)}$$
 
-$$\mu_i = \beta_0 + \beta_1x_i$$
+$$\textcolor{#b85410}{\mu_i = \beta_0 + \beta_1 x_i}$$
 
-::: {.bayes-label}
-Prior (brms defaults)
+The same model as before
 :::
 
-$$\beta_0 \sim Student\text{-}t(3, -0.1, 2.5)$$
-
-$$\beta_1 \sim flat\ (improper\ uniform)$$
-
-$$\sigma \sim Student\text{-}t^{+}(3, 0, 2.5)$$
+::: {.bayes-term .is-post}
+::: {.bayes-term__label}
+Posterior
 :::
 
-::: {.column width="64%"}
+$$\textcolor{#00757f}{P(\beta_0, \beta_1, \sigma \mid y)}$$
+
+One distribution for all three parameters together
+:::
+
+:::
+
+::: {.bayes-notation}
+**Notation** [$flat$ all values are equally plausible (improper uniform)]{} [$t^{+}$ only the positive half, because $\sigma$ cannot be negative]{}
+:::
+
+::: {.bayes-take}
+The likelihood is the regression we already know. New are the priors, and a result that is a distribution instead of a single estimate.
+:::
+
+## Bayesian linear regression: The code {background-color="#faf8f4"}
+
 ```{r}
 #| echo: true
 #| eval: false
@@ -714,12 +599,10 @@ ps |>
 ```
 
 ::: {.bayes-aside}
-We did not specify any priors, so `brms` used its defaults: a flat prior on the slope and wide Student-t priors on the intercept and on $\sigma$ (which cannot be negative). Priors are the topic of session 6.
-:::
-:::
+We did not specify any priors, so `brms` used its defaults. Priors are the topic of Session 3.
 :::
 
-## Bayesian linear regression {background-color="#faf8f4"}
+## Bayesian linear regression: The result {background-color="#faf8f4"}
 
 ```{r}
 #| echo: true
@@ -750,7 +633,7 @@ b <- fixef(m_bay)[, "Estimate"]
   ggplot() +
   geom_abline(aes(intercept = b_Intercept,
                   slope = b_perceptions_std, group = .draw),
-              color = "#a81132", linewidth = 1/4, alpha = .3) +
+              color = "#00757f", linewidth = 1/4, alpha = .3) +
   geom_abline(intercept = b["Intercept"],
               slope = b["perceptions_std"], linewidth = 1) +
   geom_point(data = d[1:100,],
@@ -768,7 +651,7 @@ b <- fixef(m_bay)[, "Estimate"]
 #| echo: false
 #| fig-width: 4.8
 #| fig-height: 3.8
-#| fig-alt: "The same scatterplot with 200 thin crimson regression lines drawn from the posterior. They fan out around a black line, the posterior mean."
+#| fig-alt: "The same scatterplot with 200 thin petrol regression lines drawn from the posterior. They fan out around a black line, the posterior mean."
 ```
 
 ::: {.bayes-aside}
@@ -808,7 +691,7 @@ map_dfr(c(100, 500, 2000),
 #| echo: false
 #| fig-width: 5.2
 #| fig-height: 4
-#| fig-alt: "The frequentist figure again: one blue line of best fit with its confidence band."
+#| fig-alt: "The frequentist figure again: one orange line of best fit with its confidence band."
 p_freq
 ```
 :::
@@ -818,7 +701,7 @@ p_freq
 #| echo: false
 #| fig-width: 5.2
 #| fig-height: 4
-#| fig-alt: "The Bayesian figure again: 200 crimson regression lines drawn from the posterior around the posterior mean."
+#| fig-alt: "The Bayesian figure again: 200 petrol regression lines drawn from the posterior around the posterior mean."
 p_bay
 ```
 :::
@@ -863,7 +746,7 @@ post_mode <- Mode(draws$b_perceptions_std)
 draws %>%
   ggplot(aes(x = b_perceptions_std, y = 0)) +
   stat_histinterval(point_interval = mode_hdi, .width = .95,
-                    fill = "#a81132", slab_color = "grey92",
+                    fill = "#00757f", slab_color = "grey92",
                     breaks = 40, slab_linewidth = .2,
                     outline_bars = TRUE) +
   annotate(geom = "text", x = post_mode, y = .1, size = 5,
@@ -888,7 +771,7 @@ post_mode <- Mode(draws$b_perceptions_std)
 draws |>
   ggplot(aes(x = b_perceptions_std, y = 0)) +
   stat_histinterval(point_interval = mode_hdi, .width = .95,
-                    fill = "#a81132", slab_color = "grey92",
+                    fill = "#00757f", slab_color = "grey92",
                     breaks = 40, slab_linewidth = .2, outline_bars = TRUE) +
   annotate(geom = "text", x = post_mode, y = .1, size = 5,
            label = paste("Mode =", round(post_mode, 3)), color = "white") +
@@ -1007,18 +890,39 @@ Simulated chains for illustration: one gets stuck repeatedly, and the other thre
 ## Potential scale reduction factor {background-color="#faf8f4"}
 
 ::: {.columns}
-::: {.column width="56%"}
+::: {.column width="58%"}
 - Also known as Gelman-Rubin statistic or "shrink factor"
-- A parameter for the variance between the chains in relation to the variance within the chain
+- Compares the variance between the chains with the variance within the chains
 
-$$\widehat{R} = \sqrt{\frac{\widehat{Var}(\theta|y)}{W}}$$
-
-- $\widehat{Var}(\theta|y)$: Estimator for the posterior variance of $\theta$
-- $W$: Variance within chains
-- If chains converge, the differences between chains should be on average as great as within chains: $\widehat{R} = 1$
+::: {.bayes-eq}
+$$\widehat{R} = \sqrt{\frac{\widehat{Var}(\theta \mid y)}{W}}$$
 :::
 
-::: {.column width="44%"}
+::: {.bayes-terms .bayes-terms--defs}
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+All chains together
+:::
+
+$$\widehat{Var}(\theta \mid y)$$
+
+Estimated variance of the posterior, from the spread within and between the chains
+:::
+
+::: {.bayes-term .is-step}
+::: {.bayes-term__label}
+Each chain on its own
+:::
+
+$$W$$
+
+Average variance within the chains
+:::
+
+:::
+:::
+
+::: {.column width="42%"}
 ```{r}
 #| echo: true
 brms::rhat(m_bay) %>%
@@ -1027,6 +931,10 @@ brms::rhat(m_bay) %>%
 
 No problems in our model!
 :::
+:::
+
+::: {.bayes-take}
+If all chains describe the same distribution, both variances are equal and $\widehat{R} = 1$. Values above 1.01 are a warning sign.
 :::
 
 ## Simulation efficiency {background-color="#faf8f4"}
@@ -1113,7 +1021,7 @@ Gelman, A., & Rubin, D. B. (1992). Inference from iterative simulation using mul
 
 Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
 
-Kurz, A. S. (2023). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.1.0). <https://bookdown.org/content/3686/>
+Kurz, A. S. (2026). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.3.0). <https://solomon.quarto.pub/dbda2/>
 
 Masur, P. K., DiFranzo, D., & Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. *PLOS ONE, 16*(7), e0254670. <https://doi.org/10.1371/journal.pone.0254670>
 

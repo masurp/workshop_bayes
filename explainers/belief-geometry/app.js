@@ -248,7 +248,7 @@
     el("path", { d: "M1000,82 Q985,112 950,124", "class": "lead" }, g);
     block(588, 232, "Posterior", "c-po", ["degree of belief in the", "hypothesis, after seeing", "the evidence"], "start");
     el("path", { d: "M640,216 Q646,196 640,172", "class": "lead" }, g);
-    block(800, 232, "Evidence", "c-lk", ["probability of a positive test overall,", "the sum of the two blue areas:", "P(H) · P(E | H) + P(¬H) · P(E | ¬H)"], "start");
+    block(800, 232, "Evidence", "c-lk", ["probability of a positive test overall,", "the sum of the two orange areas:", "P(H) · P(E | H) + P(¬H) · P(E | ¬H)"], "start");
     el("path", { d: "M846,216 Q852,204 852,192", "class": "lead" }, g);
   }
 
@@ -264,9 +264,9 @@
       "Such tests also have a certain <b>specificity</b> (the ability to correctly identify people who do not have the disease), which is also " + pct(st.spec) + ". This means that they produce false positives in " + pct(1 - st.spec) + " of the cases.",
       "What is the true probability? Only the people with a positive test are left. " + num(f.truePos) + " of them are infected, " + num(f.falsePos) + " are not: " + num(f.truePos) + " / (" + num(f.truePos) + " + " + num(f.falsePos) + ") is about <b>" + post + "</b>.",
       "Non-Bayesian thinking takes the " + pct(st.sens) + " at face value. Bayesian thinking <b>updates a belief</b>: before the test the probability of an infection was " + pct(st.prev) + ", and the positive result raises it to " + post + ".",
-      "When should we use Bayes' theorem? Whenever we have a hypothesis, have observed evidence, and want to know how probable the hypothesis is given that evidence. In the box, the grey column is the hypothesis and the blue areas are the evidence.",
-      "How does this translate into the formula? Each blue area is a width multiplied by a height, in other words a product of two probabilities. The posterior is the area of the true positives divided by the area of all positives.",
-      "Bayes' theorem. The <b>prior</b> is the width of the grey column, the <b>likelihood</b> is the blue share within it, and the <b>posterior</b> is the share of that area among all blue areas.",
+      "When should we use Bayes' theorem? Whenever we have a hypothesis, have observed evidence, and want to know how probable the hypothesis is given that evidence. In the box, the grey column is the hypothesis and the orange areas are the evidence.",
+      "How does this translate into the formula? Each orange area is a width multiplied by a height, in other words a product of two probabilities. The posterior is the area of the true positives divided by the area of all positives.",
+      "Bayes' theorem. The <b>prior</b> is the width of the grey column, the <b>likelihood</b> is the orange share within it, and the <b>posterior</b> is the share of that area among all orange areas.",
       ""
     ];
     note.innerHTML = T[st.step];

@@ -13,7 +13,7 @@ toc-depth: 3
 source(here::here("R", "theme-bayes.R"))
 ggplot2::theme_set(theme_bayes(base_size = 11))
 bayesplot::bayesplot_theme_set(theme_bayes(base_size = 11))
-bayesplot::color_scheme_set("red")
+bayesplot::color_scheme_set("teal")
 dir.create(here::here("fits"), showWarnings = FALSE)
 knitr::opts_chunk$set(dev.args = list(bg = "transparent"), comment = "#>",
                       fig.width = 6, fig.height = 3.4, fig.align = "center")
@@ -115,7 +115,7 @@ We can use these draws to plot the posterior distribution of the slope.
 # Plot posterior distribution
 posteriors %>%
   ggplot(aes(x = b_Petal.Length)) +
-  geom_histogram(color = "white", fill = "#a81132", bins = 40) +
+  geom_histogram(color = "white", fill = "#00757f", bins = 40) +
   labs(x = "Effect of petal length on sepal length")
 ```
 
@@ -243,7 +243,7 @@ bind_rows(
   as_draws_df(model2) %>% as_tibble %>% mutate(model = "two predictors")
 ) %>%
   ggplot(aes(x = b_Petal.Length, linetype = model)) +
-  geom_density(color = "#a81132") +
+  geom_density(color = "#00757f") +
   labs(x = "Effect of petal length on sepal length", linetype = "")
 ```
 

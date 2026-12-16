@@ -103,13 +103,13 @@ d %>%
 d %>%
   ggplot(aes(x = ses, y = math)) +
   geom_point(alpha = .3) +
-  geom_smooth(method = "lm", color = "#2f74b5")
+  geom_smooth(method = "lm", color = "#d0661a")
 
 # Per school (no pooling)
 d %>%
   ggplot(aes(x = ses, y = math)) +
   geom_point(alpha = .3) +
-  geom_smooth(method = "lm", color = "#2f74b5") +
+  geom_smooth(method = "lm", color = "#d0661a") +
   facet_wrap(~school)
 
 # The first plot ignores the schools and fits one line to all students
@@ -184,14 +184,14 @@ head(param)
 param$b_ses %>%
   hdi(ci = c(.9, .95, .99)) %>%
   plot +
-  scale_fill_brewer(palette = "Reds") +
+  scale_fill_manual(values = c("#00757f", "#57b6c0", "#9dd1d7", "#d3ebee")) +
   labs(title = "Effect of socio-economic status on math")
 
 # Quick visual inspection of the variance of the main effect across schools
 param$sd_school__ses^2 %>%
   hdi(ci = c(.9, .95, .99)) %>%
   plot +
-  scale_fill_brewer(palette = "Reds") +
+  scale_fill_manual(values = c("#00757f", "#57b6c0", "#9dd1d7", "#d3ebee")) +
   labs(title = "Variance of the effect")
 
 # Setting meaningful priors --------------------------------------------------
@@ -301,7 +301,7 @@ bind_rows(posteriors, priors) %>%
   ggplot(aes(x = b_ses, fill = type)) +
   geom_density(alpha = .8) +
   labs(x = expr(theta), y = "", fill = "") +
-  scale_fill_manual(values = c("#a81132", "#8a8a80"))
+  scale_fill_manual(values = c("#00757f", "#8a8a80"))
 
 # It is pretty obvious that the data updated our rather vague prior belief
 # considerably.
@@ -425,7 +425,7 @@ param %>%
          value = b_ses + value) %>%
   ggplot(aes(x = value)) +
   annotate("rect", xmin = 1.5, xmax = 2.5, ymin = 0, ymax = Inf, fill = "grey", alpha = .4) +
-  geom_histogram(fill = "#a81132", color = "white") +
+  geom_histogram(fill = "#00757f", color = "white") +
   geom_vline(xintercept = 0, linetype = "dashed") +
   facet_wrap(~school, nrow = 4) +
   labs(x = "Possible parameter values")
@@ -456,7 +456,7 @@ param %>%
               color = "grey50", linewidth = 1/4, alpha = .2) +
   geom_abline(aes(intercept = median_int,
                   slope = median_ses),
-              color = "#a81132", linewidth = 1) +
+              color = "#00757f", linewidth = 1) +
   facet_wrap(~school, nrow = 4) +
   xlim(-2.5, 1.7) +
   ylim(0, 25)
@@ -555,7 +555,7 @@ coef(m3)$id[, "Estimate", ] %>%
   ggplot() +
   geom_abline(aes(intercept = Intercept + it_between * mean_it,
                   slope = it_within),
-              color = "#a81132", alpha = .5) +
+              color = "#00757f", alpha = .5) +
   xlim(-5, 5) +
   ylim(0, 10) +
   labs(x = "Trust (deviation from the person's mean)", y = "Self-disclosure")

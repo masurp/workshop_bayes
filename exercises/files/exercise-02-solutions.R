@@ -85,7 +85,7 @@ posteriors
 # Plot posterior distribution
 posteriors %>%
   ggplot(aes(x = b_Petal.Length)) +
-  geom_histogram(color = "white", fill = "#a81132", bins = 40) +
+  geom_histogram(color = "white", fill = "#00757f", bins = 40) +
   labs(x = "Effect of petal length on sepal length")
 
 # Everything the summary reports about the slope can be computed from this
@@ -182,7 +182,7 @@ bind_rows(
   as_draws_df(model2) %>% as_tibble %>% mutate(model = "two predictors")
 ) %>%
   ggplot(aes(x = b_Petal.Length, linetype = model)) +
-  geom_density(color = "#a81132") +
+  geom_density(color = "#00757f") +
   labs(x = "Effect of petal length on sepal length", linetype = "")
 
 # Exercise 3: Does the first model describe the data well? Use the function

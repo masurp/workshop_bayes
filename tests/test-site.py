@@ -139,6 +139,20 @@ def broken_targets(html_text, page_path, site=SITE):
     return missing
 
 
+def missing_css_files(css_path):
+    """Local files (fonts, images) a style sheet asks for that do not exist.
+    A declaration may list one font in several formats; one of them is enough."""
+    missing = set()
+    for declaration in re.split(r"[;{}](?![^()]*\))", read(css_path)):
+        urls = [u for u in re.findall(r"url\(\s*['\"]?([^'\")]+)", declaration)
+                if not EXTERNAL.match(u) and not u.startswith(("data:", "#"))]
+        gone = [u for u in urls
+                if not (css_path.parent / unquote(urlsplit(u).path)).exists()]
+        if gone and len(gone) == len(urls):
+            missing.update(gone)
+    return sorted(missing)
+
+
 def emails(html_text):
     page = parse(html_text)
     found = [m.group(0) for m in EMAIL.finditer(" ".join(page.text))]
@@ -198,6 +212,16 @@ class CheckerSelfTest(unittest.TestCase):
             self.assertEqual(broken_targets(html, page, site),
                              ["gone.html", "../nope/index.html?to=2#1"])
 
+    def test_missing_font_files_are_found(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            css = pathlib.Path(tmp) / "a.css"
+            (pathlib.Path(tmp) / "there.woff2").write_text("x")
+            css.write_text("""@font-face{src:url("there.woff2?v=1")} b{src:url(gone.woff2)}
+              i{background:url('data:image/png;base64,AA')} u{src:url(https://example.org/x)}
+              s{src:url(there.woff2),url(old-format.ttf)}""")
+            self.assertEqual(missing_css_files(css), ["gone.woff2"])
+
     def test_emails_are_found_in_text_and_mailto(self):
         html = '<p>write to jane.doe@example.org</p><a href="mailto:x@y.nl">mail</a>'
         self.assertEqual(len(emails(html)), 2)
@@ -256,6 +280,19 @@ class BuiltSite(unittest.TestCase):
                 found[str(path.relative_to(SITE))] = sorted(set(hits))
         self.assertEqual(found, {})
 
+    def test_fonts_and_images_of_the_style_sheets_exist(self):
+        # The decks once asked for their fonts in a folder that did not exist
+        # and fell back to a system font without any error.
+        sheets = set()
+        for path in own_html():
+            for url in parse(read(path)).loads:
+                target = (path.parent / unquote(urlsplit(url).path)).resolve()
+                if target.suffix == ".css" and target.is_file():
+                    sheets.add(target)
+        self.assertGreater(len(sheets), 5)
+        found = {str(c.relative_to(SITE)): m for c in sheets if (m := missing_css_files(c))}
+        self.assertEqual(found, {})
+
     def test_no_email_address_on_the_site(self):
         found = {}
         for path in own_html():
@@ -271,6 +308,77 @@ class BuiltSite(unittest.TestCase):
             if hits:
                 found[str(path.relative_to(SITE))] = hits
         self.assertEqual(found, {})
+
+
+# The palette is written down in several places, because knitr and an iframe
+# cannot read the variables of the site. These helpers compare the copies.
+
+def tokens(css_text, selector):
+    """The colour variables of the first rule with this selector."""
+    block = re.search(re.escape(selector) + r"\s*\{(.*?)\}", css_text, re.S)
+    clean = re.sub(r"/\*.*?\*/", "", block.group(1), flags=re.S) if block else ""
+    return {k: v.lower() for k, v in re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})\b", clean)}
+
+
+def r_colours(r_text, vector):
+    """The named colours of an R vector or list."""
+    body = re.search(re.escape(vector) + r"\s*<-\s*(?:c|list)\((.*?)\)", r_text, re.S).group(1)
+    return {k: v.lower() for k, v in re.findall(r'(\w+)\s*=\s*"(#[0-9a-fA-F]{6})"', body)}
+
+
+class Palette(unittest.TestCase):
+    def test_the_helpers(self):
+        self.assertEqual(tokens(":root { --a: #ABCDEF; /* --b: #000000; */ --c: 3px; }", ":root"),
+                         {"a": "#abcdef"})
+        self.assertEqual(r_colours('x <- c(prior = "#ABCDEF", post = "#000000")', "x"),
+                         {"prior": "#abcdef", "post": "#000000"})
+
+    def test_every_copy_of_the_update_colours_is_the_same(self):
+        site = read(ROOT / "assets/_bayes-workshop.scss")
+        shell = read(ROOT / "assets/_bayes-components.scss")
+        tool = read(ROOT / "explainers/shared/base.css")
+        r = read(ROOT / "R/theme-bayes.R")
+        for rule, tool_rule, vector, base in ((":root", ":root", "bayes_trio", "bayes_light"),
+                                              ("body.quarto-dark", "body.dark", "bayes_trio_dark", "bayes_dark")):
+            s, e, trio = tokens(site, rule), tokens(tool, tool_rule), r_colours(r, vector)
+            brand = tokens(shell, rule)["bayes-primary"]
+            for css, name in (("prior", "prior"), ("lik", "likelihood"), ("post", "posterior")):
+                with self.subTest(rule=rule, colour=name):
+                    self.assertEqual(s["bayes-" + css], trio[name])
+                    self.assertEqual(e[css], trio[name])
+            with self.subTest(rule=rule, colour="primary"):
+                self.assertEqual({brand, e["accent"], r_colours(r, base)["primary"]}, {trio["posterior"]})
+
+    def test_the_old_crimson_palette_is_gone(self):
+        old = re.compile(r"#a81132|#2f74b5|#381819|#f17d83|crimson", re.I)
+        found = [str(p.relative_to(ROOT)) for folder in ("R", "assets", "explainers", "exercises", "sessions", "slides")
+                 for p in (ROOT / folder).rglob("*")
+                 if p.suffix in {".R", ".scss", ".css", ".qmd", ".html", ".js"} and old.search(read(p))]
+        self.assertEqual(found, [])
+
+
+def references(text):
+    """(first author, year, start of the title) of each reference in a list."""
+    entry = re.compile(r"^(?:- )?([\w-][^,\n]*), [A-Z]\.[^\n]*?\((\d{4})[a-z]?\)\. ([^\n]+)$", re.M)
+    return {(a, y, re.sub(r"\W+", " ", t).strip().lower()[:30]) for a, y, t in entry.findall(text)}
+
+
+class Readings(unittest.TestCase):
+    def test_the_reference_parser(self):
+        text = "Text (2019). No.\n- Bürkner, P.-C., & Vuorre, M. (2019a). *Ordinal* models: A.\nvan de Schoot, R. (2021). Bayes."
+        self.assertEqual(references(text), {("Bürkner", "2019", "ordinal models a"),
+                                            ("van de Schoot", "2021", "bayes")})
+
+    def test_the_readings_page_lists_every_reference(self):
+        listed = references(read(ROOT / "readings.qmd"))
+        self.assertGreater(len(listed), 20)
+        missing = {}
+        for folder in ("slides", "exercises", "sessions"):
+            for path in (ROOT / folder).glob("*.qmd"):
+                gap = references(read(path)) - listed
+                if gap:
+                    missing[path.name] = sorted(gap)
+        self.assertEqual(missing, {})
 
 
 if __name__ == "__main__":

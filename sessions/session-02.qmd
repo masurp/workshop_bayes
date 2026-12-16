@@ -36,7 +36,7 @@ THE SESSION
 :::
 ## Sampling and inference
 
-A grid approximation works for one parameter and breaks down quickly when a model has many. Markov Chain Monte Carlo (MCMC) methods solve this by drawing samples from the posterior without ever computing it in full. We first see why a large enough sample tells us everything we need to know about a distribution. Then we follow King Markov on his journey across his islands (McElreath, 2020), which is the Metropolis algorithm in the form of a story, and program it in a few lines of R.
+A grid approximation works for one parameter and breaks down quickly when a model has many. Markov Chain Monte Carlo (MCMC) methods solve this by drawing samples from the posterior without ever computing it in full. We first see why a large enough sample tells us everything we need to know about a distribution. Then we follow King Markov on his journey across his islands (McElreath, 2020), which is the Metropolis algorithm in the form of a story, and see why it works without the integral that we could not solve in Session 1.
 
 In the second part, we estimate the same simple regression model twice, on data from an experiment on social norms and self-disclosure: once in the frequentist framework and once with `brms`. The estimates are almost identical, but what we can conclude from them differs. A *p*-value is a statement about the data under a null hypothesis. A posterior distribution is a statement about the parameter. We also learn how to check whether the chains have converged before we interpret anything.
 

@@ -125,7 +125,7 @@ Online book
 The same chapters with brms and tidyverse code.
 
 ::: {.bayes-card__cite}
-Kurz, A. S. (2023b). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition* (version 0.4.0). <https://bookdown.org/content/4857/>
+Kurz, A. S. (2026b). *Statistical rethinking 2 with brms and the tidyverse* (version 0.5.0). <https://solomon.quarto.pub/sr2/>
 :::
 :::
 

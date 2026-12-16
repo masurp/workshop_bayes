@@ -7,7 +7,7 @@
 #   Rscript R/make-explainer-icons.R
 #
 # Each icon is a tiny ggplot in the colours of a Bayesian update (grey prior,
-# blue likelihood, crimson posterior), without axes or text, so that it reads
+# orange likelihood, petrol posterior), without axes or text, so that it reads
 # at 56 pixels. Written in a light and a dark version to assets/img/explainers/
 # and assets/img/exercises/.
 # =============================================================================
@@ -26,7 +26,7 @@ lw <- 2.4   # line width that survives being shown at 56 px
 icons <- list(
 
   # Bayes' theorem as areas: a narrow column of infected people, most of them
-  # positive (crimson), and a sliver of false positives among the healthy (blue).
+  # positive (petrol), and a sliver of false positives among the healthy (orange).
   "belief-geometry" = function(tr, tk) {
     tiles <- data.frame(
       xmin = c(0, 0, .3, .3), xmax = c(.3, .3, 1, 1),
@@ -99,7 +99,7 @@ icons <- list(
       blank
   },
 
-  # Every batch of data makes the posterior narrower: the crimson ramp.
+  # Every batch of data makes the posterior narrower: the petrol ramp.
   "sequential-updating" = function(tr, tk) {
     x <- seq(-3, 4, length.out = 400)
     sds <- c(1.4, .9, .62, .45)

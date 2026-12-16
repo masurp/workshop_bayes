@@ -18,7 +18,7 @@ The literature behind the workshop
 All references used in the slides and exercises, grouped by what they are
 for. None of them has to be read before the workshop. The slides are based on
 the books by Kruschke (2015) and McElreath (2020) and on their translation to
-`brms` by Kurz (2023a, 2023b). If you read only one, start with one of these.
+`brms` by Kurz (2026a, 2026b). If you read only one, start with one of these.
 :::
 :::
 
@@ -29,9 +29,11 @@ TEXTBOOKS
 
 - Kruschke, J. K. (2015). *Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan* (2nd ed.). Academic Press.
 - McElreath, R. (2020). *Statistical rethinking: A Bayesian course with examples in R and Stan* (2nd ed.). CRC Press.
-- Kurz, A. S. (2023a). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.1.0). <https://bookdown.org/content/3686/>
-- Kurz, A. S. (2023b). *Statistical rethinking with brms, ggplot2, and the tidyverse: Second edition* (version 0.4.0). <https://bookdown.org/content/4857/>
+- Kurz, A. S. (2026a). *Doing Bayesian data analysis in brms and the tidyverse* (version 1.3.0). <https://solomon.quarto.pub/dbda2/>
+- Kurz, A. S. (2026b). *Statistical rethinking 2 with brms and the tidyverse* (version 0.5.0). <https://solomon.quarto.pub/sr2/>
 - Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., & Rubin, D. B. (2013). *Bayesian data analysis* (3rd ed.). CRC Press.
+- Gelman, A., & Hill, J. (2007). *Data analysis using regression and multilevel/hierarchical models.* Cambridge University Press.
+- Jackman, S. (2009). *Bayesian analysis for the social sciences.* Wiley.
 :::
 
 ::: {.bayes-block}
@@ -43,6 +45,8 @@ BAYESIAN INFERENCE AND ITS COMPARISON TO NHST
 - Kruschke, J. K., & Liddell, T. M. (2018). The Bayesian new statistics: Hypothesis testing, estimation, meta-analysis, and power analysis from a Bayesian perspective. *Psychonomic Bulletin & Review, 25*, 178–206. <https://doi.org/10.3758/s13423-016-1221-4>
 - Kruschke, J. K. (2018). Rejecting or accepting parameter values in Bayesian estimation. *Advances in Methods and Practices in Psychological Science, 1*(2), 270–280. <https://doi.org/10.1177/2515245918771304>
 - Makowski, D., Ben-Shachar, M. S., Chen, S. H. A., & Lüdecke, D. (2019). Indices of effect existence and significance in the Bayesian framework. *Frontiers in Psychology, 10*, 2767. <https://doi.org/10.3389/fpsyg.2019.02767>
+- Wagenmakers, E.-J. (2007). A practical solution to the pervasive problems of p values. *Psychonomic Bulletin & Review, 14*(5), 779–804. <https://doi.org/10.3758/BF03194105>
+- Rouder, J. N., Speckman, P. L., Sun, D., Morey, R. D., & Iverson, G. (2009). Bayesian t tests for accepting and rejecting the null hypothesis. *Psychonomic Bulletin & Review, 16*(2), 225–237. <https://doi.org/10.3758/PBR.16.2.225>
 :::
 
 ::: {.bayes-block}
@@ -52,9 +56,22 @@ PRIORS, WORKFLOW AND REPORTING
 
 - Gelman, A., Simpson, D., & Betancourt, M. (2017). The prior can often only be understood in the context of the likelihood. *Entropy, 19*(10), 555. <https://doi.org/10.3390/e19100555>
 - Gelman, A., Vehtari, A., Simpson, D., Margossian, C. C., Carpenter, B., Yao, Y., Kennedy, L., Gabry, J., Bürkner, P.-C., & Modrák, M. (2020). *Bayesian workflow*. arXiv. <https://arxiv.org/abs/2011.01808>
+- Gelman, A., Vehtari, A., McElreath, R., Simpson, D., Margossian, C. C., Yao, Y., Kennedy, L., Gabry, J., Bürkner, P.-C., Modrák, M., & Leos Barajas, V. (2026). *Bayesian workflow*. Chapman and Hall/CRC. <https://doi.org/10.1201/9781003044024>
 - Gabry, J., Simpson, D., Vehtari, A., Betancourt, M., & Gelman, A. (2019). Visualization in Bayesian workflow. *Journal of the Royal Statistical Society: Series A, 182*(2), 389–402. <https://doi.org/10.1111/rssa.12378>
+- Kallioinen, N., Paananen, T., Bürkner, P.-C., & Vehtari, A. (2024). Detecting and diagnosing prior and likelihood sensitivity with power-scaling. *Statistics and Computing, 34*, 57. <https://doi.org/10.1007/s11222-023-10366-5>
+- Gelman, A., & Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences. *Statistical Science, 7*(4), 457–472. <https://doi.org/10.1214/ss/1177011136>
 - Kruschke, J. K. (2021). Bayesian analysis reporting guidelines. *Nature Human Behaviour, 5*, 1282–1291. <https://doi.org/10.1038/s41562-021-01177-7>
 - van de Schoot, R., Depaoli, S., King, R., Kramer, B., Märtens, K., Tadesse, M. G., Vannucci, M., Gelman, A., Veen, D., Willemsen, J., & Yau, C. (2021). Bayesian statistics and modelling. *Nature Reviews Methods Primers, 1*, 1. <https://doi.org/10.1038/s43586-020-00001-2>
+:::
+
+::: {.bayes-block}
+::: {.bayes-section-label}
+REGRESSION AND MULTILEVEL MODELS
+:::
+
+- Bürkner, P.-C., & Vuorre, M. (2019). Ordinal regression models in psychology: A tutorial. *Advances in Methods and Practices in Psychological Science, 2*(1), 77–101. <https://doi.org/10.1177/2515245918823199>
+- Vehtari, A., Gelman, A., & Gabry, J. (2017). Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. *Statistics and Computing, 27*(5), 1413–1432. <https://doi.org/10.1007/s11222-016-9696-4>
+- Lewandowski, D., Kurowicka, D., & Joe, H. (2009). Generating random correlation matrices based on vines and extended onion method. *Journal of Multivariate Analysis, 100*(9), 1989–2001. <https://doi.org/10.1016/j.jmva.2009.04.008>
 :::
 
 ::: {.bayes-block}
@@ -67,15 +84,18 @@ SOFTWARE
 - Carpenter, B., Gelman, A., Hoffman, M. D., Lee, D., Goodrich, B., Betancourt, M., Brubaker, M., Guo, J., Li, P., & Riddell, A. (2017). Stan: A probabilistic programming language. *Journal of Statistical Software, 76*(1), 1–32. <https://doi.org/10.18637/jss.v076.i01>
 - Makowski, D., Ben-Shachar, M. S., & Lüdecke, D. (2019). bayestestR: Describing effects and their uncertainty, existence and significance within the Bayesian framework. *Journal of Open Source Software, 4*(40), 1541. <https://doi.org/10.21105/joss.01541>
 - Kay, M. (2024). *tidybayes: Tidy data and geoms for Bayesian models* [R package]. <https://mjskay.github.io/tidybayes/>
+- Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting linear mixed-effects models using lme4. *Journal of Statistical Software, 67*(1), 1–48. <https://doi.org/10.18637/jss.v067.i01>
 :::
 
 ::: {.bayes-block}
 ::: {.bayes-section-label}
-DATA
+DATA AND EXAMPLES
 :::
 
 - Masur, P. K., DiFranzo, D., & Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. *PLOS ONE, 16*(7), e0254670. <https://doi.org/10.1371/journal.pone.0254670>
 - Raudenbush, S. W., & Bryk, A. S. (2002). *Hierarchical linear models: Applications and data analysis methods* (2nd ed.). Sage.
+- Bryk, A. S., & Raudenbush, S. W. (1992). *Hierarchical linear models: Applications and data analysis methods.* Sage.
+- Rains, S. A., Levine, T. R., & Weber, R. (2018). Sixty years of quantitative communication research summarized: Lessons from 149 meta-analyses. *Annals of the International Communication Association, 42*(2), 105–124. <https://doi.org/10.1080/23808985.2018.1446350>
 :::
 
 :::

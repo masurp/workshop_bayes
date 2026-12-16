@@ -154,42 +154,42 @@ bayes_light <- list(
   ink_2    = "#3a3a34",
   ink_3    = "#5a5a52",
   muted    = "#7a7a70",
-  primary = "#a81132",
-  deep     = "#800121"
+  primary = "#00757f",
+  deep     = "#004f57"
 )
 
 bayes_dark <- list(
-  paper    = "#381819",
-  surface  = "#492123",
-  hairline = "#613436",
+  paper    = "#00292d",
+  surface  = "#00363c",
+  hairline = "#024d54",
   ink      = "#e7ebea",
   ink_2    = "#ccd8d6",
-  ink_3    = "#d8b2b2",
-  muted    = "#b98989",
-  primary = "#f17d83",
-  deep     = "#800121"
+  ink_3    = "#9cc6ca",
+  muted    = "#6ba2a9",
+  primary = "#57b6c0",
+  deep     = "#004f57"
 )
 
 # The five-stop move ramp. SEQUENTIAL by construction: lightness descends
-# monotonically at near-constant chroma and hue drifts only 176 to 140 degrees.
+# monotonically at a constant hue (petrol, 205 degrees in oklch).
 # Use it for anything ordered. It is deliberately NOT a categorical palette —
 # adjacent stops are meant to be hard to tell apart out of order, which is the
 # property that makes it honest for an ordered variable.
-bayes_ramp_light <- c("#ce646a", "#bd5059", "#ac3e49", "#96323c", "#7f2630")
-bayes_ramp_dark  <- c("#c35a61", "#de6e74", "#f88288", "#ffa4a6", "#fec8c8")
+bayes_ramp_light <- c("#3899a4", "#208892", "#047781", "#00666f", "#00555c")
+bayes_ramp_dark  <- c("#2b8f9a", "#46a5b0", "#5dbbc6", "#75d2dd", "#a8e4eb")
 
 # Unordered categories need hue separation, not lightness separation, and they
 # need to survive colour vision deficiency. This is Okabe-Ito, reordered so the
-# first colour is the one closest to the workshop's crimson. Use it whenever the
+# first colour is the one closest to the workshop's petrol. Use it whenever the
 # variable has no order — and if you find yourself wanting a sixth colour, the
 # chart probably wants faceting instead.
 bayes_cat <- c(
-  "#a81132", # crimson, the workshop colour
-  "#0072B2", # blue
-  "#D55E00", # vermillion
+  "#00757f", # petrol, the workshop colour
   "#CC79A7", # reddish purple
   "#E69F00", # orange
   "#56B4E9", # sky blue
+  "#D55E00", # vermillion
+  "#0072B2", # blue
   "#F0E442"  # yellow — last on purpose, it is the weakest on light paper
 )
 
@@ -292,12 +292,12 @@ scale_color_bayes_d <- scale_colour_bayes_d
 bayes_accent <- function(dark = FALSE) bayes_tokens(dark)$primary
 
 # --- the three colours of a Bayesian update -----------------------------------
-# Grey is the prior, blue is the likelihood (the data), crimson is the
+# Grey is the prior, orange is the likelihood (the data), petrol is the
 # posterior. Mirrors --bayes-prior, --bayes-lik and --bayes-post in
 # assets/_bayes-workshop.scss. Every figure that shows one of the three uses
 # these colours, and no figure uses them for anything else.
-bayes_trio <- c(prior = "#8a8a80", likelihood = "#2f74b5", posterior = "#a81132")
-bayes_trio_dark <- c(prior = "#b8b0a8", likelihood = "#7fb4e6", posterior = "#f17d83")
+bayes_trio <- c(prior = "#8a8a80", likelihood = "#d0661a", posterior = "#00757f")
+bayes_trio_dark <- c(prior = "#b8b0a8", likelihood = "#f2a25c", posterior = "#57b6c0")
 
 scale_colour_bayes_trio <- function(dark = FALSE, ...) {
   ggplot2::scale_colour_manual(values = if (dark) bayes_trio_dark else bayes_trio, ...)
@@ -308,4 +308,4 @@ scale_fill_bayes_trio <- function(dark = FALSE, ...) {
 scale_color_bayes_trio <- scale_colour_bayes_trio
 
 # A quieter second colour for the frequentist or "data" side of a comparison.
-bayes_blue <- function(dark = FALSE) if (dark) bayes_trio_dark[["likelihood"]] else bayes_trio[["likelihood"]]
+bayes_lik <- function(dark = FALSE) if (dark) bayes_trio_dark[["likelihood"]] else bayes_trio[["likelihood"]]

@@ -191,7 +191,7 @@ summary(m1)
 # Histogram
 posterior %>%
   ggplot(aes(x = b_perceptions)) +
-  geom_histogram(color = "white", fill = "#a81132") +
+  geom_histogram(color = "white", fill = "#00757f") +
   labs(x = "Effect of norm perceptions on intention to disclose")
 
 # Regression lines
@@ -204,7 +204,7 @@ posterior %>%
   geom_abline(aes(intercept = b_Intercept,
                   slope = b_perceptions,
                   group = .draw),
-              color = "#a81132", linewidth = 1/4, alpha = .1)
+              color = "#00757f", linewidth = 1/4, alpha = .1)
 
 # Although you can technically run any analysis like this, the real benefit
 # of using Bayesian analysis comes with adjusting priors, investigating the
@@ -313,7 +313,7 @@ bind_rows(posteriors, priors) %>%
   geom_density(alpha = .8) +
   xlim(-1, 1) +
   labs(x = expr(theta), y = "", fill = "") +
-  scale_fill_manual(values = c("#a81132", "#8a8a80"))
+  scale_fill_manual(values = c("#00757f", "#8a8a80"))
 
 # Convergence diagnostics ====================================================
 
