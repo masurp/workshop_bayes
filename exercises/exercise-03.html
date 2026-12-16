@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise III · Simple regression analysis in brms – Introduction to Bayesian Statistics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-bba4c023cca9f54140e64ad93dcb4785.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-f0be15186261ac3ce296cab2adc93d13.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-bba4c023cca9f54140e64ad93dcb4785.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script defer="" src="../assets/katex/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam" class="navbar-logo light-content">
+    <img src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Introduction to Bayesian Statistics</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../programme.html"> 
+<span class="menu-text">Programme</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../exercises.html"> 
+<span class="menu-text">Exercises</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../explainers.html"> 
+<span class="menu-text">Explainers</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../readings.html"> 
+<span class="menu-text">Readings</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../setup.html"> 
+<span class="menu-text">Preparation</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../info.html"> 
+<span class="menu-text">Info</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#preparation" id="toc-preparation" class="nav-link" data-scroll-target="#preparation">Preparation</a>
+  <ul class="collapse">
+  <li><a href="#loading-packages" id="toc-loading-packages" class="nav-link" data-scroll-target="#loading-packages">Loading packages</a></li>
+  <li><a href="#loading-and-recoding-the-data" id="toc-loading-and-recoding-the-data" class="nav-link" data-scroll-target="#loading-and-recoding-the-data">Loading and recoding the data</a></li>
+  <li><a href="#understanding-the-data-set" id="toc-understanding-the-data-set" class="nav-link" data-scroll-target="#understanding-the-data-set">Understanding the data set</a></li>
+  </ul></li>
+  <li><a href="#simple-regression-analysis" id="toc-simple-regression-analysis" class="nav-link" data-scroll-target="#simple-regression-analysis">Simple regression analysis</a>
+  <ul class="collapse">
+  <li><a href="#fitting-a-simple-regression-with-brms" id="toc-fitting-a-simple-regression-with-brms" class="nav-link" data-scroll-target="#fitting-a-simple-regression-with-brms">Fitting a simple regression with <code>brms</code></a></li>
+  <li><a href="#setting-priors" id="toc-setting-priors" class="nav-link" data-scroll-target="#setting-priors">Setting priors</a></li>
+  </ul></li>
+  <li><a href="#convergence-diagnostics" id="toc-convergence-diagnostics" class="nav-link" data-scroll-target="#convergence-diagnostics">Convergence diagnostics</a>
+  <ul class="collapse">
+  <li><a href="#trace-plots" id="toc-trace-plots" class="nav-link" data-scroll-target="#trace-plots">Trace plots</a></li>
+  <li><a href="#rhat" id="toc-rhat" class="nav-link" data-scroll-target="#rhat">Rhat</a></li>
+  <li><a href="#autocorrelation" id="toc-autocorrelation" class="nav-link" data-scroll-target="#autocorrelation">Autocorrelation</a></li>
+  </ul></li>
+  <li><a href="#bayesian-inference" id="toc-bayesian-inference" class="nav-link" data-scroll-target="#bayesian-inference">Bayesian inference</a>
+  <ul class="collapse">
+  <li><a href="#highest-density-interval-hdi" id="toc-highest-density-interval-hdi" class="nav-link" data-scroll-target="#highest-density-interval-hdi">Highest density interval (HDI)</a></li>
+  <li><a href="#region-of-practical-equivalence-rope" id="toc-region-of-practical-equivalence-rope" class="nav-link" data-scroll-target="#region-of-practical-equivalence-rope">Region of practical equivalence (ROPE)</a></li>
+  <li><a href="#probability-of-direction" id="toc-probability-of-direction" class="nav-link" data-scroll-target="#probability-of-direction">Probability of direction</a></li>
+  <li><a href="#posterior-predictive-check" id="toc-posterior-predictive-check" class="nav-link" data-scroll-target="#posterior-predictive-check">Posterior predictive check</a></li>
+  </ul></li>
+  <li><a href="#exercise" id="toc-exercise" class="nav-link" data-scroll-target="#exercise">Exercise</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+
+<div class="bayes-pagehead">
+<div class="bayes-eyebrow">
+<p>Exercise III · after Session 4, part 1</p>
+</div>
+<section id="simple-regression-analysis-in-brms" class="level1 unlisted">
+<h1 class="unlisted">Simple regression analysis in brms</h1>
+<div class="bayes-lede">
+<p>This tutorial introduces the basic model fitting process as implemented in <code>brms</code>: fitting a simple regression model, setting priors, checking the convergence of the MCMC chains and using the posterior for inference.</p>
+</div>
+<p><a href="files/exercise-03.R" class="bayes-cta" download="exercise-03.R">Download the R script</a></p>
+<p>The same script is also available <a href="files/exercise-03-solutions.R" download="exercise-03-solutions.R">with the solutions</a>. </p>
+</section>
+</div>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>This tutorial introduces the basic model fitting process as implemented in <a href="https://paul-buerkner.github.io/brms/"><code>brms</code></a>. This package provides an interface to fit Bayesian generalized (non-)linear multivariate multilevel models using Stan. Lucky for us, the formula syntax is very similar to that of the package <code>lme4</code> to provide a familiar and simple interface for performing regression analyses. So if you are familiar with fitting multilevel models in <code>lme4</code>, using <code>brms</code> will be a no-brainer. The interesting part is when we work with the posterior and add prior information to the models.</p>
+<p>If you are interested in working through some more fundamental basics of Bayesian statistics, consider going through <a href="../exercises/exercise-01.html">Exercise I</a>.</p>
+</section>
+<section id="preparation" class="level2">
+<h2 class="anchored" data-anchor-id="preparation">Preparation</h2>
+<section id="loading-packages" class="level3">
+<h3 class="anchored" data-anchor-id="loading-packages">Loading packages</h3>
+<p>For this tutorial, we will load a number of different packages. First, we are going to load the <code>tidyverse</code> package set to have convenient data wrangling and visualization functions available. <strong>Attention:</strong> Always load the <code>tidyverse</code> before loading <code>brms</code>. For some weird reason, vice versa will break the functionality of the <code>tidyverse</code>. Second, we thus load the package <code>brms</code>, which is of course the core package for fitting Bayesian regression analysis. We are also going to load the packages <code>insight</code> and <code>bayestestR</code>, which both stem from the <a href="https://easystats.github.io/easystats/"><code>easystats</code></a> package set. The former provides functions to extract information from brms objects. The latter provides functions for Bayesian inferences. We also are going to load the package <code>bayesplot</code>, which provides good functions for MCMC diagnostic checks. Finally, we are going to load the handy package <code>psych</code>, simply because it helps us understand our data better.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(brms)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(insight)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bayestestR)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bayesplot)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(psych)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="loading-and-recoding-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="loading-and-recoding-the-data">Loading and recoding the data</h3>
+<p>We are going to use data by Masur, DiFranzo &amp; Bazarova (2021), which we encountered in the examples during the lecture. The data was collected during an online experiment in 2019. The experiment was a 3x3 between-subject design that manipulated the prevailing <em>collective norm</em> in relation to visual disclosure. Participants were randomized into 9 different groups and confronted with a realistic, but controlled social media feed of ~50 posts. The feeds differed with regard to a) the number of posts that featured a visual disclosure, i.e., whether the (fake) user showed his/her face in the post (0%, 20%, 80%), and b) the number of profile pictures that featured a visual disclosure, i.e., whether the (fake) user showed his/her face in the profile picture (0%, 20%, 80%). After going through and interacting with the feed, participants completed a post-survey that included measures to assess norm perceptions, intention to disclose oneself visually as well as some control and potential moderators.</p>
+<p>We published the data set openly on the Open Science Framework (<a href="https://osf.io/kfm6x" class="uri">https://osf.io/kfm6x</a>). For this workshop, we use a reduced copy of it, which contains only the variables we need and is part of this website. The function <code>read.csv</code> can actually load such data sets directly into R (without technically downloading it). We directly transform the data set into a <code>tibble</code>, which is easier to handle compared to the standard <code>data.frame</code>.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"https://masurp.github.io/workshop_bayes/data/norm-experiment.csv"</span>, <span class="at">header =</span> <span class="cn">TRUE</span>, <span class="at">na.strings =</span> <span class="st">"NA"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  as_tibble</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 6 × 34
+#&gt;      id condition norm  profile CRI_THI_01 CRI_THI_02 CRI_THI_03 CRI_THI_04 CRI_THI_05
+#&gt;   &lt;int&gt; &lt;chr&gt;     &lt;chr&gt; &lt;chr&gt;        &lt;int&gt;      &lt;int&gt;      &lt;int&gt;      &lt;int&gt;      &lt;int&gt;
+#&gt; 1     1 n0_p20    n0    p20              5          5          2          5          5
+#&gt; 2     2 n20_p20   n20   p20              7          6          5          7          7
+#&gt; 3     3 n0_p0     n0    p0               5          6          7          5          3
+#&gt; 4     4 n20_p80   n20   p80              5          6          7          7          7
+#&gt; 5     5 n20_p20   n20   p20              7          7          7          7          7
+#&gt; 6     6 n0_p80    n0    p80              4          4          4          4          4
+#&gt; # ℹ 25 more variables: CRI_THI_06 &lt;int&gt;, CRI_THI_07 &lt;int&gt;, CRI_THI_08 &lt;int&gt;,
+#&gt; #   CRI_THI_09 &lt;int&gt;, ESL_NOR_01 &lt;int&gt;, ESL_NOR_02 &lt;int&gt;, ESL_NOR_03 &lt;int&gt;,
+#&gt; #   ESL_NOR_04 &lt;int&gt;, ESL_NOR_05 &lt;int&gt;, ESL_NOR_06 &lt;int&gt;, ESL_NOR_07 &lt;int&gt;,
+#&gt; #   ESL_NOR_08 &lt;int&gt;, ESL_NOR_09 &lt;int&gt;, ESL_NOR_10 &lt;int&gt;, ESL_NOR_11 &lt;int&gt;,
+#&gt; #   ESL_NOR_12 &lt;int&gt;, ESL_BEH_01 &lt;int&gt;, ESL_BEH_02 &lt;int&gt;, ESL_BEH_03 &lt;int&gt;,
+#&gt; #   ESL_BEH_04 &lt;int&gt;, ESL_BEH_05 &lt;int&gt;, ESL_BEH_06 &lt;int&gt;, age &lt;int&gt;, gender &lt;int&gt;,
+#&gt; #   edu &lt;int&gt;</code></pre>
+</div>
+</div>
+<p>In this tutorial, we are only going to focus on a subset of the variables. More specifically, we are going to investigate the effect of the (1) manipulations on the (2) norm perceptions and the (3) intention to disclose oneself. We will further add (4) the disposition for critical thinking and some (5) socio-demographics as control variables. In the code below, I am simply selecting the relevant variables based on their names (the variables conveniently have been named in a straight-forward manner) and pass those to the function <code>rowMeans</code>, which automatically computes the mean index. As a final step, we select only the variables that we are going to use in our analysis.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check variable naming</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;  [1] "id"         "condition"  "norm"       "profile"    "CRI_THI_01" "CRI_THI_02"
+#&gt;  [7] "CRI_THI_03" "CRI_THI_04" "CRI_THI_05" "CRI_THI_06" "CRI_THI_07" "CRI_THI_08"
+#&gt; [13] "CRI_THI_09" "ESL_NOR_01" "ESL_NOR_02" "ESL_NOR_03" "ESL_NOR_04" "ESL_NOR_05"
+#&gt; [19] "ESL_NOR_06" "ESL_NOR_07" "ESL_NOR_08" "ESL_NOR_09" "ESL_NOR_10" "ESL_NOR_11"
+#&gt; [25] "ESL_NOR_12" "ESL_BEH_01" "ESL_BEH_02" "ESL_BEH_03" "ESL_BEH_04" "ESL_BEH_05"
+#&gt; [31] "ESL_BEH_06" "age"        "gender"     "edu"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Recoding and selecting relevant variables</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">perceptions =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"NOR"</span>), <span class="sc">-</span>norm)),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">behavior =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"BEH"</span>))),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">crit_thinking =</span> <span class="fu">rowMeans</span>(d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">contains</span>(<span class="st">"CRI_THI"</span>)), <span class="at">na.rm =</span> T)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, age, gender, edu, condition, norm, profile, perceptions, behavior, crit_thinking)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># New data set</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 6 × 10
+#&gt;      id   age gender   edu condition norm  profile perceptions behavior crit_thinking
+#&gt;   &lt;int&gt; &lt;int&gt;  &lt;int&gt; &lt;int&gt; &lt;chr&gt;     &lt;chr&gt; &lt;chr&gt;         &lt;dbl&gt;    &lt;dbl&gt;         &lt;dbl&gt;
+#&gt; 1     1    25      1     5 n0_p20    n0    p20           NA         5            4.56
+#&gt; 2     2    29      1     4 n20_p20   n20   p20            6.75      6            5.67
+#&gt; 3     3    30      0     4 n0_p0     n0    p0             6         6.5          4.56
+#&gt; 4     4    28      1     6 n20_p80   n20   p80            6.08      6            5.56
+#&gt; 5     5    28      0     4 n20_p20   n20   p20            7         7            6.44
+#&gt; 6     6    36      1     4 n0_p80    n0    p80           NA         3.5          3.56</code></pre>
+</div>
+</div>
+</section>
+<section id="understanding-the-data-set" class="level3">
+<h3 class="anchored" data-anchor-id="understanding-the-data-set">Understanding the data set</h3>
+<p>Let’s quickly run some descriptive analysis to better understand the data set.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Data set dimensions</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 677  10</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Distribution across experimental groups</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>d <span class="sc">%&gt;%</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(norm, profile) <span class="sc">%&gt;%</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  tally <span class="sc">%&gt;%</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">prop =</span> n<span class="sc">/</span><span class="fu">nrow</span>(d))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 9 × 4
+#&gt; # Groups:   norm [3]
+#&gt;   norm  profile     n  prop
+#&gt;   &lt;chr&gt; &lt;chr&gt;   &lt;int&gt; &lt;dbl&gt;
+#&gt; 1 n0    p0         82 0.121
+#&gt; 2 n0    p20        71 0.105
+#&gt; 3 n0    p80        80 0.118
+#&gt; 4 n20   p0         73 0.108
+#&gt; 5 n20   p20        72 0.106
+#&gt; 6 n20   p80        81 0.120
+#&gt; 7 n80   p0         73 0.108
+#&gt; 8 n80   p20        72 0.106
+#&gt; 9 n80   p80        73 0.108</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Socio-demographics</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(d<span class="sc">$</span>age)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;    vars   n  mean    sd median trimmed   mad min max range skew kurtosis   se
+#&gt; X1    1 677 36.84 11.64     34   35.43 10.38  19  87    68 1.04     0.64 0.45</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d<span class="sc">$</span>gender)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;   0   1   2 
+#&gt; 279 397   1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d<span class="sc">$</span>edu)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;   2   3   4   5   6 
+#&gt;  76 219 253  29  99</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Small recoding</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">%&gt;%</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">gender =</span> <span class="fu">ifelse</span>(gender <span class="sc">==</span> <span class="dv">2</span>, <span class="cn">NA</span>, gender),</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">edu =</span> edu<span class="dv">-1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>As we can see, we have 677 participants and 10 variables in the data set. Participants are fairly equally distributed across all nine conditions, each of which includes at least 71 participants.</p>
+</section>
+</section>
+<section id="simple-regression-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="simple-regression-analysis">Simple regression analysis</h2>
+<section id="fitting-a-simple-regression-with-brms" class="level3">
+<h3 class="anchored" data-anchor-id="fitting-a-simple-regression-with-brms">Fitting a simple regression with <code>brms</code></h3>
+<p>To run a (first) Bayesian simple regression analysis, we basically do the exact same thing as if we would use <code>lm()</code> to fit a Frequentist simple regression analysis. We only substitute <code>lm()</code> with <code>brm()</code>. The actual fitting process will take a bit longer than you might be used to as MCMC chains have to be simulated.</p>
+<p>Likewise, we can use the summary function to produce a first informative overview of the results. To keep it simple, we are going to investigate the relationship between two of the post-manipulation measures: Norm perceptions (perceptions) and intention to disclose oneself (behavior). The assumption is that the more people perceive the majority to disclose themselves, the more likely they are to disclose themselves.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">brm</span>(behavior <span class="sc">~</span> perceptions, <span class="at">data =</span> d, <span class="at">seed =</span> <span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;  Family: gaussian 
+#&gt;   Links: mu = identity 
+#&gt; Formula: behavior ~ perceptions 
+#&gt;    Data: d (Number of observations: 657) 
+#&gt;   Draws: 4 chains, each with iter = 2000; warmup = 1000; thin = 1;
+#&gt;          total post-warmup draws = 4000
+#&gt; 
+#&gt; Regression Coefficients:
+#&gt;             Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; Intercept       1.25      0.15     0.95     1.55 1.00     3625     2738
+#&gt; perceptions     0.56      0.03     0.49     0.62 1.00     3519     2604
+#&gt; 
+#&gt; Further Distributional Parameters:
+#&gt;       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; sigma     1.43      0.04     1.35     1.51 1.00     4311     3010
+#&gt; 
+#&gt; Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+#&gt; and Tail_ESS are effective sample size measures, and Rhat is the potential
+#&gt; scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
+</div>
+</div>
+<p>As we can see, the resulting summary even looks similar to what we would expect from a Frequentist analysis. Yet, it is important to understand that the rows of the table under <em>Regression Coefficients</em> are not point estimates, but summaries of posterior distributions. The “Estimate” is in fact the mean of this distribution and the “l-95% CI” and the “u-95% CI” are the bounds of an equal-tailed 95% credible interval, i.e., the 2.5% and the 97.5% quantile of the distribution. If we prefer the median, we can ask for it with <code>summary(m1, robust = TRUE)</code>. Highest density intervals (HDI) are not part of this table, we will compute them further below. With the <em>Rhat</em> values, we also get a first idea about whether the MCMC chains converged (remember: values close to 1 suggest convergence). Note that the model is based on 657 of the 677 participants: <code>brms</code> excludes rows with missing values.</p>
+<p>Before we dive deeper into how we can adjust and change the default settings, let’s quickly inspect the posterior distribution of our main effect visually. First, let’s extract the posterior draws from the <code>brmsfit</code>-object. We can do so in various ways, but the <code>brms</code>-default is using the function <code>as_draws_df()</code>.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>(posterior <span class="ot">&lt;-</span> <span class="fu">as_draws_df</span>(m1))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A draws_df: 1000 iterations, 4 chains, and 6 variables
+#&gt;    b_Intercept b_perceptions sigma Intercept lprior  lp__
+#&gt; 1         1.10          0.60   1.4       3.7   -3.3 -1168
+#&gt; 2         1.24          0.54   1.5       3.6   -3.4 -1169
+#&gt; 3         0.94          0.63   1.5       3.7   -3.4 -1170
+#&gt; 4         1.43          0.50   1.4       3.6   -3.4 -1168
+#&gt; 5         1.50          0.50   1.4       3.7   -3.3 -1168
+#&gt; 6         1.24          0.55   1.5       3.6   -3.4 -1167
+#&gt; 7         1.28          0.55   1.4       3.7   -3.3 -1167
+#&gt; 8         1.22          0.55   1.4       3.6   -3.4 -1167
+#&gt; 9         1.34          0.53   1.4       3.6   -3.3 -1167
+#&gt; 10        1.36          0.51   1.4       3.6   -3.4 -1168
+#&gt; # ... with 3990 more draws
+#&gt; # ... hidden reserved variables {'.chain', '.iteration', '.draw'}</code></pre>
+</div>
+</div>
+<p>As we can see, we get a data set with 4000 rows. The first columns represent the different parameters that were estimated (Intercept, b, sigma), followed by some more technical columns such as the log density of the prior (<code>lprior</code>) and of the posterior (<code>lp__</code>). We further learn that 4 chains were created. So we can deduce that each chain contains 1000 draws. These are the <code>brms</code> defaults - we will learn later how to adjust these to fit our needs. For now it is sufficient to know that we basically have 4 chains of posterior draws per parameter with 1000 values each (combined 4000).</p>
+<p>We can now use this data set and visualize the posterior distribution for our effect of interest. The simplest way would be to simply plot a histogram. An alternative is to plot these draws as regression lines in a standard scatter plot. Here, we better sample from our posterior as 4000 lines would hardly fit on the scatterplot.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Histogram</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>posterior <span class="sc">%&gt;%</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> b_perceptions)) <span class="sc">+</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">color =</span> <span class="st">"white"</span>, <span class="at">fill =</span> <span class="st">"#00757f"</span>) <span class="sc">+</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Effect of norm perceptions on intention to disclose"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Histogram of the posterior draws of the effect of norm perceptions on the intention to disclose. The draws are distributed symmetrically around .56 and range from about .45 to .66." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Regression lines</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>posterior <span class="sc">%&gt;%</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample_n</span>(<span class="at">size =</span> <span class="dv">200</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> d,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>             <span class="fu">aes</span>(<span class="at">x =</span> perceptions, <span class="at">y =</span> behavior),</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">size =</span> <span class="dv">1</span>, <span class="at">alpha =</span> .<span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="fu">aes</span>(<span class="at">intercept =</span> b_Intercept,</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>                  <span class="at">slope =</span> b_perceptions,</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>                  <span class="at">group =</span> .draw),</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">color =</span> <span class="st">"#00757f"</span>, <span class="at">linewidth =</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">4</span>, <span class="at">alpha =</span> .<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Scatter plot of norm perceptions and intention to disclose with 200 regression lines drawn from the posterior. All lines rise and lie close to each other." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Although you can technically run any analysis like this, the real benefit of using Bayesian analysis comes with adjusting priors, investigating the convergence of the MCMC draws in more detail and using the posterior in different, more tailored-to-the-hypothesis/interest type of way.</p>
+</section>
+<section id="setting-priors" class="level3">
+<h3 class="anchored" data-anchor-id="setting-priors">Setting priors</h3>
+<p>In a first step, we may want to make the priors more informative as we probably have some subjective belief about our effect of interest that could be modeled as a distribution and included in the model. But what priors do we actually have to specify in this simple example? The <code>get_prior()</code> function can help here:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">get_prior</span>(<span class="at">formula =</span> behavior <span class="sc">~</span> perceptions, <span class="at">data =</span> d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;                   prior     class        coef group resp dpar nlpar lb ub tag
+#&gt;                  (flat)         b                                            
+#&gt;                  (flat)         b perceptions                                
+#&gt;  student_t(3, 3.7, 2.5) Intercept                                            
+#&gt;    student_t(3, 0, 2.5)     sigma                                    0       
+#&gt;        source
+#&gt;       default
+#&gt;  (vectorized)
+#&gt;       default
+#&gt;       default</code></pre>
+</div>
+</div>
+<p>When you run <code>get_prior()</code>, a table is returned with a few columns. Each row corresponds to one model parameter. For now, we focus on the first three (prior, class, coef).</p>
+<ul>
+<li><p><em>prior</em>: tells you which prior probability distributions are set as default by brms. For our model, the first two default priors are (flat), i.e.&nbsp;uniform distributions (all values are equally probable). The other two priors are Student-t distributions. This is what we will want to change to something more appropriate.</p></li>
+<li><p><em>class:</em> indicates the type of model parameter: Intercept is the model intercept, b indicates a predictor term, and sigma the model’s residual standard deviation.</p></li>
+<li><p><em>coef:</em> indicates to which model predictor the prior is assigned. In our model above, there’s only one predictor (perceptions), and that’s what you can see in the output.</p></li>
+</ul>
+<p>Now, we want to change these priors to more appropriate prior assumptions. For our model, we need three priors: for the Intercept, the effect (b) and for sigma. We can simply store them as vector (<code>c()</code>) and define them with the function <code>prior()</code>. Within the function, we need to specify the prior in “Stan” language and also specify to which class the prior belongs to. We probably have a more intuitive feeling for standardized effect sizes, so we specify the priors in terms of a correlation coefficient <em>r</em>. Yet, we need to bear in mind that we then also have to standardize our variables before we refit the model. For sigma, we write <code>cauchy(0, 1)</code>: as a standard deviation cannot be negative, <code>brms</code> automatically cuts this distribution off at zero, which gives us the half-Cauchy distribution that we plot below.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick visual check for my prior assumption about the effect</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="at">by =</span> .<span class="dv">001</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">dnorm</span>(x, .<span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="cn">NULL</span>, <span class="fu">aes</span>(x, y)) <span class="sc">+</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"#8a8a80"</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Quick visual check for the standard deviation/variance (= sigma)</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(extraDistr)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="at">by =</span> <span class="fl">0.1</span>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">dhcauchy</span>(x, <span class="at">sigma =</span> <span class="dv">1</span>)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="cn">NULL</span>, <span class="fu">aes</span>(x, y)) <span class="sc">+</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"#8a8a80"</span>)</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Specifying priors</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>my_priors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">10</span>), <span class="at">class =</span> <span class="st">"Intercept"</span>),</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prior</span>(<span class="fu">normal</span>(<span class="fl">0.2</span>, <span class="dv">1</span>), <span class="at">class =</span> <span class="st">"b"</span>),</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prior</span>(<span class="fu">cauchy</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> <span class="st">"sigma"</span>)</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell quarto-layout-panel" data-layout-ncol="2" data-layout-align="center">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two line plots of prior distributions. The first is a section of a normal distribution with mean .2 and standard deviation 1 between -1 and 1, which is almost flat. The second is a half-Cauchy distribution that starts at its maximum at zero and falls off slowly towards 10." width="1200"></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-15-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two line plots of prior distributions. The first is a section of a normal distribution with mean .2 and standard deviation 1 between -1 and 1, which is almost flat. The second is a half-Cauchy distribution that starts at its maximum at zero and falls off slowly towards 10." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Now, we can use this vector and add it to the model.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardization to align with priors</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">%&gt;%</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">perceptions_std =</span> <span class="fu">as.vector</span>(<span class="fu">scale</span>(perceptions)),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">behavior_std =</span> <span class="fu">as.vector</span>(<span class="fu">scale</span>(behavior)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model fitting</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">brm</span>(<span class="at">formula =</span> behavior_std <span class="sc">~</span> perceptions_std,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">prior =</span> my_priors,</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">chains =</span> <span class="dv">2</span>,        <span class="co"># only to reduce computation time, should be 4 at least</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">iter =</span> <span class="dv">12000</span>,      <span class="co"># increase number of draws for more precise estimation</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>          <span class="at">warmup =</span> <span class="dv">2000</span>,     <span class="co"># set warmup</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">sample_prior =</span> T,  <span class="co"># This ensures that we can also draw from the prior (helps with visualization)</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> d,</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>          <span class="at">seed =</span> <span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Results</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;  Family: gaussian 
+#&gt;   Links: mu = identity 
+#&gt; Formula: behavior_std ~ perceptions_std 
+#&gt;    Data: d (Number of observations: 657) 
+#&gt;   Draws: 2 chains, each with iter = 12000; warmup = 2000; thin = 1;
+#&gt;          total post-warmup draws = 20000
+#&gt; 
+#&gt; Regression Coefficients:
+#&gt;                 Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; Intercept           0.01      0.03    -0.05     0.08 1.00    20176    14183
+#&gt; perceptions_std     0.55      0.03     0.49     0.62 1.00    19919    14051
+#&gt; 
+#&gt; Further Distributional Parameters:
+#&gt;       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; sigma     0.84      0.02     0.79     0.88 1.00    19968    14033
+#&gt; 
+#&gt; Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+#&gt; and Tail_ESS are effective sample size measures, and Rhat is the potential
+#&gt; scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
+</div>
+</div>
+<p>The effect size of the relationship between perceptions and behaviors is b = .55 (95% CI [.49, .62]). Did anyone use different priors? What are your results?</p>
+<p>Let’s quickly check how the data updated our prior assumption.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Get prior and posterior samples</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>posteriors <span class="ot">&lt;-</span> <span class="fu">get_parameters</span>(m2) <span class="sc">%&gt;%</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  as_tibble <span class="sc">%&gt;%</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="st">"posterior"</span>)</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>priors <span class="ot">&lt;-</span> <span class="fu">prior_draws</span>(m2) <span class="sc">%&gt;%</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  as_tibble <span class="sc">%&gt;%</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">b_perceptions_std =</span> b,</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">type =</span> <span class="st">"prior"</span>)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(posteriors, priors) <span class="sc">%&gt;%</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> b_perceptions_std, <span class="at">fill =</span> type)) <span class="sc">+</span></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="at">alpha =</span> .<span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expr</span>(theta), <span class="at">y =</span> <span class="st">""</span>, <span class="at">fill =</span> <span class="st">""</span>) <span class="sc">+</span></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#00757f"</span>, <span class="st">"#8a8a80"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Densities of the prior and the posterior of the effect. The prior is almost flat between -1 and 1, the posterior is a narrow peak at .55." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="convergence-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="convergence-diagnostics">Convergence diagnostics</h2>
+<p>Before we turn to various approaches to Bayesian inference, we need to check more carefully whether our MCMC chains actually converged. We do so visually as well as by inspecting some statistics.</p>
+<section id="trace-plots" class="level3">
+<h3 class="anchored" data-anchor-id="trace-plots">Trace plots</h3>
+<p>First, we investigate so-called trace plots, which show the random walk of the algorithm and check whether the chains overlap sufficiently. It should look like a somewhat “smooth caterpillar”.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>draws <span class="ot">&lt;-</span> <span class="fu">as_draws_df</span>(m2)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mcmc_trace</span>(draws,</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">pars =</span> <span class="fu">c</span>(<span class="st">"b_Intercept"</span>, <span class="st">"b_perceptions_std"</span>, <span class="st">"sigma"</span>),</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">n_warmup =</span> <span class="dv">0</span>,</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">nrow =</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Trace plots of the intercept, the slope and sigma for two chains with 10,000 iterations each. In all three plots the two chains overlap completely and show no trend." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Based on these plots, we are not concerned that the chains did not converge. This is how these trace plots should look.</p>
+</section>
+<section id="rhat" class="level3">
+<h3 class="anchored" data-anchor-id="rhat">Rhat</h3>
+<p>Next, we extract the Rhat values, a parameter for the variance between the chains in relation to the variance within the chain. It should be close to 1 to suggest convergence. As the package <code>bayesplot</code> has a function with the same name, we tell R explicitly to use the one from <code>brms</code>.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>brms<span class="sc">::</span><span class="fu">rhat</span>(m2) <span class="sc">%&gt;%</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">enframe</span>(<span class="at">name =</span> <span class="st">"par"</span>, <span class="at">value =</span> <span class="st">"rhat"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 9 × 2
+#&gt;   par                rhat
+#&gt;   &lt;chr&gt;             &lt;dbl&gt;
+#&gt; 1 b_Intercept       1.00 
+#&gt; 2 b_perceptions_std 1.00 
+#&gt; 3 sigma             1.00 
+#&gt; 4 Intercept         1.00 
+#&gt; 5 prior_Intercept   1.000
+#&gt; 6 prior_b           1.00 
+#&gt; 7 prior_sigma       1.000
+#&gt; 8 lprior            1.00 
+#&gt; 9 lp__              1.00</code></pre>
+</div>
+</div>
+<p>Again, no problem at all.</p>
+</section>
+<section id="autocorrelation" class="level3">
+<h3 class="anchored" data-anchor-id="autocorrelation">Autocorrelation</h3>
+<p>Finally, we check whether there is strong auto-correlation in the iterations of the chains.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mcmc_acf</span>(draws,</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">pars =</span> <span class="fu">c</span>(<span class="st">"b_Intercept"</span>, <span class="st">"b_perceptions_std"</span>, <span class="st">"sigma"</span>),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">lags =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Autocorrelation plots of the intercept, the slope and sigma for both chains up to lag 20. The autocorrelation is 1 at lag 0 and about zero at all other lags." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In our case, the auto-correlation drops to about zero right after lag 0 for all three parameters and in both chains. Each draw is thus practically independent of the previous one, and there is nothing we need to do. If the bars decreased only slowly, the chains would contain less information than their length suggests. One way of dealing with this is thinning, that is, keeping only every <em>n</em>th draw. Just to see how it works, we refit the model and keep only every 4th draw.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Refit with thinning</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>m2b <span class="ot">&lt;-</span> <span class="fu">brm</span>(<span class="at">formula =</span> behavior_std <span class="sc">~</span> perceptions_std,</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">prior =</span> my_priors,</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">chains =</span> <span class="dv">2</span>,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">iter =</span> <span class="dv">12000</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">warmup =</span> <span class="dv">2000</span>,</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">thin =</span> <span class="dv">4</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">data =</span> d,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">seed =</span> <span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>drawsb <span class="ot">&lt;-</span> <span class="fu">as_draws_df</span>(m2b)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mcmc_acf</span>(drawsb,</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">pars =</span> <span class="fu">c</span>(<span class="st">"b_Intercept"</span>, <span class="st">"b_perceptions_std"</span>, <span class="st">"sigma"</span>),</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">lags =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Autocorrelation plots of the model with thinning. As before, the autocorrelation is about zero at all lags above 0." width="1200"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of draws that are left</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(drawsb)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 5000</code></pre>
+</div>
+</div>
+<p>The auto-correlation plots look the same as before, which is what we should expect when there was no auto-correlation to remove. Thinning has a price, however: only 5,000 of the 20,000 draws are left. For this model, we therefore continue with the draws of the model without thinning.</p>
+</section>
+</section>
+<section id="bayesian-inference" class="level2">
+<h2 class="anchored" data-anchor-id="bayesian-inference">Bayesian inference</h2>
+<section id="highest-density-interval-hdi" class="level3">
+<h3 class="anchored" data-anchor-id="highest-density-interval-hdi">Highest density interval (HDI)</h3>
+<p>The highest density interval (sometimes also HDR = highest density region or HCI = highest credibility interval) indicates which points of a distribution are most credible/probable. We can simply compute different HDIs with the function <code>hdi()</code> from the <code>bayestestR</code> package. We can also simply plot the output.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Estimating hdis</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>(hdis <span class="ot">&lt;-</span> <span class="fu">hdi</span>(draws<span class="sc">$</span>b_perceptions_std, <span class="at">ci =</span> <span class="fu">c</span>(.<span class="dv">90</span>, .<span class="dv">95</span>, .<span class="dv">99</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Highest Density Interval
+#&gt; 
+#&gt; 90% HDI      |      95% HDI |      99% HDI
+#&gt; ------------------------------------------
+#&gt; [0.50, 0.61] | [0.49, 0.62] | [0.47, 0.64]</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plotting hdis</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(hdis)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-29-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Density of the posterior of the effect with the 90%, 95% and 99% highest density intervals shaded in three tones." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Based on the HDIs we can do simple null hypothesis testing, by checking whether the null (whether exactly zero or any other value) is included in the HDI.</p>
+</section>
+<section id="region-of-practical-equivalence-rope" class="level3">
+<h3 class="anchored" data-anchor-id="region-of-practical-equivalence-rope">Region of practical equivalence (ROPE)</h3>
+<p>Testing whether something is different from zero is often not very meaningful. We can hence also test whether the HDI lies outside a certain region that we assume to be equal to our null (e.g., a boundary around zero). The interesting aspect of this is that we can use a ROPE in different ways:</p>
+<ol type="a">
+<li>testing whether the effect is likely to be outside of a certain range</li>
+<li>testing whether the effect is likely to be inside of a certain range (akin to equivalence testing)</li>
+</ol>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Computing percentage within rope for a potential null = 0 region</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rope</span>(m2, <span class="at">range =</span> <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">1</span>,.<span class="dv">1</span>), <span class="at">ci =</span> <span class="fu">c</span>(.<span class="dv">9</span>, .<span class="dv">95</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # Proportions of samples inside the ROPE [-0.10, 0.10]:
+#&gt; 
+#&gt; ROPE for the 90% HDI:
+#&gt; 
+#&gt; Parameter       | Inside ROPE
+#&gt; -----------------------------
+#&gt; Intercept       |    100.00 %
+#&gt; perceptions_std |      0.00 %
+#&gt; 
+#&gt; 
+#&gt; ROPE for the 95% HDI:
+#&gt; 
+#&gt; Parameter       | Inside ROPE
+#&gt; -----------------------------
+#&gt; Intercept       |    100.00 %
+#&gt; perceptions_std |      0.00 %</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Computing percentage within rope for a potential null = large effect region</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rope</span>(m2, <span class="at">range =</span> <span class="fu">c</span>(.<span class="dv">4</span>,.<span class="dv">6</span>), <span class="at">ci =</span> <span class="fu">c</span>(.<span class="dv">9</span>, .<span class="dv">95</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # Proportions of samples inside the ROPE [0.40, 0.60]:
+#&gt; 
+#&gt; ROPE for the 90% HDI:
+#&gt; 
+#&gt; Parameter       | Inside ROPE
+#&gt; -----------------------------
+#&gt; Intercept       |      0.00 %
+#&gt; perceptions_std |     97.06 %
+#&gt; 
+#&gt; 
+#&gt; ROPE for the 95% HDI:
+#&gt; 
+#&gt; Parameter       | Inside ROPE
+#&gt; -----------------------------
+#&gt; Intercept       |      0.00 %
+#&gt; perceptions_std |     94.58 %</code></pre>
+</div>
+</div>
+<p>Of course, we can also plot a ROPE testing approach.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">plot</span>(<span class="fu">rope</span>(m2, <span class="at">range =</span> <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">1</span>, .<span class="dv">1</span>), <span class="at">ci =</span> .<span class="dv">95</span>)) <span class="sc">+</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="sc">-</span>.<span class="dv">2</span>, .<span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">caption =</span> <span class="st">"Note: ROPE [-.10, .10]"</span>) <span class="sc">+</span></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">plot</span>(<span class="fu">rope</span>(m2, <span class="at">range =</span> <span class="fu">c</span>(.<span class="dv">4</span>, .<span class="dv">6</span>), <span class="at">ci =</span> .<span class="dv">95</span>)) <span class="sc">+</span></span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="sc">-</span>.<span class="dv">2</span>, .<span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">caption =</span> <span class="st">"Note: ROPE [.40, .60]"</span>, <span class="at">title =</span> <span class="st">""</span>)</span>
+<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a>cowplot<span class="sc">::</span><span class="fu">plot_grid</span>(a, b, <span class="at">axis =</span> <span class="st">"l"</span>, <span class="at">align =</span> <span class="st">"v"</span>, <span class="at">rel_widths =</span> <span class="fu">c</span>(<span class="fl">1.5</span>,<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-31-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two panels with the posterior of the effect and a shaded region of practical equivalence. In the left panel the region from -.10 to .10 lies far away from the posterior. In the right panel the region from .40 to .60 covers most of the posterior." width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="probability-of-direction" class="level3">
+<h3 class="anchored" data-anchor-id="probability-of-direction">Probability of direction</h3>
+<p>As mentioned in the lecture, we can also simply compute the probability of the effect being in a certain direction.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">effect =</span> draws<span class="sc">$</span>b_perceptions_std)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>dir <span class="ot">&lt;-</span> <span class="fu">p_direction</span>(effect, <span class="at">null =</span> <span class="dv">0</span>)</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(dir, <span class="at">data =</span> effect)</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Just to exemplify a case that is less certain</span></span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>uncertain <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">effect =</span> <span class="fu">rnorm</span>(<span class="dv">1000</span>, <span class="fl">0.1</span>, .<span class="dv">2</span>))</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">p_direction</span>(uncertain), <span class="at">data =</span> uncertain)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell quarto-layout-panel" data-layout-ncol="2" data-layout-align="center">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-32-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two density plots that are split at zero. In the first, the posterior of the effect lies entirely above zero. In the second, a distribution centred on .10 has about two thirds of its area above zero." width="1200"></p>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-32-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two density plots that are split at zero. In the first, the posterior of the effect lies entirely above zero. In the second, a distribution centred on .10 has about two thirds of its area above zero." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="posterior-predictive-check" class="level3">
+<h3 class="anchored" data-anchor-id="posterior-predictive-check">Posterior predictive check</h3>
+<p>As a final step, we can simulate replicated data under the fitted model and then compare these to the observed data. These so-called posterior predictive checks help to identify systematic discrepancies between real and simulated data.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pp_check</span>(m2, <span class="at">ndraws =</span> <span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-33-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Posterior predictive check: the density of the observed outcome and 100 densities of data simulated from the model." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>As we can see here, the fitted model does not yet replicate the data well. The reason is somewhat straight-forward: We are looking at post-experimental measures that have been affected by the manipulations. So let’s dive deeper into the data set!</p>
+</section>
+</section>
+<section id="exercise" class="level2">
+<h2 class="anchored" data-anchor-id="exercise">Exercise</h2>
+<p><strong>Let’s practice what we just learned!</strong></p>
+<p>In the example above, we have investigated the relationship between two of the post-experiment measures. Of course, it is way more interesting to test the actual effect of the manipulations. Let us create a full regression model in which we include both manipulations as independent variables (perhaps even including their interaction) as well as all control variables that we may find useful to include. Similar to Frequentist linear regression, we can of course use a stepwise approach and start with simpler models first and then gradually add predictors. The function <code>bayes_R2()</code> allows us to compute a Bayesian equivalent of <span class="math inline">R^2</span> and could thus be used to compare explanatory power. So in sum, engage with the following steps:</p>
+<ol type="1">
+<li>Build meaningful models to predict the intention to disclose</li>
+<li>Specify meaningful priors if possible (if you leave out those where you have no assumptions, the model will use a weakly informative default).</li>
+<li>Extract posterior for the relevant effects:
+<ul>
+<li>Effect of the norm manipulation on intention to disclose</li>
+<li>Effect of the profile manipulation on the intention to disclose</li>
+<li>Interaction between both?</li>
+</ul></li>
+<li>Test whether these effects lie outside of a meaningful ROPE (e.g., -.1 to .1 = larger than small effects)</li>
+</ol>
+<details class="bayes-solution"><summary>Possible solution</summary>
+<p>For the first two steps, we build three models: one with the two manipulations, one that adds their interaction, and one that adds the control variables. The two manipulations are stored as text (<code>n0</code>, <code>n20</code>, <code>n80</code> and <code>p0</code>, <code>p20</code>, <code>p80</code>), so <code>brms</code> treats them as categorical predictors with the 0% conditions as reference groups. We keep the standardized outcome. A coefficient then tells us by how many standard deviations a group differs from the reference group, which makes it easier to think about priors. We do not know the direction of the effects beforehand, yet differences between experimental groups of more than one standard deviation would be surprising. A normal distribution with a mean of 0 and a standard deviation of 0.5 expresses this belief. Because the outcome is standardized, the intercept should not be far from zero either.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Priors</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>priors_full <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> <span class="st">"Intercept"</span>),</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="fl">0.5</span>), <span class="at">class =</span> <span class="st">"b"</span>),</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prior</span>(<span class="fu">cauchy</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> <span class="st">"sigma"</span>)</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Both manipulations</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">brm</span>(behavior_std <span class="sc">~</span> norm <span class="sc">+</span> profile,</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">prior =</span> priors_full,</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> d,</span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">seed =</span> <span class="dv">42</span>)</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Adding the interaction</span></span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>m4 <span class="ot">&lt;-</span> <span class="fu">brm</span>(behavior_std <span class="sc">~</span> norm <span class="sc">*</span> profile,</span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>          <span class="at">prior =</span> priors_full,</span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> d,</span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>          <span class="at">seed =</span> <span class="dv">42</span>)</span>
+<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-13"><a href="#cb54-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Adding the control variables</span></span>
+<span id="cb54-14"><a href="#cb54-14" aria-hidden="true" tabindex="-1"></a>m5 <span class="ot">&lt;-</span> <span class="fu">brm</span>(behavior_std <span class="sc">~</span> norm <span class="sc">*</span> profile <span class="sc">+</span> age <span class="sc">+</span> gender <span class="sc">+</span> edu <span class="sc">+</span> crit_thinking,</span>
+<span id="cb54-15"><a href="#cb54-15" aria-hidden="true" tabindex="-1"></a>          <span class="at">prior =</span> priors_full,</span>
+<span id="cb54-16"><a href="#cb54-16" aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> d,</span>
+<span id="cb54-17"><a href="#cb54-17" aria-hidden="true" tabindex="-1"></a>          <span class="at">seed =</span> <span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Results</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;  Family: gaussian 
+#&gt;   Links: mu = identity 
+#&gt; Formula: behavior_std ~ norm + profile 
+#&gt;    Data: d (Number of observations: 674) 
+#&gt;   Draws: 4 chains, each with iter = 2000; warmup = 1000; thin = 1;
+#&gt;          total post-warmup draws = 4000
+#&gt; 
+#&gt; Regression Coefficients:
+#&gt;            Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; Intercept     -0.46      0.08    -0.62    -0.30 1.00     4269     2643
+#&gt; normn20        0.57      0.09     0.40     0.74 1.00     4638     3035
+#&gt; normn80        0.79      0.09     0.62     0.96 1.00     4793     3577
+#&gt; profilep20    -0.04      0.09    -0.21     0.13 1.00     4852     3049
+#&gt; profilep80     0.08      0.08    -0.08     0.25 1.00     4497     3306
+#&gt; 
+#&gt; Further Distributional Parameters:
+#&gt;       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; sigma     0.94      0.03     0.89     0.99 1.00     5110     2657
+#&gt; 
+#&gt; Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+#&gt; and Tail_ESS are effective sample size measures, and Rhat is the potential
+#&gt; scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;  Family: gaussian 
+#&gt;   Links: mu = identity 
+#&gt; Formula: behavior_std ~ norm * profile 
+#&gt;    Data: d (Number of observations: 674) 
+#&gt;   Draws: 4 chains, each with iter = 2000; warmup = 1000; thin = 1;
+#&gt;          total post-warmup draws = 4000
+#&gt; 
+#&gt; Regression Coefficients:
+#&gt;                    Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; Intercept             -0.37      0.09    -0.55    -0.19 1.00     2495     3166
+#&gt; normn20                0.39      0.13     0.13     0.65 1.00     2443     2691
+#&gt; normn80                0.66      0.13     0.40     0.91 1.00     2544     2534
+#&gt; profilep20            -0.22      0.14    -0.49     0.04 1.00     2687     2551
+#&gt; profilep80            -0.04      0.13    -0.30     0.21 1.00     2126     2472
+#&gt; normn20:profilep20     0.33      0.19    -0.04     0.69 1.00     2766     2871
+#&gt; normn80:profilep20     0.27      0.19    -0.11     0.64 1.00     2750     2602
+#&gt; normn20:profilep80     0.24      0.18    -0.11     0.61 1.00     2220     2338
+#&gt; normn80:profilep80     0.17      0.18    -0.19     0.52 1.00     2483     2899
+#&gt; 
+#&gt; Further Distributional Parameters:
+#&gt;       Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#&gt; sigma     0.94      0.03     0.89     0.99 1.00     4523     2921
+#&gt; 
+#&gt; Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+#&gt; and Tail_ESS are effective sample size measures, and Rhat is the potential
+#&gt; scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Explained variance</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bayes_R2</span>(m3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;     Estimate  Est.Error      Q2.5     Q97.5
+#&gt; R2 0.1196342 0.02086076 0.0801248 0.1600504</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bayes_R2</span>(m4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;     Estimate Est.Error       Q2.5     Q97.5
+#&gt; R2 0.1286086 0.0215054 0.08728769 0.1707018</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bayes_R2</span>(m5)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;     Estimate  Est.Error      Q2.5     Q97.5
+#&gt; R2 0.1652199 0.02320076 0.1205326 0.2117757</code></pre>
+</div>
+</div>
+<p>All Rhat values are 1.00, so the chains converged. The two manipulations explain about 12% of the variance in the intention to disclose. The interaction adds little to this (13%), and with the control variables we arrive at 17%.</p>
+<p>For the third step, we extract the draws of the model without the interaction and plot the four effects with their 95% HDIs.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>draws3 <span class="ot">&lt;-</span> <span class="fu">as_draws_df</span>(m3)</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="co"># HDIs</span></span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a><span class="fu">hdi</span>(m3, <span class="at">ci =</span> .<span class="dv">95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Highest Density Interval
+#&gt; 
+#&gt; Parameter   |        95% HDI
+#&gt; ----------------------------
+#&gt; (Intercept) | [-0.62, -0.31]
+#&gt; normn20     | [ 0.40,  0.74]
+#&gt; normn80     | [ 0.63,  0.97]
+#&gt; profilep20  | [-0.21,  0.14]
+#&gt; profilep80  | [-0.09,  0.25]</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot</span></span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mcmc_areas</span>(draws3,</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">pars =</span> <span class="fu">c</span>(<span class="st">"b_normn20"</span>, <span class="st">"b_normn80"</span>, <span class="st">"b_profilep20"</span>, <span class="st">"b_profilep80"</span>),</span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">prob =</span> .<span class="dv">95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-39-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Posterior densities of four effects. The two effects of the norm manipulation are centred on .57 and .79 and lie entirely above zero. The two effects of the profile manipulation are centred on -.04 and .08 and overlap with zero." width="1200"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Participants who saw a feed in which 20% of the posts showed a face report a higher intention to disclose themselves than participants who saw no faces at all (b = .57), and the difference is even larger for the feed with 80% (b = .79). The effects of the profile pictures are close to zero (b = -.04 and b = .08).</p>
+<p>In the fourth step, we test whether the 95% HDIs of these effects lie outside of the region from -.1 to .1.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model without interaction</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rope</span>(m3, <span class="at">range =</span> <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">1</span>, .<span class="dv">1</span>), <span class="at">ci =</span> .<span class="dv">95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # Proportion of samples inside the ROPE [-0.10, 0.10]:
+#&gt; 
+#&gt; Parameter  | Inside ROPE
+#&gt; ------------------------
+#&gt; Intercept  |      0.00 %
+#&gt; normn20    |      0.00 %
+#&gt; normn80    |      0.00 %
+#&gt; profilep20 |     74.74 %
+#&gt; profilep80 |     58.66 %</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">rope</span>(m3, <span class="at">range =</span> <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">1</span>, .<span class="dv">1</span>), <span class="at">ci =</span> .<span class="dv">95</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="exercise-03_files/figure-html/unnamed-chunk-41-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Posterior densities of the intercept and the four effects with the region from -.10 to .10 shaded. The norm effects lie completely outside of the region, the profile effects overlap with it to a large part." width="1200"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model with interaction</span></span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rope</span>(m4, <span class="at">range =</span> <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">1</span>, .<span class="dv">1</span>), <span class="at">ci =</span> .<span class="dv">95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # Proportion of samples inside the ROPE [-0.10, 0.10]:
+#&gt; 
+#&gt; Parameter          | Inside ROPE
+#&gt; --------------------------------
+#&gt; Intercept          |      0.00 %
+#&gt; normn20            |      0.00 %
+#&gt; normn80            |      0.00 %
+#&gt; profilep20         |     16.11 %
+#&gt; profilep80         |     54.97 %
+#&gt; normn20:profilep20 |      9.00 %
+#&gt; normn80:profilep20 |     16.42 %
+#&gt; normn20:profilep80 |     20.47 %
+#&gt; normn80:profilep80 |     29.50 %</code></pre>
+</div>
+</div>
+<p>The HDIs of both effects of the norm manipulation lie completely outside of the ROPE (0% inside). We can thus conclude that the share of posts with visual disclosures has an effect that is larger than a small effect. For the profile manipulation, more than half of each HDI lies inside the ROPE, but not all of it. With the usual decision rule, we can neither reject nor accept that these effects are practically zero: the data are compatible with no effect and with small effects in both directions.</p>
+<p>In the model with the interaction (m4), the coefficients of <code>norm</code> and <code>profile</code> have a different meaning: they describe the effect of one manipulation in the 0% condition of the other one. The four interaction terms are all positive, but uncertain. Their 95% credible intervals include zero and their HDIs overlap with the ROPE, so we cannot draw a conclusion about an interaction from these data.</p>
+</details>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Quarto 1.4 remembers the dark/light toggle in localStorage only when a page
+// is served over http(s). Opened from disk (file://, which is how _site gets
+// looked at before it is published), every page starts light again. This
+// keeps the choice across pages there too. Over http it does nothing, because
+// Quarto already does the same thing itself, under the same key.
+//
+// Quarto writes this include *before* its own script, which defines the toggle
+// in a DOMContentLoaded listener. Hence the listener plus setTimeout: it runs
+// after every DOMContentLoaded listener, Quarto's included.
+window.document.addEventListener('DOMContentLoaded', function () { setTimeout(function () {
+  if (window.location.protocol !== 'file:' || !window.quartoToggleColorScheme) return;
+  var KEY = 'quarto-color-scheme';
+  var isDark = function () { return document.body.classList.contains('quarto-dark'); };
+  var stored = null;
+  try { stored = window.localStorage.getItem(KEY); } catch (e) { return; }
+
+  var toggle = window.quartoToggleColorScheme;
+  window.quartoToggleColorScheme = function () {
+    toggle();
+    try { window.localStorage.setItem(KEY, isDark() ? 'alternate' : 'default'); } catch (e) {}
+  };
+  if (stored === 'alternate' && !isDark()) toggle();
+}, 0); });
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/masurp\.github\.io\/workshop_bayes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Introduction to Bayesian Statistics · Dr.&nbsp;Philipp K. Masur</p>
+</div>   
+    <div class="nav-footer-center">
+<p><a href="../license.html">Licence &amp; citation</a> · <a href="../privacy.html">Privacy</a> · <a href="https://github.com/masurp/workshop_bayes">Source code</a></p>
+</div>
+    <div class="nav-footer-right">
+<p>Vrije Universiteit Amsterdam · CC BY 4.0</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

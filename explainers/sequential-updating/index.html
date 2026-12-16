@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cumulative knowledge: yesterday's posterior is today's prior</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  /* ==========================================================================
+     Session 3 explainer: sequential updating.
+
+     The same experiment is run again and again. The posterior of one study
+     becomes the prior of the next. Model: a normal mean with known standard
+     deviation (sigma = 1.3), so the update is exact and runs in the browser
+     (model.js). Grey = prior, orange = the data of the current study
+     (likelihood), petrol = posterior.
+
+     Address parameters, so that a later state can be opened or embedded:
+       ?studies=4      number of studies already run (0 to 8)
+       ?n=100          observations per study (20, 100 or 500)
+       ?prior=wrong    start from Normal(-1, 0.3) instead of Normal(1, 3)
+       ?pooled=1       show the analysis of all data at once
+       ?truth=1.5      the true effect
+       ?seed=1         the random seed of the data
+       ?dark           dark ground,  ?embedded  the compact layout of a slide
+     ========================================================================== */
+  body{display:flex; flex-direction:column; height:100vh; overflow:hidden}
+  .head{flex:0 0 auto}
+  .lede{flex:0 0 auto; max-width:none}
+  .bar{flex:0 0 auto; display:flex; align-items:center; gap:8px 16px; flex-wrap:wrap; padding:4px 22px 10px}
+  .grp{display:flex; align-items:center; gap:6px}
+  .grp .lab{margin-right:2px}
+  .bar input[type=number]{width:4.6em; font:inherit; font-size:13px; padding:.32rem .4rem; border:1px solid var(--border);
+       border-radius:var(--r-sm); background:var(--surface); color:var(--ink)}
+  button:disabled{opacity:.5; cursor:default}
+  button:disabled:hover{border-color:var(--accent); color:#fff}
+  .main{flex:1 1 auto; min-height:0; display:flex; gap:12px; padding:0 22px}
+  .main .panel{min-width:0; min-height:0; display:flex; flex-direction:column; padding:8px 10px 4px}
+  #pCurves{flex:1.1 1 0}
+  #pForest{flex:1 1 0}
+  .ptitle{flex:0 0 auto; display:flex; align-items:center; gap:12px; min-height:26px}
+  .ptitle .t{font-family:var(--font); font-size:13px; font-weight:700; color:var(--ink-2); white-space:nowrap}
+  .ptitle .sp{margin-left:auto}
+  .key{display:flex; gap:11px; font-size:11.5px; color:var(--ink-3); font-family:var(--font)}
+  .key span{white-space:nowrap}
+  .key i{display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px}
+  .key i.dash{height:0; border-top:2px dashed var(--ink)}
+  .stage{flex:1 1 auto; min-height:0; position:relative}
+  .stage svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .read{flex:0 0 auto; display:flex; gap:12px; padding:10px 22px 12px; align-items:stretch}
+  .cell{padding:7px 12px; min-width:128px}
+  .cell .lab{white-space:nowrap}
+  .cell.wide .lab{white-space:normal}
+  .cell .num{font-size:21px; line-height:1.2; color:var(--post)}
+  .cell .num.pr{color:var(--prior)}
+  .cell.wide{flex:1 1 auto; min-width:0}
+  .share{display:flex; height:10px; border-radius:5px; overflow:hidden; margin:5px 0 4px; background:var(--strip)}
+  .share .p{background:var(--prior)} .share .d{background:var(--lik)}
+  .cell .note{font-size:12px; line-height:1.4; color:var(--ink-3)}
+  .cell .note b{color:var(--ink)}
+
+  .ax{stroke:var(--border); stroke-width:1}
+  .tick{font-size:11px; fill:var(--muted)}
+  .axlab{font-size:11px; fill:var(--muted)}
+  .c-prior{stroke:var(--prior); fill:none; stroke-width:2}
+  .c-lik{stroke:var(--lik); fill:none; stroke-width:2}
+  .c-post{stroke:var(--post); fill:none; stroke-width:2.5}
+  .c-all{stroke:var(--ink); fill:none; stroke-width:1.6; stroke-dasharray:5 5}
+  .a-prior{fill:var(--prior); opacity:.14} .a-lik{fill:var(--lik); opacity:.13} .a-post{fill:var(--post); opacity:.13}
+  .truth{stroke:var(--ink-3); stroke-width:1; stroke-dasharray:2 3}
+  .truthlab{font-size:10.5px; fill:var(--ink-3)}
+  .rowlab{font-size:11.5px; fill:var(--ink-2); font-weight:500}
+  .rowlab.dim{fill:var(--faint)}
+  .rowval{font-size:11px; fill:var(--ink-3); font-variant-numeric:tabular-nums}
+  .f-post{stroke:var(--post); stroke-width:3; stroke-linecap:round} .d-post{fill:var(--post)}
+  .f-lik{stroke:var(--lik); stroke-width:1.4; stroke-linecap:round} .d-lik{fill:var(--lik)}
+  .f-prior{stroke:var(--prior); stroke-width:3; stroke-linecap:round} .d-prior{fill:var(--prior)}
+  .d-all{fill:var(--surface); stroke:var(--post); stroke-width:2}
+  .slot{stroke:var(--hair); stroke-width:1}
+  .cur{fill:var(--ink); opacity:.06}
+
+  /* compact: inside a slide, or any short window */
+  body.embedded .lede{display:none}
+  body.embedded .head{padding:8px 16px 4px}
+  body.embedded .bar{padding:2px 16px 8px}
+  body.embedded .main{padding:0 16px}
+  body.embedded .read{padding:8px 16px 8px}
+  @media (max-height:600px){
+    .lede{display:none}
+    .head{padding:8px 16px 4px}
+    .bar{padding:2px 16px 8px}
+    .main{padding:0 16px}
+    .read{padding:8px 16px 8px}
+  }
+  @media (max-width:760px){
+    body{height:auto; min-height:100vh; overflow:auto}
+    .main{flex-direction:column}
+    .main .panel{flex:0 0 auto !important}
+    .stage{height:300px; flex:0 0 auto}
+    .read{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="head">
+  <span class="head__icon" aria-hidden="true"><img class="icon-light" src="../../assets/img/explainers/sequential-updating-light.png" alt=""><img class="icon-dark" src="../../assets/img/explainers/sequential-updating-dark.png" alt=""></span>
+  <div class="kick">Explainer</div>
+  <h1 class="task" style="margin:0">Cumulative knowledge: yesterday's posterior is today's prior</h1>
+</div>
+<p class="lede" style="margin:0">We imagine running the same experiment several times. Each study estimates the effect of the
+  manipulation, and the posterior of one study becomes the prior of the next. The estimate becomes more and more precise.</p>
+
+<div class="bar">
+  <div class="grp">
+    <button class="primary" id="run" type="button">Run the next study</button>
+    <button id="reset" type="button" title="Back to the first prior, with new data">Start again</button>
+  </div>
+  <div class="grp" role="group" aria-label="Observations in the next study">
+    <span class="lab">n per study</span>
+    <button class="chip" type="button" data-n="20" aria-pressed="false">20</button>
+    <button class="chip" type="button" data-n="100" aria-pressed="false">100</button>
+    <button class="chip" type="button" data-n="500" aria-pressed="false">500</button>
+  </div>
+  <div class="grp" role="group" aria-label="The prior of the first study">
+    <span class="lab">First prior</span>
+    <button class="chip" type="button" data-prior="weak" aria-pressed="false">Weak: Normal(1, 3)</button>
+    <button class="chip" type="button" data-prior="wrong" aria-pressed="false">Wrong: Normal(−1, 0.3)</button>
+  </div>
+  <div class="grp">
+    <label class="lab" for="truth">True effect</label>
+    <input id="truth" type="number" step="0.1" min="-3" max="5" value="1.5">
+  </div>
+</div>
+
+<div class="main">
+  <div class="panel" id="pCurves">
+    <div class="ptitle">
+      <span class="t" id="tCurves" aria-live="polite"></span>
+      <span class="key sp" id="key"></span>
+    </div>
+    <div class="stage"><svg id="curves" role="img" aria-labelledby="tCurves"></svg></div>
+  </div>
+  <div class="panel" id="pForest">
+    <div class="ptitle">
+      <span class="t">The estimate after each study, mean and 95% interval</span>
+      <button class="chip sp" type="button" id="pooled" aria-pressed="false">All data at once</button>
+    </div>
+    <div class="stage"><svg id="forest" role="img" aria-label="Posterior mean and 95% interval after each study, next to what each study says on its own"></svg></div>
+  </div>
+</div>
+
+<div class="read" aria-live="polite">
+  <div class="panel cell"><div class="lab" id="lMean">Posterior mean</div><div class="num" id="rMean"></div></div>
+  <div class="panel cell"><div class="lab" id="lSd">Posterior sd</div><div class="num" id="rSd"></div></div>
+  <div class="panel cell wide">
+    <div class="lab">Where the precision of the posterior comes from</div>
+    <div class="share" aria-hidden="true"><div class="p" id="shP"></div><div class="d" id="shD"></div></div>
+    <div class="note" id="rNote"></div>
+  </div>
+</div>
+
+<script src="../shared/base.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-25dec783d6e1d11f8e0bba9e4fbb47f4.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <title>Introduction to Bayesian Statistics – Session 1 · Bayesian basics</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #abb2bf;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #abb2bf; } /* Normal */
+    code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+    code span.an { color: #98c379; } /* Annotation */
+    code span.at { color: #c678dd; } /* Attribute */
+    code span.bn { color: #d19a66; } /* BaseN */
+    code span.bu { color: #c678dd; } /* BuiltIn */
+    code span.cf { color: #c678dd; } /* ControlFlow */
+    code span.ch { color: #98c379; } /* Char */
+    code span.cn { color: #d19a66; } /* Constant */
+    code span.co { color: #5c6370; font-style: italic; } /* Comment */
+    code span.cv { color: #e06c75; font-style: italic; } /* CommentVar */
+    code span.do { color: #a43340; } /* Documentation */
+    code span.dt { color: #c678dd; } /* DataType */
+    code span.dv { color: #d19a66; } /* DecVal */
+    code span.er { color: #f44747; text-decoration: underline; } /* Error */
+    code span.ex { color: #61afef; font-weight: bold; } /* Extension */
+    code span.fl { color: #d19a66; } /* Float */
+    code span.fu { color: #61afef; } /* Function */
+    code span.im { color: #98c379; } /* Import */
+    code span.in { color: #c45b00; } /* Information */
+    code span.kw { color: #c678dd; } /* Keyword */
+    code span.op { color: #c678dd; } /* Operator */
+    code span.ot { color: #27ae60; } /* Other */
+    code span.pp { color: #c678dd; } /* Preprocessor */
+    code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+    code span.sc { color: #56b6c2; } /* SpecialChar */
+    code span.ss { color: #da4453; } /* SpecialString */
+    code span.st { color: #98c379; } /* String */
+    code span.va { color: #e06c75; } /* Variable */
+    code span.vs { color: #da4453; } /* VerbatimString */
+    code span.wa { color: #da4453; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-781d14a63bbdf834dacb7f9d74df1c63.css">
+  <script defer="" src="../assets/katex/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="section" class="slide level2 center dark" data-background-color="#00292d">
+<h2></h2>
+<span class="bayes-era" data-era="1" hidden=""></span>
+<div class="bayes-label">
+<p>Workshop</p>
+</div>
+<div class="bayes-title">
+<p>Introduction to<br>
+Bayesian statistics</p>
+</div>
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+</section>
+<section id="section-1" class="slide level2 center dark" data-background-color="#00292d">
+<h2></h2>
+<div class="bayes-label">
+<p>Welcome</p>
+</div>
+<div class="bayes-title">
+<p>Why are you interested<br>
+in Bayesian statistics?</p>
+</div>
+<div class="bayes-take">
+<p>Any prior experience?</p>
+</div>
+</section>
+<section id="expectations-and-overview" class="slide level2" data-background-color="#faf8f4">
+<h2>Expectations and overview</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="bayes-label">
+<p>What we will cover</p>
+</div>
+<ul>
+<li>Bayes Theorem</li>
+<li>Bayesian estimation using Markov Chain Monte Carlo methods</li>
+<li>How to run (generalized) linear models using <code>brms</code></li>
+<li>How to specify priors and interpret results</li>
+<li>How to draw probabilistic inferences from results (using HDIs, ROPEs, etc.)</li>
+</ul>
+</div><div class="column" style="width:48%;">
+<div class="bayes-label">
+<p>What we will NOT cover</p>
+</div>
+<ul>
+<li>Introduction to R &amp; data wrangling in R</li>
+<li>Introduction to (generalized) linear models</li>
+<li>Bayes factors</li>
+<li>More complex models</li>
+</ul>
+</div></div>
+</section>
+<section id="the-two-days" class="slide level2" data-background-color="#faf8f4">
+<h2>The two days</h2>
+<div class="bayes-tt"><div class="bayes-tt__day"><div class="bayes-tt__head"><b>Day 1</b><span>Understanding Bayesian statistics</span></div><div class="bayes-tt__row bayes-tt__row--session" style="flex-grow:150"><span class="k">Session 1</span><span class="t">Bayesian basics</span><span class="d">150 min</span></div><div class="bayes-tt__row bayes-tt__row--exercise" style="flex-grow:60"><span class="k">Exercise I</span><span class="t">Bayesian basics and distributions</span><span class="d">60 min</span></div><div class="bayes-tt__row bayes-tt__row--session" style="flex-grow:90"><span class="k">Session 2</span><span class="t">Sampling and inference</span><span class="d">90 min</span></div><div class="bayes-tt__row bayes-tt__row--exercise" style="flex-grow:60"><span class="k">Exercise II</span><span class="t">A first model with <code>brms</code></span><span class="d">60 min</span></div></div><div class="bayes-tt__day"><div class="bayes-tt__head"><b>Day 2</b><span>Doing Bayesian statistics in R</span></div><div class="bayes-tt__row bayes-tt__row--session" style="flex-grow:75"><span class="k">Session 3</span><span class="t">Inference and prior beliefs</span><span class="d">75 min</span></div><div class="bayes-tt__row bayes-tt__row--session" style="flex-grow:60"><span class="k">Session 4.1</span><span class="t">Simple and multiple regression</span><span class="d">60 min</span></div><div class="bayes-tt__row bayes-tt__row--exercise" style="flex-grow:90"><span class="k">Exercise III</span><span class="t">Simple regression analysis in <code>brms</code></span><span class="d">90 min</span></div><div class="bayes-tt__row bayes-tt__row--session" style="flex-grow:45"><span class="k">Session 4.2</span><span class="t">Multilevel regression</span><span class="d">45 min</span></div><div class="bayes-tt__row bayes-tt__row--exercise" style="flex-grow:45"><span class="k">Exercise IV</span><span class="t">Multilevel modeling in <code>brms</code></span><span class="d">45 min</span></div><div class="bayes-tt__row bayes-tt__row--session" style="flex-grow:30"><span class="k">Session 5</span><span class="t">Wrap up and conclusions</span><span class="d">30 min</span></div></div></div>
+</section>
+<section id="other-things" class="slide level2" data-background-color="#faf8f4">
+<h2>Other things…</h2>
+<ul>
+<li>This means a lot of theory, but also practical sessions!</li>
+<li>First day: Understanding Bayesian statistics</li>
+<li>Second day: Doing stuff in R!</li>
+<li>Please ask questions at all times</li>
+<li>Try to keep up with the theory, but doing stuff in R will be more rewarding!</li>
+</ul>
+</section>
+<section id="literature" class="slide level2" data-background-color="#faf8f4">
+<h2>Literature</h2>
+<ul>
+<li>My slides are based on the books by Kruschke (2015) and McElreath (2020)…</li>
+<li>… and their translation to <code>brms</code> by Solomon Kurz (2026a, 2026b)</li>
+<li>Great and comparatively simple introduction</li>
+<li>Lots of examples (including R code)</li>
+</ul>
+<div class="bayes-ref">
+<p>Kruschke, J. K. (2015). <em>Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan</em> (2nd ed.). Academic Press.</p>
+<p>McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed.). CRC Press.</p>
+<p>Kurz, A. S. (2026a). <em>Doing Bayesian data analysis in brms and the tidyverse.</em></p>
+<p>Kurz, A. S. (2026b). <em>Statistical rethinking 2 with brms and the tidyverse.</em></p>
+</div>
+</section>
+<section id="r-packages" class="slide level2" data-background-color="#faf8f4">
+<h2>R packages</h2>
+<div class="bayes-pkgs">
+<div class="bayes-pkg is-main">
+<p><img data-src="../assets/img/packages/brms.svg" alt="Logo of the R package brms"></p>
+<div class="bayes-pkg__name">
+<p>brms</p>
+</div>
+<div class="bayes-pkg__role">
+<p>Main package</p>
+</div>
+<ul>
+<li>Bayesian regression models using Stan</li>
+<li>All types of models supported</li>
+</ul>
+</div>
+<div class="bayes-pkg">
+<p><img data-src="../assets/img/packages/bayestestR.png" alt="Logo of the R package bayestestR"></p>
+<div class="bayes-pkg__name">
+<p>bayestestR</p>
+</div>
+<div class="bayes-pkg__role">
+<p>Posterior summaries</p>
+</div>
+<ul>
+<li>Functions to analyze and describe posterior distributions</li>
+<li>ggplot-based visualizations</li>
+</ul>
+</div>
+<div class="bayes-pkg">
+<p><img data-src="../assets/img/packages/tidybayes.svg" alt="Logo of the R package tidybayes"></p>
+<div class="bayes-pkg__name">
+<p>tidybayes</p>
+</div>
+<div class="bayes-pkg__role">
+<p>Tidy data</p>
+</div>
+<ul>
+<li>Facilitates the use of tidy data with Bayesian models in R</li>
+</ul>
+</div>
+<div class="bayes-pkg">
+<p><img data-src="../assets/img/packages/bayesplot.svg" alt="Logo of the R package bayesplot"></p>
+<div class="bayes-pkg__name">
+<p>bayesplot</p>
+</div>
+<div class="bayes-pkg__role">
+<p>Plots</p>
+</div>
+<ul>
+<li>Plotting functions for use after fitting Bayesian models (typically with MCMC)</li>
+<li>ggplot-based visualizations</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="after-this-session-you-can" class="slide level2" data-background-color="#faf8f4">
+<h2>After this session, you can…</h2>
+<div class="bayes-toc bayes-toc--2">
+<div class="bayes-toc__item">
+<div class="bayes-toc__n">
+<p>1</p>
+</div>
+<h3 id="question-a-test-result">Question a test result</h3>
+<p>Explain why a positive result of an accurate test can still leave the probability of being infected below 50%</p>
+</div>
+<div class="bayes-toc__item">
+<div class="bayes-toc__n">
+<p>2</p>
+</div>
+<h3 id="use-bayes-theorem">Use Bayes’ theorem</h3>
+<p>Name its parts and compute a posterior probability from prevalence, sensitivity and specificity</p>
+</div>
+<div class="bayes-toc__item">
+<div class="bayes-toc__n">
+<p>3</p>
+</div>
+<h3 id="think-in-distributions">Think in distributions</h3>
+<p>Describe prior, likelihood and posterior as distributions over parameter values</p>
+</div>
+<div class="bayes-toc__item">
+<div class="bayes-toc__n">
+<p>4</p>
+</div>
+<h3 id="compute-a-posterior">Compute a posterior</h3>
+<p>Explain how the prior and the amount of data shape it, and compute one with a grid approximation in R</p>
+</div>
+</div>
+</section>
+<section id="section-2" class="slide level2 center dark" data-background-color="#00292d">
+<h2></h2>
+<div class="bayes-label">
+<p>Session 1 · Part 1</p>
+</div>
+<div class="bayes-title">
+<p>An introductory<br>
+example</p>
+</div>
+<div class="bayes-take">
+<p>The geometry of changing beliefs</p>
+</div>
+</section>
+<section id="example-a-rapid-test" class="slide level2" data-background-color="#faf8f4">
+<h2>Example: A rapid test</h2>
+<div class="columns">
+<div class="column" style="width:62%;">
+<p>Philipp is generally <strong>a conscientious and orderly</strong> person. Today, he has taken a rapid self-test for an infectious disease, as he regularly does. To his surprise, the <strong>self-test is positive</strong>. He remembers vaguely that such tests have <strong>a sensitivity of 95%</strong>, i.e., they are very good at picking up the disease. Thinking about it, he actually has been <strong>coughing</strong> a bit lately. He immediately isolates himself and wonders:</p>
+<div class="bayes-take">
+<p>What is the probability that he is infected?</p>
+</div>
+</div><div class="column" style="width:38%;">
+<div class="bayes-label">
+<p>What do you think? Hands up!</p>
+</div>
+<div class="bayes-vote">
+<p><strong>A</strong> 5%</p>
+<p><strong>B</strong> 50%</p>
+<p><strong>C</strong> 80%</p>
+<p><strong>D</strong> 95%</p>
+</div>
+<div class="bayes-aside">
+<p>The sensitivity of the test: in 95 out of 100 cases, it correctly identifies an infected person as positive.</p>
+</div>
+</div></div>
+</section>
+<section id="intuition" class="slide level2" data-background-color="#faf8f4">
+<h2>Intuition?</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-2-1.png" alt="A bar divided into 95 percent correct positive and 5 percent false positive." width="1800"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="bayes-take">
+<p>The test is right in 95% of the cases, so the result should be correct with a probability of 95%. Or is it?</p>
+</div>
+</section>
+<section id="reality" class="slide level2" data-background-color="#faf8f4">
+<h2>Reality</h2>
+<div class="bayes-wide">
+<ul>
+<li>We fail to acknowledge the true prevalence of the disease in the population</li>
+<li>Let’s imagine for now that it is 4.8% in the population: of 420 people, 20 are infected</li>
+</ul>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-3-1.png" alt="420 human icons in ten rows. Two columns, 20 people, are petrol (infected); the other 400 are light grey (not infected)." width="980"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="new-knowledge-observing-evidence" class="slide level2" data-background-color="#faf8f4">
+<h2>New knowledge = observing evidence</h2>
+<div class="bayes-wide">
+<ul>
+<li>We have observed a positive test result</li>
+<li>We know that the sensitivity of such a test is 95%: In 95 out of 100 cases, the test correctly identifies an infected person as positive</li>
+</ul>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-4-1.png" alt="The same 420 people. A dark outline surrounds 19 of the 20 infected people: those with a positive test." width="980"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="what-else" class="slide level2" data-background-color="#faf8f4">
+<h2>What else?</h2>
+<div class="bayes-wide">
+<ul>
+<li>Such tests also have a certain specificity (i.e., ability to correctly identify people who DON’T have the disease), which is also 95%</li>
+<li>This means they produce false positives in 5% of the cases</li>
+</ul>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-5-1.png" alt="The same 420 people. A second outline surrounds 20 of the 400 people who are not infected but test positive as well." width="980"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="what-is-the-true-probability" class="slide level2" data-background-color="#faf8f4">
+<h2>What is the true probability?</h2>
+<div class="bayes-wide">
+<ul>
+<li>Only the people with a positive test are left. How many of them are infected?</li>
+</ul>
+</div>
+<div class="bayes-eq">
+<div class="bayes-eq__line">
+<p><span class="math display">P(\text{infected} \mid \text{positive test}) =</span></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-6-1.png" alt="A fraction made of human icons: 19 infected people with a positive test above the line; the same 19 and 20 people who are not infected below it." width="1440"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><span class="math display">= \frac{19}{19 + 20} = \textcolor{#00757f}{\mathbf{48.7\%}}</span></p>
+</div>
+<div class="bayes-take">
+<p>Of all the people with a positive test, fewer than half are infected.</p>
+</div>
+</section>
+<section id="non-bayesian-thinking" class="slide level2" data-background-color="#faf8f4">
+<h2>Non-Bayesian thinking…</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-7-1.png" alt="The bar with 95 percent correct positive and 5 percent false positive again." width="1800"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="bayes-take">
+<p>This answer only looks at the test. It ignores what we knew before we took it.</p>
+</div>
+</section>
+<section id="bayesian-thinking-updating-beliefs" class="slide level2" data-background-color="#faf8f4">
+<h2>Bayesian thinking: Updating beliefs</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-8-1.png" alt="Two bars. Before the test: 4.8 percent infected, 95.2 percent not infected. After a positive test: 48.7 percent correct positive, 51.3 percent false positive." width="1800"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="when-should-we-use-the-bayes-theorem" class="slide level2" data-background-color="#faf8f4">
+<h2>When should we use the Bayes Theorem?</h2>
+<div class="bayes-terms bayes-terms--big">
+<div class="bayes-term is-prior" data-op="+">
+<div class="bayes-term__label">
+<p>You have a hypothesis</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{H}</span></p>
+<p>Philipp is infected</p>
+</div>
+<div class="bayes-term is-lik" data-op="→">
+<div class="bayes-term__label">
+<p>You have observed evidence</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{E}</span></p>
+<p>Philipp has a positive test result</p>
+</div>
+<div class="bayes-term is-post is-filled">
+<div class="bayes-term__label">
+<p>You want to know</p>
+</div>
+<p><span class="math display">P(H \mid E)</span></p>
+<p>The probability of the hypothesis given the evidence</p>
+</div>
+</div>
+<div class="bayes-notation">
+<p><strong>How to read it</strong> <span><span class="math inline">P(\ldots)</span> “the probability of …”</span> <span><span class="math inline">\mid</span> “given that …”</span> <span><span class="math inline">P(H \mid E)</span> “the probability that Philipp is infected, given that his test is positive”</span></p>
+</div>
+</section>
+<section id="how-does-this-translate-into-the-formula" class="slide level2" data-background-color="#faf8f4">
+<h2>How does this translate into the formula?</h2>
+<div class="r-stack">
+<div class="bayes-layer">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-9-1.png" alt="420 human icons in ten rows. Two columns, 20 people, are petrol (infected); the other 400 are light grey (not infected)." width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment bayes-layer" data-fragment-index="1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-10-1.png" alt="The same 420 people. A dark outline surrounds 19 of the 20 infected people: those with a positive test." width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment bayes-layer" data-fragment-index="2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-11-1.png" alt="The same 420 people. A second outline surrounds 20 of the 400 people who are not infected but test positive as well." width="1600"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bayes-terms bayes-terms--compact">
+<div class="bayes-term is-prior">
+<div class="bayes-term__label">
+<p>Prior: the infection rate</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{P(H)} = \frac{20}{420} = 0.048</span></p>
+</div>
+<div class="bayes-term is-lik fragment" data-fragment-index="1">
+<div class="bayes-term__label">
+<p>Likelihood: positive, if infected</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{P(E \mid H)} = \frac{19}{20} = 0.95</span></p>
+</div>
+<div class="bayes-term is-lik fragment" data-fragment-index="2">
+<div class="bayes-term__label">
+<p>Positive, if not infected</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{P(E \mid \neg H)} = \frac{20}{400} = 0.05</span></p>
+</div>
+</div>
+<div class="bayes-notation">
+<p><strong>Notation</strong> <span><span class="math inline">\neg</span> “not”: <span class="math inline">\neg H</span> means that Philipp is <em>not</em> infected</span> <span><span class="math inline">P(\neg H) = 1 - P(H) = \frac{400}{420} = 0.952</span></span></p>
+</div>
+</section>
+<section id="multiplying-probabilities" class="slide level2" data-background-color="#faf8f4">
+<h2>Multiplying probabilities</h2>
+<div class="bayes-eqrows">
+<div class="bayes-eqrow">
+<div class="bayes-eqrow__label">
+<p><strong>Counting people</strong></p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{P(H \mid E)} = \frac{\text{infected, with a positive test}}{\text{all people with a positive test}} = \frac{19}{19 + 20} = \textcolor{#00757f}{0.487}</span></p>
+</div>
+<div class="bayes-eqrow">
+<div class="bayes-eqrow__label">
+<p><strong>Multiplying probabilities</strong></p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{P(H \mid E)} = \frac{\textcolor{#7a7a70}{P(H)} \times \textcolor{#b85410}{P(E \mid H)}}{\textcolor{#7a7a70}{P(H)} \times \textcolor{#b85410}{P(E \mid H)} + \textcolor{#7a7a70}{P(\neg H)} \times \textcolor{#b85410}{P(E \mid \neg H)}}</span></p>
+</div>
+<div class="bayes-eqrow">
+<div class="bayes-eqrow__label">
+<p><strong>With actual numbers</strong></p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{P(H \mid E)} = \frac{\textcolor{#7a7a70}{0.0476} \times \textcolor{#b85410}{0.95}}{\textcolor{#7a7a70}{0.0476} \times \textcolor{#b85410}{0.95} + \textcolor{#7a7a70}{0.9524} \times \textcolor{#b85410}{0.05}} = \textcolor{#00757f}{0.487}</span></p>
+</div>
+</div>
+<div class="bayes-take">
+<p>Both ways lead to the same result: each product is the share of one framed group in the population.</p>
+</div>
+</section>
+<section id="the-bayes-theorem" class="slide level2" data-background-color="#faf8f4">
+<h2>The Bayes Theorem</h2>
+<div class="bayes-eq bayes-eq--hero">
+<p><span class="math display">\textcolor{#00757f}{P(H \mid E)} = \frac{\textcolor{#7a7a70}{P(H)} \times \textcolor{#b85410}{P(E \mid H)}}{\textcolor{#b85410}{P(E)}}</span></p>
+</div>
+<div class="bayes-terms bayes-terms--defs">
+<div class="bayes-term is-prior">
+<div class="bayes-term__label">
+<p>Prior</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{P(H)}</span></p>
+<p>Initial degree of belief in a hypothesis</p>
+</div>
+<div class="bayes-term is-lik">
+<div class="bayes-term__label">
+<p>Likelihood</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{P(E \mid H)}</span></p>
+<p>Probability of the evidence given the hypothesis</p>
+</div>
+<div class="bayes-term is-lik">
+<div class="bayes-term__label">
+<p>Evidence</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{P(E)}</span></p>
+<p>Probability of the evidence overall, whether or not the hypothesis is true</p>
+</div>
+<div class="bayes-term is-post">
+<div class="bayes-term__label">
+<p>Posterior</p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{P(H \mid E)}</span></p>
+<p>Degree of belief in the hypothesis, after seeing the evidence</p>
+</div>
+</div>
+</section>
+<section id="what-if-a-second-test-is-positive-too" class="slide level2" data-background-color="#faf8f4">
+<h2>What if a second test is positive, too?</h2>
+<div class="bayes-terms bayes-terms--big bayes-terms--chain">
+<div class="bayes-term is-prior" data-op="→">
+<div class="bayes-term__label">
+<p>Before any test</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{4.8\%}</span></p>
+<p>The prevalence</p>
+</div>
+<div class="bayes-term is-post" data-op="→">
+<div class="bayes-term__label">
+<p>After one positive test</p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{48.7\%}</span></p>
+<p>Posterior, and the new prior</p>
+</div>
+<div class="bayes-term is-post">
+<div class="bayes-term__label">
+<p>After two positive tests</p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{94.8\%}</span></p>
+<p>The new posterior</p>
+</div>
+</div>
+<div class="bayes-eq">
+<p><span class="math display">\textcolor{#00757f}{P(H \mid E_2)} = \frac{\textcolor{#7a7a70}{0.487} \times \textcolor{#b85410}{0.95}}{\textcolor{#7a7a70}{0.487} \times \textcolor{#b85410}{0.95} + \textcolor{#7a7a70}{0.513} \times \textcolor{#b85410}{0.05}} = \textcolor{#00757f}{0.948}</span></p>
+</div>
+<div class="bayes-take">
+<p>Today’s posterior is tomorrow’s prior.</p>
+</div>
+<div class="bayes-aside">
+<p>This assumes that the two tests make their errors independently of each other.</p>
+</div>
+</section>
+<section id="try-it-yourself" class="slide level2" data-background-color="#faf8f4">
+<h2>Try it yourself</h2>
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/belief-geometry/index.html#9" title="Interactive explainer: change prevalence, sensitivity and specificity of a test and see how the probability of being infected after a positive result changes" style="background:transparent"></iframe>
+</div>
+</section>
+<section id="practical-example-naive-bayes-classifier" class="slide level2" data-background-color="#faf8f4">
+<h2>Practical example: Naive Bayes classifier</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<ul>
+<li>One of the simplest “algorithms” in automated text analysis (supervised machine learning)</li>
+<li>Computes the prior probability (<span class="math inline">P</span>) for every category (<span class="math inline">c</span> = outcome variable) based on the training data set</li>
+<li>Computes the probability of every feature (<span class="math inline">x</span>) to be a characteristic of the class (<span class="math inline">c</span>); i.e., the relative frequency of the feature in the category</li>
+<li>For every probability of a category in light of certain features (<span class="math inline">P(c|X)</span>), all feature probabilities (<span class="math inline">x</span>) are multiplied</li>
+<li>The algorithm hence chooses the class that has the highest probability given the features</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<div class="bayes-eq bayes-eq--small">
+<p><span class="math display">P(c \mid x) = \frac{P(x \mid c)\,P(c)}{P(x)}</span></p>
+<p><span class="math display">P(c \mid X) \propto P(x_1 \mid c) \times \dots \times P(x_n \mid c) \times P(c)</span></p>
+</div>
+<div class="bayes-aside">
+<p>Posterior probability of the class <span class="math inline">c</span> given the features, from the likelihood of each feature in that class and the prior probability of the class.</p>
+</div>
+</div></div>
+</section>
+<section id="a-short-history-of-bayesian-statistics" class="slide level2" data-background-color="#faf8f4">
+<h2>A short history of Bayesian statistics</h2>
+<div class="columns">
+<div class="column" style="width:68%;">
+<ul>
+<li>Thomas Bayes (1702-1761) was an English mathematician and Presbyterian minister who came up with the idea of “inverse probability”</li>
+<li>“An essay towards solving a problem in the doctrine of chances” includes a special case of the Bayes theorem and was published posthumously in 1763 by his friend Richard Price</li>
+<li>Pierre-Simon Laplace (1749-1827) further developed the idea of “inverse probability”</li>
+<li>1980s and 1990s: Increase in use of Bayesian statistics due to Markov Chain Monte Carlo methods</li>
+</ul>
+</div><div class="column" style="width:32%;">
+<p><img data-src="img/thomas-bayes.png" style="width:78.0%" alt="Engraved portrait of a man in clerical dress, traditionally said to show Thomas Bayes."></p>
+<div class="bayes-aside">
+<p>Portrait traditionally said to show Thomas Bayes; whether it does is doubtful. Public domain, via Wikimedia Commons.</p>
+</div>
+</div></div>
+</section>
+<section id="section-3" class="slide level2 center dark" data-background-color="#00292d">
+<h2></h2>
+<span class="bayes-era" data-era="1" hidden=""></span>
+<div class="bayes-label">
+<p>Session 1 · Part 2</p>
+</div>
+<div class="bayes-title">
+<p>Basics of<br>
+Bayesian statistics</p>
+</div>
+<div class="bayes-take">
+<p>Combining prior beliefs and data</p>
+</div>
+</section>
+<section id="basic-idea" class="slide level2" data-background-color="#faf8f4">
+<h2>Basic idea</h2>
+<div class="bayes-terms bayes-terms--flow">
+<div class="bayes-term is-prior" data-op="→">
+<div class="bayes-term__label">
+<p>Prior</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{p(\theta)}</span></p>
+<p>What we believe before</p>
+</div>
+<div class="bayes-term is-lik" data-op="→">
+<div class="bayes-term__label">
+<p>Data</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{D}</span></p>
+<p>What we observe</p>
+</div>
+<div class="bayes-term is-post">
+<div class="bayes-term__label">
+<p>Posterior</p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{p(\theta \mid D)}</span></p>
+<p>What we believe afterwards</p>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-12-1.png" alt="Three overlapping curves: a wide grey prior, a orange likelihood to its right, and a narrower petrol posterior between the two." width="880"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:58%;">
+<ul>
+<li class="fragment"><span class="math inline">\theta</span> is the relevant parameter that we are interested in (e.g., an effect, a hypothesis, a model…)</li>
+<li class="fragment">Bayes Theorem allows us to update a priori assumptions/beliefs <span class="math inline">p(\theta)</span> about <span class="math inline">\theta</span> based on collected data <span class="math inline">D</span></li>
+<li class="fragment">The posterior probability <span class="math inline">p(\theta|D)</span> reflects the updated assumptions about <span class="math inline">\theta</span> given the (newly collected) data</li>
+</ul>
+</div></div>
+</section>
+<section id="what-then-is-probability" class="slide level2" data-background-color="#faf8f4">
+<h2>What then is probability?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="bayes-label">
+<p>Bayesian</p>
+</div>
+<p>A subjective belief</p>
+<blockquote>
+<p>Bayesian probability statements are thus about states of mind over states of the world, and not about states of the world per se. Indeed, whatever one believes about determinism or chance in social processes, the meaningful uncertainty is that which resides in our brains, upon which we will base decisions and actions.</p>
+<p>Jackman (2009, p.&nbsp;7)</p>
+</blockquote>
+</div><div class="column" style="width:50%;">
+<div class="bayes-label">
+<p>Frequentist</p>
+</div>
+<p>A long-run frequency</p>
+<p>The probability of an event is the share of times it occurs when the same experiment is repeated over and over again.</p>
+<ul>
+<li>“The probability of heads is 0.5” means: if we tossed the coin again and again, the share of heads would settle at 50%</li>
+<li>Probability describes repeatable events. A hypothesis is either true or false, so it has no probability</li>
+</ul>
+</div></div>
+</section>
+<section id="frequentist-statistics-in-short" class="slide level2" data-background-color="#faf8f4">
+<h2>Frequentist statistics in short…</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<ul>
+<li>The “classic” statistical framework</li>
+<li>Is based on the idea of repeated sampling from a population</li>
+<li>Population parameters are fixed, actually exist</li>
+<li>Probability refers to the long-run frequency of a given event</li>
+<li>Data are random, result from sampling a fixed population distribution</li>
+</ul>
+</div><div class="column" style="width:52%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-13-1.png" alt="Histogram of a right-skewed income distribution with a dashed line at the mean." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="sampling-from-the-population" class="slide level2" data-background-color="#faf8f4">
+<h2>Sampling from the population</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-14-1.png" alt="Twenty small histograms, one for each of the first twenty samples, each with a vertical line at its sample mean." width="2300"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="parameter-distribution" class="slide level2" data-background-color="#faf8f4">
+<h2>Parameter distribution</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-15-1.png" alt="Histogram of one thousand sample means, symmetric around the population mean." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>According to the central limit theorem, the means are distributed around the true population parameter <span class="math inline">M</span> = 680</li>
+<li>The standard error, defined as <span class="math inline">SE = SD(x)/\sqrt{n}</span> and which we can compute based on a single sample, is an estimate for the standard deviation of this mean distribution</li>
+<li>In our first sample, the standard error is <span class="math inline">SE</span> = <span class="math inline">191/\sqrt{50}</span> = 27.0</li>
+</ul>
+</div></div>
+</section>
+<section id="what-is-the-p-value-then" class="slide level2" data-background-color="#faf8f4">
+<h2>What is the p-value then?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>The p-value tells you how often you would expect to see a test statistic as extreme or more extreme than the one calculated by your statistical test if the null hypothesis of that test was true</li>
+<li>We thus investigate the plausibility of the data given <span class="math inline">H_0</span>, but NOT the plausibility of the hypothesis given the data!</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-16-1.png" alt="A t distribution under the null hypothesis. The two tails beyond the observed test statistic are shaded; their area is the p-value." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="critique-of-the-frequentist-approach" class="slide level2" data-background-color="#faf8f4">
+<h2>(Critique of the) Frequentist approach</h2>
+<ul>
+<li>Null hypothesis significance tests (NHST) focus on the wrong probability:
+<ul>
+<li><span class="math inline">P(D|H_0)</span> instead of <span class="math inline">P(H|D)</span></li>
+<li>Comparatively difficult (and thus often wrong) interpretation of the parameters of interest (p-values, confidence intervals)</li>
+</ul></li>
+<li>No accumulation of knowledge in the statistical model (i.e., no incorporation of prior information)</li>
+<li>The concept of Frequentist probability can only be applied to standardized, repeatable phenomena</li>
+</ul>
+</section>
+<section id="conceptual-framework-of-bayesian-data-analysis" class="slide level2" data-background-color="#faf8f4">
+<h2>Conceptual framework of Bayesian data analysis</h2>
+<div class="bayes-terms bayes-terms--flow">
+<div class="bayes-term is-prior" data-op="→">
+<div class="bayes-term__label">
+<p>Prior</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{p(\theta)}</span></p>
+<p>What we believe before</p>
+</div>
+<div class="bayes-term is-lik" data-op="→">
+<div class="bayes-term__label">
+<p>Data</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{D}</span></p>
+<p>What we observe</p>
+</div>
+<div class="bayes-term is-post">
+<div class="bayes-term__label">
+<p>Posterior</p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{p(\theta \mid D)}</span></p>
+<p>What we believe afterwards</p>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:42%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-17-1.png" alt="The same three curves as before: prior, likelihood and posterior." width="880"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:58%;">
+<blockquote>
+<p>Bayesian data analysis has two foundational ideas. The first idea is that Bayesian inference is <em>reallocation of credibility</em> across possibilities. The second foundational idea is that the possibilities, over which we allocate credibility, are <em>parameter values in meaningful mathematical models</em>.</p>
+<p>Kruschke (2015, p.&nbsp;15)</p>
+</blockquote>
+</div></div>
+</section>
+<section id="reallocation-of-probability-the-classical-coin-toss" class="slide level2" data-background-color="#faf8f4">
+<h2>Reallocation of probability: The classical coin toss</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<ul>
+<li>We are going to use the classical coin toss example to exemplify the interaction between “prior” belief, data, and “posterior” belief</li>
+<li>We are interested in the probability of the coin showing heads. This is our parameter <span class="math inline">\theta</span></li>
+<li>Let’s imagine we toss it 10 times and heads comes up 4 times</li>
+<li>In Bayesian statistics, parameters of interest are treated as random variables, which can be described with a probability distribution</li>
+</ul>
+</div><div class="column" style="width:46%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-18-1.png" alt="Ten coins in two rows: four show H for heads, six show T for tails." width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="bayes-take">
+<p>Is this a fair coin? We do not know <span class="math inline">\theta</span>, so we describe what we believe about it.</p>
+</div>
+</div></div>
+</section>
+<section id="the-coin-toss-prior-assumptions" class="slide level2" data-background-color="#faf8f4">
+<h2>The coin toss: Prior assumptions</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<ul>
+<li>We don’t even need data to describe this distribution, the probability is simply our degree of belief</li>
+<li>In this case, we could assume that a fair coin has a high probability of showing heads 50% of the time and a lesser probability to show heads or tails more often</li>
+<li>A beta distribution can express such a belief:</li>
+</ul>
+<div class="bayes-eq">
+<p><span class="math display">\textcolor{#7a7a70}{P(\theta) = Beta(\alpha, \beta) = Beta(30, 30)}</span></p>
+</div>
+<div class="bayes-aside">
+<p><span class="math inline">\alpha</span> and <span class="math inline">\beta</span> can be read as imaginary earlier tosses: 30 times heads and 30 times tails.</p>
+</div>
+</div><div class="column" style="width:48%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-19-1.png" alt="A bell-shaped grey prior distribution centred on 0.5." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="the-coin-toss-the-likelihood" class="slide level2" data-background-color="#faf8f4">
+<h2>The coin toss: The likelihood</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<ul>
+<li>The likelihood is a mathematical formula that specifies the plausibility of the data</li>
+<li>In our example, the likelihood can be expressed as a binomial distribution of the number of heads <span class="math inline">y</span> in <span class="math inline">n</span> tosses:</li>
+</ul>
+<div class="bayes-eq">
+<p><span class="math display">\textcolor{#b85410}{P(y \mid n, \theta) = \frac{n!}{y!\,(n-y)!}\;\theta^y(1-\theta)^{n-y}}</span></p>
+</div>
+<ul>
+<li>How probable are 4 heads in 10 tosses, if the coin is fair?</li>
+</ul>
+<div class="bayes-eq">
+<p><span class="math display">\textcolor{#b85410}{P(4 \mid 10, 0.5) = \frac{10!}{4!\,6!}\;0.5^4 \times 0.5^{6}} = 0.205</span></p>
+</div>
+</div><div class="column" style="width:46%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-20-1.png" alt="A orange likelihood curve that peaks at 0.4. Three points mark the probability of 4 heads in 10 tosses if theta is .25, .50 or .75." width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="the-coin-toss-computing-the-posterior-distribution" class="slide level2" data-background-color="#faf8f4">
+<h2>The coin toss: Computing the posterior distribution</h2>
+<div class="bayes-terms bayes-terms--curves">
+<div class="bayes-term is-prior" data-op="×">
+<div class="bayes-term__label">
+<p>Prior</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{P(\theta)}</span></p>
+<p><span class="math display">\textcolor{#7a7a70}{Beta(30, 30)}</span></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-21-1.png" alt="Grey prior curve, centred on .5." width="640"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="bayes-term is-lik" data-op="∝">
+<div class="bayes-term__label">
+<p>Likelihood</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{P(y \mid \theta)}</span></p>
+<p><span class="math display">\textcolor{#b85410}{Binomial(4 \mid 10, \theta)}</span></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-22-1.png" alt="Orange likelihood curve, flat and wide, with its peak at .4." width="640"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="bayes-term is-post">
+<div class="bayes-term__label">
+<p>Posterior</p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{P(\theta \mid y)}</span></p>
+<p><span class="math display">\textcolor{#00757f}{Beta(34, 36)}</span></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-23-1.png" alt="Petrol posterior curve, narrow, with its peak just below .5." width="640"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<div class="bayes-eq">
+<p><span class="math display">\textcolor{#00757f}{P(\theta \mid y)} = Beta(\textcolor{#7a7a70}{\alpha} + \textcolor{#b85410}{y},\; \textcolor{#7a7a70}{\beta} + \textcolor{#b85410}{n - y}) = Beta(\textcolor{#7a7a70}{30} + \textcolor{#b85410}{4},\; \textcolor{#7a7a70}{30} + \textcolor{#b85410}{6}) = \textcolor{#00757f}{Beta(34, 36)}</span></p>
+</div>
+<div class="bayes-aside">
+<p><span class="math inline">\propto</span> means “proportional to”. Prior and posterior are both beta distributions: the beta distribution is what we call a “conjugate” prior to the binomial distribution. We only have to add the new heads and tails.</p>
+</div>
+</div>
+</section>
+<section id="the-coin-toss-the-same-in-r" class="slide level2" data-background-color="#faf8f4">
+<h2>The coin toss: The same in R</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a>d1 <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">prob =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> .<span class="dv">001</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-2"><a aria-label="2"></a>  <span class="fu">mutate</span>(<span class="at">prior      =</span> <span class="fu">dbeta</span>(prob, <span class="dv">30</span>, <span class="dv">30</span>),</span>
+<span id="cb1-3"><a aria-label="3"></a>         <span class="at">likelihood =</span> <span class="fu">dbinom</span>(<span class="dv">4</span>, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> prob),</span>
+<span id="cb1-4"><a aria-label="4"></a>         <span class="at">posterior  =</span> prior <span class="sc">*</span> likelihood) <span class="sc">%&gt;%</span></span>
+<span id="cb1-5"><a aria-label="5"></a>  <span class="co"># put all three on the same scale</span></span>
+<span id="cb1-6"><a aria-label="6"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="sc">-</span>prob, <span class="sc">~</span> .x <span class="sc">/</span> <span class="fu">sum</span>(.x)))</span>
+<span id="cb1-7"><a aria-label="7"></a></span>
+<span id="cb1-8"><a aria-label="8"></a>d1 <span class="sc">%&gt;%</span></span>
+<span id="cb1-9"><a aria-label="9"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>prob, <span class="at">names_to =</span> <span class="st">"key"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a aria-label="10"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> prob, <span class="at">y =</span> value, <span class="at">color =</span> key)) <span class="sc">+</span></span>
+<span id="cb1-11"><a aria-label="11"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.25</span>) <span class="sc">+</span></span>
+<span id="cb1-12"><a aria-label="12"></a>  <span class="fu">scale_color_manual</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="st">"prior"</span>, <span class="st">"likelihood"</span>, <span class="st">"posterior"</span>),</span>
+<span id="cb1-13"><a aria-label="13"></a>                     <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#8a8a80"</span>, <span class="st">"#d0661a"</span>, <span class="st">"#00757f"</span>)) <span class="sc">+</span></span>
+<span id="cb1-14"><a aria-label="14"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="fu">expr</span>(theta), <span class="at">y =</span> <span class="st">""</span>, <span class="at">color =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="bayes-take">
+<p>Prior times likelihood, for every value of <span class="math inline">\theta</span>. You will do this yourself in Exercise I.</p>
+</div>
+</div><div class="column" style="width:48%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-24-1.png" alt="Prior, likelihood and posterior in one plot. The posterior lies between prior and likelihood, close to the prior." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="try-it-yourself-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Try it yourself</h2>
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/coin-update/index.html" title="Interactive explainer: choose a prior and toss a coin, and see prior, likelihood and posterior change" style="background:transparent"></iframe>
+</div>
+</section>
+<section id="influence-of-prior-on-posterior" class="slide level2" data-background-color="#faf8f4">
+<h2>Influence of prior on posterior</h2>
+<div class="columns">
+<div class="column" style="width:34%;">
+<ul>
+<li>One of the benefits of Bayesian statistics is that we can use different priors and compare results</li>
+<li>Differently <em>informative</em> priors have a differently strong influence on the posterior distribution</li>
+</ul>
+</div><div class="column" style="width:66%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-25-1.png" alt="A grid of small plots: five different priors in the rows; prior, likelihood and posterior in the columns. The likelihood is the same in every row, the posterior differs." width="1440"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="influence-of-sample-size" class="slide level2" data-background-color="#faf8f4">
+<h2>Influence of sample size</h2>
+<div class="columns">
+<div class="column" style="width:34%;">
+<ul>
+<li>When we collect larger samples, the influence of the prior will be overwhelmed by the data</li>
+<li>Our estimation naturally thereby becomes more precise</li>
+</ul>
+</div><div class="column" style="width:66%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-26-1.png" alt="A grid of small plots: sample sizes of 10, 100 and 1000 in the rows; prior, likelihood and posterior in the columns. With more data, likelihood and posterior become narrower and the posterior moves to the likelihood." width="1440"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="what-to-do-with-the-posterior-distribution" class="slide level2" data-background-color="#faf8f4">
+<h2>What to do with the posterior distribution?</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<ul>
+<li>Well, we can summarize it much like any distribution and thereby gain an understanding of our updated probability
+<ul>
+<li>The most frequent <span class="math inline">\theta</span> value is the most probable value in the distribution</li>
+<li>We could define boundaries for the most probable values</li>
+<li>and many more things (more on that later)</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:52%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-27-1.png" alt="Two copies of the posterior. In the upper one the area above 0.5 is shaded, in the lower one the area below 0.5." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="credible-and-confidence-intervals" class="slide level2" data-background-color="#faf8f4">
+<h2>Credible and confidence intervals</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="bayes-label">
+<p>Bayesian: credible interval</p>
+</div>
+<p>Given our prior and the data, <span class="math inline">\theta</span> lies in this interval <strong>with a probability of 95%</strong>.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-28-1.png" alt="The posterior of the coin toss. The middle 95 percent, from .37 to .60, are shaded." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="bayes-label">
+<p>Frequentist: confidence interval</p>
+</div>
+<p>If we repeated the study many times, <strong>95% of the intervals</strong> would contain the true value.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="01_basics_files/figure-revealjs/unnamed-chunk-29-1.png" alt="Confidence intervals of the mean income in twenty samples, with a dashed line at the true mean. Intervals that miss the line are petrol." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="bayes-take">
+<p>A single confidence interval contains the true value or it does not. The 95% describe the procedure, not this interval.</p>
+</div>
+</section>
+<section id="summarizing-the-logic-of-bayesian-inference" class="slide level2" data-background-color="#faf8f4">
+<h2>Summarizing the logic of Bayesian inference</h2>
+<ul>
+<li>Bayesian inference is reallocation of credibility across possibilities</li>
+<li>The distribution of credibility initially reflects prior knowledge about the possibilities (which can be quite vague or very specific)</li>
+<li>When new data are observed, the credibility is re-allocated</li>
+<li>Possibilities that are consistent with the data garner more credibility, while possibilities that are not consistent with the data lose credibility: we can hence test several prior beliefs</li>
+<li>Bayesian analysis is the mathematics of re-allocating credibility in a logically coherent and precise way</li>
+</ul>
+</section>
+<section id="analytic-challenges-why-cant-we-do-it-always-like-that" class="slide level2" data-background-color="#faf8f4">
+<h2>Analytic challenges: Why can’t we do it always like that?</h2>
+<ul>
+<li>Many research applications are not analytically solvable</li>
+<li>For example, when a model has continuous parameters, the denominator in the Bayes Theorem is an integral over all their possible values, which often cannot be solved:</li>
+</ul>
+<div class="bayes-eq">
+<p><span class="math display">P(\theta|y) = \frac{P(y|\theta)P(\theta)}{P(y)} = \frac{L(\theta,y)P(\theta)}{\int P(y|\theta)P(\theta)d\theta}</span></p>
+</div>
+<ul>
+<li>Different solutions exist:
+<ul>
+<li>Conjugate priors (what we just did in the coin example, not very flexible)</li>
+<li>Numeric grid approximation of the integral (doesn’t work if the model has many parameters)</li>
+<li><strong>Markov Chain Monte Carlo Methods</strong></li>
+</ul></li>
+</ul>
+</section>
+<section id="literature-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Literature</h2>
+<div class="bayes-aside">
+<p>Bayes, T. (1763). An essay towards solving a problem in the doctrine of chances. <em>Philosophical Transactions of the Royal Society of London, 53</em>, 370–418.</p>
+<p>Jackman, S. (2009). <em>Bayesian analysis for the social sciences.</em> Wiley.</p>
+<p>Kruschke, J. K. (2015). <em>Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan</em> (2nd ed.). Academic Press.</p>
+<p>Kurz, A. S. (2026a). <em>Doing Bayesian data analysis in brms and the tidyverse</em> (version 1.3.0). <a href="https://solomon.quarto.pub/dbda2/" class="uri">https://solomon.quarto.pub/dbda2/</a></p>
+<p>Kurz, A. S. (2026b). <em>Statistical rethinking 2 with brms and the tidyverse</em> (version 0.5.0). <a href="https://solomon.quarto.pub/sr2/" class="uri">https://solomon.quarto.pub/sr2/</a></p>
+<p>McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed.). CRC Press.</p>
+</div>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'flex',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 7.0e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <!-- BAYES deck chrome: fixed outside .reveal so it persists across every slide.
+         One white-on-transparent VU mark; a CSS filter darkens it on light slides
+         and it stays white on the dark title / section-divider slides. -->
+    <div class="bayes-slide-strip">
+      <span class="on" style="background:var(--bayes-era-1)"></span>
+      <span style="background:var(--bayes-era-2)"></span>
+      <span style="background:var(--bayes-era-3)"></span>
+      <span style="background:var(--bayes-era-4)"></span>
+      <span style="background:var(--bayes-era-5)"></span>
+    </div>
+    <img class="bayes-slide-logo" src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam">
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 0. WHICH ERA THIS DECK LIGHTS. A deck declares its week with
+    //      <span class="bayes-era" data-era="2" hidden></span>
+    //    anywhere on its title slide. That segment of the strip goes solid and
+    //    --bayes-accent takes the era colour, so the take lines, display numbers
+    //    and label ticks follow the strip. Without the tag: era 1, VU blue.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var tag = document.querySelector(".bayes-era[data-era]");
+      var era = tag ? parseInt(tag.getAttribute("data-era"), 10) : 1;
+      if (!(era >= 1 && era <= 5)) era = 1;
+      var spans = document.querySelectorAll(".bayes-slide-strip > span");
+      for (var i = 0; i < spans.length; i++) spans[i].classList.toggle("on", i === era - 1);
+      if (era !== 1) document.documentElement.style.setProperty("--bayes-accent", "var(--bayes-era-" + era + ")");
+    })();
+    </script>
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 1. FIXED TITLE. Wrap everything that is not the slide's own heading in a
+    //    .bayes-body element, so theme.scss can pin the h2 at a constant top and
+    //    vertically centre the rest underneath it. Pandoc emits the heading and
+    //    the content as siblings, so without this wrapper there is nothing to
+    //    centre independently of the title. Runs immediately, before Reveal's
+    //    first layout.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var sections = document.querySelectorAll(".reveal .slides section");
+      for (var i = 0; i < sections.length; i++) {
+        var s = sections[i];
+        if (s.querySelector(":scope > section")) continue;   // vertical stack wrapper
+        if (s.querySelector(":scope > .bayes-body")) continue;
+        var body = document.createElement("div");
+        body.className = "bayes-body";
+        var kids = Array.prototype.slice.call(s.children);
+        for (var k = 0; k < kids.length; k++) {
+          var el = kids[k];
+          var tag = el.tagName;
+          if (el === s.firstElementChild && (tag === "H1" || tag === "H2")) continue;
+          if (tag === "ASIDE" && el.classList.contains("notes")) continue;
+          body.appendChild(el);
+        }
+        if (body.childNodes.length) s.appendChild(body);
+      }
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 2. RESERVE THE REFERENCE'S OWN HEIGHT. theme.scss pins .bayes-ref to the
+    //    bottom of the slide and reserves a FIXED band for it (--pad-bottom, 68px),
+    //    which fits ONE line. A two or three line APA reference is taller than the
+    //    band, so the vertically centred body — in practice the .bayes-take line —
+    //    ran into it (Philipp, 2026-09-14; measured overlap of 2px on the
+    //    fine-tuning slide of deck 4). The reference is absolutely positioned, so
+    //    no flex rule can see its height: measure it and give that section the
+    //    bottom padding it actually needs. The reference does not move — it is
+    //    pinned to the bottom edge — the body is pushed up.
+    //
+    //    MEASURING IS THE WHOLE PROBLEM. reveal keeps every slide that is not on
+    //    screen at display:none, so reading offsetHeight off the references
+    //    themselves returns 0 for all but the current slide (the first version of
+    //    this did exactly that and silently did nothing). Instead: one hidden probe
+    //    INSIDE .reveal — so it inherits --fs-ref and the face — at the reference's
+    //    own width, and every reference's markup is measured through it. Widths are
+    //    layout pixels, which reveal's transform does not touch, so this is the
+    //    design-pixel height. Runs once, before the first paint of any slide, and
+    //    again when the webfont lands, because the wrap depends on it.
+    //    `important` because the print-pdf rule sets padding with !important.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var BOTTOM = 26, GAP = 20;   /* the .bayes-ref's own offset, and the clearance above it */
+      var reveal = document.querySelector(".reveal");
+      if (!reveal) return;
+      var refs = document.querySelectorAll(".reveal .slides section .bayes-ref");
+      if (!refs.length) return;
+
+      var probe = document.createElement("div");
+      probe.className = "bayes-ref";
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute; visibility:hidden; pointer-events:none; left:-9999px; top:0; right:auto; bottom:auto;";
+      reveal.appendChild(probe);
+
+      function refWidth() {
+        var slides = document.querySelector(".reveal .slides");
+        var section = refs[0].closest("section");
+        var cs = getComputedStyle(section);
+        var padX = parseFloat(cs.paddingLeft) || 72;
+        /* .bayes-ref is left:var(--pad-x); right:calc(var(--pad-x) + 90px) against the
+           section's padding box, which is the full slide width (no border). */
+        return (slides ? slides.offsetWidth : 1280) - padX - (padX + 90);
+      }
+
+      function fit() {
+        var w = refWidth();
+        if (w > 0) probe.style.width = w + "px";
+        for (var i = 0; i < refs.length; i++) {
+          var r = refs[i], s = r.closest("section");
+          if (!s) continue;
+          probe.innerHTML = r.innerHTML;
+          var h = probe.offsetHeight;
+          if (h) s.style.setProperty("padding-bottom", (BOTTOM + h + GAP) + "px", "important");
+        }
+        probe.innerHTML = "";
+      }
+      /* ---------------------------------------------------------------------
+         AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height
+         is not enough on a slide whose body is TALLER than the band it is centred
+         in: the overflow is split top and bottom, so the take line still ends up
+         in the reference. Measured on deck 4: three slides overflow by 12 to 18
+         design pixels. The .bayes-take carries a 41.6px top margin — deliberately
+         generous, so the takeaway reads as an aside — and on exactly those slides
+         it is the one piece of air that can be spent. Trim it by the overflow,
+         never below FLOOR, and leave anything still too tall alone: that is an
+         editorial problem (cut a bullet), not one a stylesheet should hide.
+         Needs real layout, so it runs after reveal is ready; every slide is
+         forced to lay out behind visibility:hidden for the measurement, because
+         reveal keeps the ones off screen at display:none.
+         --------------------------------------------------------------------- */
+      var FLOOR = 16, GAP_MIN = 20;
+
+      /* AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height is
+         not enough on a slide whose body is TALLER than the band it is centred in:
+         the overflow is split top and bottom, so the take line still lands in the
+         reference. The .bayes-take carries a deliberately generous top margin, and on
+         exactly those slides it is the one piece of air that can be spent.
+
+         Two things this went through before it worked, both worth not repeating.
+         (1) Do not infer the problem from body.scrollHeight vs clientHeight:
+         content overflowing UPWARD out of a centred flex box is not counted in
+         scrollHeight, so a slide could overlap by 15px and report zero. Measure the
+         take's bottom edge against the reference's top edge — the thing we care
+         about. (2) Do not try to measure every slide at once behind a
+         visibility:hidden override: reveal positions off-screen slides differently
+         and the rects that come back are not the ones the viewer will see. Fit the
+         slide that is ON SCREEN, when it is shown. A figure inside it may also
+         still have been loading during any earlier pass, and this is the moment its
+         real height exists.
+
+         Iterated, because shrinking the margin changes what the flex box gives back.
+         Anything still tight after the floor is an editorial problem — cut a bullet
+         or shorten the figure — not something a stylesheet should paper over. */
+      function fitCurrent() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (!s) return;
+        var inner = s.querySelector("section.present"); if (inner) s = inner;
+        var t = s.querySelector(".bayes-take"), ref = s.querySelector(".bayes-ref");
+        if (!t || !ref) return;
+        t.style.removeProperty("margin-top");
+        for (var pass = 0; pass < 3; pass++) {
+          var gap = ref.getBoundingClientRect().top - t.getBoundingClientRect().bottom;
+          if (gap >= GAP_MIN) break;
+          var m = parseFloat(getComputedStyle(t).marginTop) || 0;
+          var trimmed = Math.max(FLOOR, m - (GAP_MIN - gap));
+          if (trimmed >= m) break;
+          t.style.setProperty("margin-top", trimmed.toFixed(1) + "px", "important");
+        }
+      }
+
+      function fitAll() { fit(); fitCurrent(); }
+      fit();
+      if (window.Reveal && Reveal.on) Reveal.on("ready", fitAll);
+      else { var tries = 0, iv = setInterval(function () { if (window.Reveal && Reveal.on) { clearInterval(iv); Reveal.on("ready", fitAll); } else if (++tries > 100) clearInterval(iv); }, 50); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+      window.addEventListener("resize", fitAll);
+      /* A knitr figure is an <img> with no width or height attribute, so until it has
+         LOADED the browser lays it out at zero height and the body measures short — the
+         take line then gets no trim and lands on the reference (Philipp, 2026-09-14; it
+         looked like the earlier fix had failed, but the fix was running too early).
+         Re-fit as each figure arrives, and once more when the page is fully loaded. */
+      (function () {
+        var imgs = document.querySelectorAll(".reveal .slides section img");
+        var left = 0;
+        for (var i = 0; i < imgs.length; i++) {
+          if (imgs[i].complete) continue;
+          left++;
+          imgs[i].addEventListener("load", function () { if (--left <= 0) fitAll(); else fitAll(); });
+          imgs[i].addEventListener("error", function () { if (--left <= 0) fitAll(); });
+        }
+        window.addEventListener("load", fitAll);
+      })();
+      /* Belt and braces: re-fit whenever a slide is shown. Reveal lays a slide out
+         only once it is displayed, and a figure inside it may still have been
+         loading when the earlier passes ran, so this is the one moment we can be
+         sure the real heights exist. Cheap, and it removes the timing dependence. */
+      (function () {
+        var pending = null;
+        /* twice: once as soon as the slide is marked present, once after the fade,
+           because a mid-transition layout can still report the old geometry */
+        function later() { clearTimeout(pending); pending = setTimeout(fitAll, 30); setTimeout(fitAll, 260); }
+        function bind() { if (!window.Reveal || !Reveal.on) return false; Reveal.on("slidechanged", later); return true; }
+        if (!bind()) { var n = 0, iv = setInterval(function () { if (bind() || ++n > 100) clearInterval(iv); }, 50); }
+      })();
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 3. Mark the body while a dark slide is showing, so the fixed chrome adapts.
+    // ---------------------------------------------------------------------------
+    (function () {
+      function current() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (s) { var inner = s.querySelector("section.present"); if (inner) s = inner; }
+        return s;
+      }
+      function sync() {
+        var s = current();
+        document.body.classList.toggle("bayes-dark-slide", !!(s && s.classList.contains("dark")));
+      }
+      function bind() {
+        if (!window.Reveal || !window.Reveal.on) return false;
+        Reveal.on("ready", sync);
+        Reveal.on("slidechanged", sync);
+        sync();
+        return true;
+      }
+      if (!bind()) {
+        var tries = 0;
+        var t = setInterval(function () { if (bind() || ++tries > 100) clearInterval(t); }, 50);
+      }
+    })();
+    </script>
+
+    <div class="bayes-piecebar" aria-label="Full-screen piece">
+      <button type="button" data-go="prev" aria-label="Previous slide">‹ Back</button>
+      <span class="bayes-piecebar__title"></span>
+      <button type="button" data-go="next" aria-label="Next slide">Next slide ›</button>
+    </div>
+    <script>
+    // ---------------------------------------------------------------------------
+    // FULL-SCREEN PIECES. A slide with `background-iframe` and `data-piece="..."`
+    // shows a live page under a thin bar with the slide's title and two buttons.
+    // The buttons matter: once someone clicks inside the page, the arrow keys go
+    // to the page, and the deck would be stuck on that slide.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var bar = document.querySelector(".bayes-piecebar");
+      if (!bar) return;
+      function sync() {
+        var s = Reveal.getCurrentSlide();
+        var name = s && s.getAttribute("data-piece");
+        document.body.classList.toggle("bayes-piece", !!name);
+        bar.querySelector(".bayes-piecebar__title").textContent = name || "";
+      }
+      bar.addEventListener("click", function (e) {
+        var go = e.target.getAttribute && e.target.getAttribute("data-go");
+        if (go === "prev") Reveal.prev();
+        if (go === "next") Reveal.next();
+        window.focus();
+      });
+      // The pieces hand the deck's keys back (see the top of each explainer).
+      window.addEventListener("message", function (e) {
+        var go = e.data && e.data.bayesDeck;
+        if (!document.body.classList.contains("bayes-piece")) return;
+        if (go === "next") Reveal.next();
+        if (go === "prev") Reveal.prev();
+        if (go) window.focus();
+      });
+      function start() {
+        if (!window.Reveal || !Reveal.isReady || !Reveal.isReady()) return setTimeout(start, 150);
+        Reveal.on("slidechanged", sync); sync();
+      }
+      start();
+    })();
+    </script>
+
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/masurp\.github\.io\/workshop_bayes\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

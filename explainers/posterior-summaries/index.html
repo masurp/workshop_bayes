@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to do with the posterior: HDI, ROPE and probability of direction</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  /* ==========================================================================
+     Session 3 explainer: three ways to summarise one posterior.
+
+     The posterior (petrol, as everywhere in the workshop) is a density over
+     an effect-size axis. Its shape, location and spread can be changed, and
+     the highest density interval, the region of practical equivalence and
+     the probability of direction are recomputed from the density (model.js).
+     The ROPE is a neutral grey band; it is not a prior.
+
+     Address parameters:
+       ?shape=symmetric|skewed|bimodal   ?tab=hdi|rope|pd
+       ?loc=0.4  ?spread=0.1  ?mass=95  ?eti=1  ?null=0  ?lo=-0.1  ?hi=0.1  ?dark
+     ========================================================================== */
+  :root{ --rope:#6f6f66; }
+  body.dark{ --rope:#c2d8da; }
+  body{display:flex; flex-direction:column; height:100vh; overflow:hidden}
+  .head{flex:0 0 auto; padding:12px 18px 6px}
+  .lede{flex:0 0 auto; padding:0 18px 8px; max-width:112ch; font-size:13px}
+  .main{flex:1 1 auto; min-height:0; display:grid; gap:12px; padding:2px 16px 12px;
+        grid-template-columns:240px minmax(0,1fr) 236px}
+  .controls{display:flex; flex-direction:column; gap:9px; padding:11px 12px; min-height:0}
+  .group{display:flex; flex-direction:column; gap:4px}
+  .chips{display:flex; flex-wrap:wrap; gap:4px}
+  .chip{font-size:11.5px; padding:.26rem .58rem; line-height:1.2}
+  .slide{display:flex; align-items:baseline; justify-content:space-between}
+  .slide output{font-family:var(--font); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%; margin:2px 0 0; accent-color:var(--accent)}
+  .sep{border-top:1px solid var(--hair); margin-top:2px; padding-top:9px}
+  .tabpanel{display:flex; flex-direction:column; gap:8px}
+  .tabpanel[hidden]{display:none}
+  .check{display:flex; align-items:center; gap:.45rem; font-size:12.5px; color:var(--ink-2); font-family:var(--body); font-weight:400}
+  .check input{accent-color:var(--accent); margin:0}
+  .field{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--ink-2); font-family:var(--body)}
+  input[type=number]{width:76px; font:inherit; font-family:var(--mono); font-size:12.5px; padding:.22rem .35rem;
+    border:1px solid var(--border); border-radius:var(--r-sm); background:var(--surface); color:var(--ink)}
+  .stage{display:flex; flex-direction:column; min-height:0; min-width:0}
+  .plot{flex:1 1 auto; min-height:0; position:relative}
+  .plot svg{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
+  .status{flex:0 0 auto; min-height:58px; padding:8px 2px 0; font-size:13.5px; line-height:1.45; color:var(--ink-2)}
+  .status b{color:var(--accent-deep)}
+  body.dark .status b{color:var(--accent)}
+  .side{display:flex; flex-direction:column; gap:8px; padding:11px 12px; min-height:0}
+  .read{display:flex; flex-direction:column; gap:1px; padding-bottom:7px; border-bottom:1px solid var(--hair)}
+  .read .num{font-size:22px; line-height:1.2}
+  .read .num.two{font-size:16px}
+  .read small{font-size:11.5px; color:var(--muted)}
+  .side .note{font-size:11.5px; line-height:1.45}
+  .side .note code{font-size:10.5px}
+  .ax{stroke:var(--border); stroke-width:1; fill:none}
+  .tick{font-size:10.5px; fill:var(--muted)}
+  .axlab{font-size:10.5px; fill:var(--muted)}
+  .rowlab{font-size:10px; fill:var(--muted); font-weight:700; letter-spacing:.06em}
+  .post-area{fill:var(--post); opacity:.13}
+  .post-shade{fill:var(--post); opacity:.42}
+  .post-line{fill:none; stroke:var(--post); stroke-width:2}
+  .hdi-bar{stroke:var(--post); stroke-width:5; stroke-linecap:butt}
+  .eti-bar{stroke:var(--ink); stroke-width:2.5; stroke-dasharray:5 3}
+  .rope-band{fill:var(--rope); opacity:.17}
+  .rope-lab{font-size:10.5px; fill:var(--ink-3); font-weight:700; letter-spacing:.06em}
+  .zero{stroke:var(--ink-3); stroke-width:1; stroke-dasharray:3 3}
+  .handle{cursor:ew-resize; outline:none}
+  .handle .stem{stroke:var(--ink); stroke-width:1.5}
+  .handle.rope .stem{stroke:var(--rope)}
+  .handle .grip{fill:var(--surface); stroke:var(--ink); stroke-width:1.5}
+  .handle.rope .grip{stroke:var(--rope)}
+  .handle .hit{fill:transparent}
+  .handle:focus-visible .grip{stroke:var(--accent); stroke-width:3}
+  .handle text{font-size:10.5px; fill:var(--ink-2); font-weight:700}
+  @media (max-height:620px){ .lede{display:none} }
+  @media (max-width:860px){
+    body{height:auto; overflow:auto}
+    .main{grid-template-columns:1fr}
+    .plot{height:300px; flex:none}
+    .lede{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="head">
+  <span class="head__icon" aria-hidden="true"><img class="icon-light" src="../../assets/img/explainers/posterior-summaries-light.png" alt=""><img class="icon-dark" src="../../assets/img/explainers/posterior-summaries-dark.png" alt=""></span>
+  <div class="kick">Explainer</div>
+  <div class="task">What to do with the posterior: HDI, ROPE and probability of direction</div>
+</div>
+<p class="lede">Bayesian inference summarises the posterior distribution in one way or another. The curve is the posterior of an effect, by default the standardized slope of the running example. Move it toward zero, change its shape, and watch what the three summaries say.</p>
+
+<div class="main">
+  <div class="controls panel">
+    <div class="group">
+      <span class="lab" id="l-shape">Shape of the posterior</span>
+      <div class="chips" role="group" aria-labelledby="l-shape" id="g-shape">
+        <button class="chip" data-shape="symmetric">Symmetric</button>
+        <button class="chip" data-shape="skewed">Skewed</button>
+        <button class="chip" data-shape="bimodal">Bimodal</button>
+      </div>
+    </div>
+    <div class="group">
+      <div class="slide"><label class="lab" for="loc">Location (mean)</label><output id="locOut" for="loc"></output></div>
+      <input type="range" id="loc" min="-0.3" max="0.8" step="0.01">
+    </div>
+    <div class="group">
+      <div class="slide"><label class="lab" for="spread">Spread (SD)</label><output id="spreadOut" for="spread"></output></div>
+      <input type="range" id="spread" min="0.03" max="0.3" step="0.01">
+    </div>
+    <div class="group sep">
+      <span class="lab" id="l-tab">Summary</span>
+      <div class="chips" role="tablist" aria-labelledby="l-tab" id="g-tab">
+        <button class="chip" role="tab" id="tab-hdi" aria-controls="p-hdi" data-tab="hdi">HDI</button>
+        <button class="chip" role="tab" id="tab-rope" aria-controls="p-rope" data-tab="rope">ROPE</button>
+        <button class="chip" role="tab" id="tab-pd" aria-controls="p-pd" data-tab="pd">Direction (pd)</button>
+      </div>
+    </div>
+    <div class="tabpanel" id="p-hdi" role="tabpanel" aria-labelledby="tab-hdi">
+      <div class="group">
+        <div class="slide"><label class="lab" for="mass">Mass of the interval</label><output id="massOut" for="mass"></output></div>
+        <input type="range" id="mass" min="50" max="99" step="1">
+      </div>
+      <label class="check"><input type="checkbox" id="eti"> Show the equal-tailed interval</label>
+      <label class="field">Null value <input type="number" id="nullIn" min="-0.6" max="1.2" step="0.01"></label>
+    </div>
+    <div class="tabpanel" id="p-rope" role="tabpanel" aria-labelledby="tab-rope" hidden>
+      <label class="field">Lower limit of the ROPE <input type="number" id="loIn" min="-0.6" max="1.2" step="0.01"></label>
+      <label class="field">Upper limit of the ROPE <input type="number" id="hiIn" min="-0.6" max="1.2" step="0.01"></label>
+      <span class="note">The limits can also be dragged in the figure or moved with the arrow keys.</span>
+    </div>
+    <div class="tabpanel" id="p-pd" role="tabpanel" aria-labelledby="tab-pd" hidden>
+      <span class="note">The share of the posterior on the larger side of 0, whatever the size of the effect.</span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="plot">
+      <svg id="fig" role="group" aria-label="Posterior density with its summaries">
+        <desc id="figDesc"></desc>
+        <g id="layer"></g>
+        <g id="h-null" class="handle" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Null value"></g>
+        <g id="h-lo" class="handle rope" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Lower limit of the ROPE"></g>
+        <g id="h-hi" class="handle rope" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Upper limit of the ROPE"></g>
+      </svg>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+
+  <div class="side panel" id="side" aria-label="Summary in numbers"></div>
+</div>
+
+<script src="../shared/base.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

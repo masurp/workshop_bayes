@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-25dec783d6e1d11f8e0bba9e4fbb47f4.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <title>Introduction to Bayesian Statistics – Session 2 · Sampling and inference</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #abb2bf;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #abb2bf; } /* Normal */
+    code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+    code span.an { color: #98c379; } /* Annotation */
+    code span.at { color: #c678dd; } /* Attribute */
+    code span.bn { color: #d19a66; } /* BaseN */
+    code span.bu { color: #c678dd; } /* BuiltIn */
+    code span.cf { color: #c678dd; } /* ControlFlow */
+    code span.ch { color: #98c379; } /* Char */
+    code span.cn { color: #d19a66; } /* Constant */
+    code span.co { color: #5c6370; font-style: italic; } /* Comment */
+    code span.cv { color: #e06c75; font-style: italic; } /* CommentVar */
+    code span.do { color: #a43340; } /* Documentation */
+    code span.dt { color: #c678dd; } /* DataType */
+    code span.dv { color: #d19a66; } /* DecVal */
+    code span.er { color: #f44747; text-decoration: underline; } /* Error */
+    code span.ex { color: #61afef; font-weight: bold; } /* Extension */
+    code span.fl { color: #d19a66; } /* Float */
+    code span.fu { color: #61afef; } /* Function */
+    code span.im { color: #98c379; } /* Import */
+    code span.in { color: #c45b00; } /* Information */
+    code span.kw { color: #c678dd; } /* Keyword */
+    code span.op { color: #c678dd; } /* Operator */
+    code span.ot { color: #27ae60; } /* Other */
+    code span.pp { color: #c678dd; } /* Preprocessor */
+    code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+    code span.sc { color: #56b6c2; } /* SpecialChar */
+    code span.ss { color: #da4453; } /* SpecialString */
+    code span.st { color: #98c379; } /* String */
+    code span.va { color: #e06c75; } /* Variable */
+    code span.vs { color: #da4453; } /* VerbatimString */
+    code span.wa { color: #da4453; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-781d14a63bbdf834dacb7f9d74df1c63.css">
+  <script defer="" src="../assets/katex/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="section" class="slide level2 center dark" data-background-color="#00292d">
+<h2></h2>
+<span class="bayes-era" data-era="2" hidden=""></span>
+<div class="bayes-label">
+<p>Session 2 · Introduction to Bayesian Statistics</p>
+</div>
+<div class="bayes-title">
+<p>Sampling and<br>
+inference</p>
+</div>
+<div class="bayes-take">
+<p>Markov Chain Monte Carlo · Bayesian inference vs.&nbsp;NHST</p>
+</div>
+<div class="bayes-foot">
+  <div>
+    <div class="name">Dr. Philipp K. Masur</div>
+    <div>Introduction to Bayesian Statistics · Vrije Universiteit Amsterdam</div>
+  </div>
+</div>
+</section>
+<section id="section-1" class="slide level2 center dark" data-background-color="#00292d">
+<h2></h2>
+<span class="bayes-era" data-era="2" hidden=""></span>
+<div class="bayes-label">
+<p>Session 2 · Part 1</p>
+</div>
+<div class="bayes-title">
+<p>Markov Chain<br>
+Monte Carlo</p>
+</div>
+<div class="bayes-take">
+<p>Simulating caterpillars</p>
+</div>
+</section>
+<section id="basic-idea" class="slide level2" data-background-color="#faf8f4">
+<h2>Basic idea</h2>
+<ul>
+<li>Whenever we cannot produce a posterior distribution analytically, we can <strong>approximate</strong> its form using a method called Markov Chain Monte Carlo (MCMC)</li>
+<li>Approximation means that an algorithm produces a large number of <span class="math inline">\theta</span> values from the posterior distribution (i.e., actual data that looks like the posterior distribution!)</li>
+<li>This heap of representative <span class="math inline">\theta</span> values can then be used to estimate the central tendency of the posterior, highest density intervals (HDI) and many more things</li>
+<li>Bayesian, simulation-based inference is thus based on the repeated sampling from the posterior distribution</li>
+<li>The posterior is hence produced by randomly generating a lot of values from it</li>
+</ul>
+</section>
+<section id="approximating-a-distribution-with-a-large-sample" class="slide level2" data-background-color="#faf8f4">
+<h2>Approximating a distribution with a (large) sample</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<ul>
+<li>The basic idea should be well known: e.g., when we sample a subset of people from a population to estimate underlying tendencies in the population</li>
+<li>Here, we sample from a mathematically defined distribution (e.g., the posterior probability distribution)</li>
+<li>Naturally, the larger the sample, the smoother the resulting histogram and the closer the sample is to the exact distribution</li>
+</ul>
+</div><div class="column" style="width:52%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-1-1.png" alt="The density of a Beta(15, 7) distribution, with its mode at 0.7 and a horizontal bar marking the 95% highest density interval." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="sampling-from-the-distribution" class="slide level2" data-background-color="#faf8f4">
+<h2>Sampling from the distribution</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-2-1.png" alt="Three histograms of samples from the Beta(15, 7) distribution with 500, 5000 and 50000 draws. The histogram becomes smoother with every step, while mode and 95% interval stay in the same place." width="2300"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="bayes-aside">
+<p>Figures on this and the previous slide after Kruschke (2015) and Kurz (2026).</p>
+</div>
+</section>
+<section id="try-it-yourself" class="slide level2" data-background-color="#faf8f4">
+<h2>Try it yourself</h2>
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/sampling/index.html" title="Interactive explainer: draw more and more values from a distribution and see the histogram approach its exact shape" style="background:transparent"></iframe>
+</div>
+</section>
+<section id="markov-chain-monte-carlo" class="slide level2" data-background-color="#faf8f4">
+<h2>Markov Chain Monte Carlo</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<ul>
+<li>Markov chain Monte Carlo (MCMC) methods work in a similar way</li>
+<li>They comprise a class of algorithms for sampling from a probability distribution</li>
+<li>By constructing a Markov chain that has the desired distribution as its equilibrium distribution, one can obtain a sample of the desired distribution by recording states from the chain</li>
+<li>The more steps that are included, the more closely the distribution of the sample matches the actual desired distribution</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<ul>
+<li>Various algorithms for constructing chains exist:
+<ul>
+<li>Metropolis algorithm</li>
+<li>Metropolis–Hastings algorithm</li>
+<li>Gibbs sampling</li>
+<li>Hamiltonian Monte Carlo (implemented in <code>brms</code>)</li>
+<li>No-U-Turn Sampler (NUTS, also implemented in <code>brms</code>)</li>
+</ul></li>
+</ul>
+</div></div>
+</section>
+<section id="a-simple-metropolis-algorithm" class="slide level2" data-background-color="#faf8f4">
+<h2>A simple Metropolis algorithm</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li>King Markov is a benevolent autocrat of an island kingdom</li>
+<li>The islands are numbered by their relative population sizes: island 10 has ten times as many people as island 1</li>
+<li>He wants to visit each island in proportion to its population size</li>
+<li>But he does not want to plan his travels months ahead of time, and he only moves among adjacent islands, to minimize time spent on the water (sea monsters, etc.)</li>
+</ul>
+<div class="bayes-take">
+<p>How can he get the proportions right without a plan?</p>
+</div>
+</div><div class="column" style="width:40%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-3-1.png" alt="Ten islands arranged on a ring and numbered from 1 to 10 clockwise. The size of each island grows with its number, so that island 10 lies next to island 1." width="800"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="bayes-ref">
+<p>See McElreath (2020), chapter 9.1</p>
+</div>
+</section>
+<section id="the-kings-rule" class="slide level2" data-background-color="#faf8f4">
+<h2>The king’s rule</h2>
+<p>Each week, the king takes three steps:</p>
+<div class="bayes-terms bayes-terms--steps">
+<div class="bayes-term is-step" data-op="→">
+<div class="bayes-term__label">
+<p>1 · Flip a coin</p>
+</div>
+<p>Heads: the island next to him clockwise is <strong>the proposal</strong>. Tails: the one counterclockwise.</p>
+</div>
+<div class="bayes-term is-step" data-op="→">
+<div class="bayes-term__label">
+<p>2 · Count</p>
+</div>
+<p>One <strong>seashell</strong> per unit of population on the proposal island, one <strong>stone</strong> per unit on the current island.</p>
+</div>
+<div class="bayes-term is-step">
+<div class="bayes-term__label">
+<p>3 · Decide</p>
+</div>
+<p>More shells than stones: he moves. Fewer shells: he moves only with a certain probability. Otherwise he stays another week.</p>
+</div>
+</div>
+<div class="bayes-eq">
+<p><span class="math display">P(\text{move}) = \min\left(1,\; \frac{\text{shells}}{\text{stones}}\right) = \min\left(1,\; \frac{\text{population of the proposal}}{\text{population of the current island}}\right)</span></p>
+</div>
+<div class="bayes-notation">
+<p><strong>Example</strong> <span>from island 10 to island 9: <span class="math inline">\frac{9}{10} = 0.9</span>, he moves in 90% of the cases</span> <span>from 9 to 10: <span class="math inline">\frac{10}{9} &gt; 1</span>, he always moves</span></p>
+</div>
+</section>
+<section id="try-it-yourself-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Try it yourself</h2>
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/king-markov/index.html" title="Interactive explainer: send King Markov around his ten islands week by week and compare the time spent on each island with its population" style="background:transparent"></iframe>
+</div>
+</section>
+<section id="from-islands-to-parameter-values" class="slide level2" data-background-color="#faf8f4">
+<h2>From islands to parameter values</h2>
+<div class="columns">
+<div class="column" style="width:46%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>King Markov</th>
+<th>MCMC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Island</td>
+<td>A value of <span class="math inline">\theta</span></td>
+</tr>
+<tr class="even">
+<td>Population</td>
+<td>Its posterior probability</td>
+</tr>
+<tr class="odd">
+<td>One week</td>
+<td>One draw</td>
+</tr>
+<tr class="even">
+<td>Weeks per island</td>
+<td>The posterior distribution</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:54%;">
+<ul>
+<li>Even though the King seems to move randomly, in the end, he visits each island proportional to its population size</li>
+<li>In the same way, the chain visits each value of <span class="math inline">\theta</span> in proportion to its posterior probability</li>
+<li>For each move, it only needs the <strong>ratio</strong> of two posterior probabilities</li>
+</ul>
+</div></div>
+<div class="bayes-eq">
+<p><span class="math display">\frac{\textcolor{#00757f}{P(\theta_{new} \mid y)}}{\textcolor{#00757f}{P(\theta_{current} \mid y)}} = \frac{\textcolor{#b85410}{P(y \mid \theta_{new})} \times \textcolor{#7a7a70}{P(\theta_{new})} \;/\; \cancel{P(y)}}{\textcolor{#b85410}{P(y \mid \theta_{current})} \times \textcolor{#7a7a70}{P(\theta_{current})} \;/\; \cancel{P(y)}}</span></p>
+</div>
+<div class="bayes-take">
+<p><span class="math inline">P(y)</span> cancels out: the integral that we could not solve in Session 1 is not needed anymore.</p>
+</div>
+</section>
+<section id="preliminary-summary-on-mcmc" class="slide level2" data-background-color="#faf8f4">
+<h2>Preliminary summary on MCMC</h2>
+<ul>
+<li>Whenever we cannot solve the denominator of the Bayes Theorem analytically, we resort to MCMC methods to approximate the posterior distribution</li>
+<li>The result of a Bayesian analysis is thus almost always a number of <span class="math inline">\theta</span> values whose distribution is representative of the posterior distribution</li>
+<li>This posterior can then be analyzed and used for inferences</li>
+<li>Because it is an actual data set with certain properties, the possibilities for different types of inferences are practically endless</li>
+</ul>
+<div class="fragment">
+<div class="bayes-take">
+<p>An important step in Bayesian simulation-based inference is to check whether the MCMC chains actually “converged”. We will come back to MCMC diagnostics later as those can be best understood based on an actual proper example!</p>
+</div>
+</div>
+</section>
+<section id="section-2" class="slide level2 center dark" data-background-color="#00292d">
+<h2></h2>
+<span class="bayes-era" data-era="2" hidden=""></span>
+<div class="bayes-label">
+<p>Session 2 · Part 2</p>
+</div>
+<div class="bayes-title">
+<p>Bayesian inference<br>
+vs.&nbsp;NHST</p>
+</div>
+<div class="bayes-take">
+<p>Summarizing the posterior</p>
+</div>
+</section>
+<section id="applying-bayes-to-linear-regression" class="slide level2" data-background-color="#faf8f4">
+<h2>Applying Bayes to linear regression</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="bayes-label">
+<p>Frequentist</p>
+</div>
+<p>There is a single “true” line of best fit, and I’ll give my best estimate of it.</p>
+</div><div class="column" style="width:50%;">
+<div class="bayes-label">
+<p>Bayesian</p>
+</div>
+<p>There is a distribution of lines of fit, some more plausible than others, and I’ll give you samples from that distribution.</p>
+</div></div>
+</section>
+<section id="proper-communication-example" class="slide level2" data-background-color="#faf8f4">
+<h2>Proper (communication) example</h2>
+<ul>
+<li>In 2019, I conducted an experiment in which participants saw different social media feeds (Masur, DiFranzo &amp; Bazarova, 2021). The feeds varied with regard to the amount of visual disclosure in a) posts (norm) and b) profile pictures (profile).</li>
+<li>Afterwards, participants were asked to indicate their perception of the norm to disclose the self and how likely they would be to disclose themselves on such a social media platform.</li>
+<li>In a first step, let’s have a look at the relationship between perceptions and behaviors</li>
+</ul>
+</section>
+<section id="getting-to-know-the-data" class="slide level2" data-background-color="#faf8f4">
+<h2>Getting to know the data</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a>url <span class="ot">&lt;-</span> <span class="st">"https://masurp.github.io/workshop_bayes/data/norm-experiment.csv"</span></span>
+<span id="cb1-2"><a aria-label="2"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(url, <span class="at">header =</span> <span class="cn">TRUE</span>, <span class="at">na.strings =</span> <span class="st">"NA"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-3"><a aria-label="3"></a>  <span class="fu">as_tibble</span>()</span>
+<span id="cb1-4"><a aria-label="4"></a>(d <span class="ot">&lt;-</span> d <span class="sc">%&gt;%</span></span>
+<span id="cb1-5"><a aria-label="5"></a>  <span class="fu">mutate</span>(<span class="at">perceptions =</span> <span class="fu">rowMeans</span>(</span>
+<span id="cb1-6"><a aria-label="6"></a>           d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">starts_with</span>(<span class="st">"ESL_NOR"</span>))</span>
+<span id="cb1-7"><a aria-label="7"></a>         ),</span>
+<span id="cb1-8"><a aria-label="8"></a>         <span class="at">behavior =</span> <span class="fu">rowMeans</span>(</span>
+<span id="cb1-9"><a aria-label="9"></a>           d <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">starts_with</span>(<span class="st">"ESL_BEH"</span>))</span>
+<span id="cb1-10"><a aria-label="10"></a>         )) <span class="sc">%&gt;%</span></span>
+<span id="cb1-11"><a aria-label="11"></a>  <span class="fu">select</span>(norm, profile, perceptions, behavior))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 677 × 4
+  norm  profile perceptions behavior
+  &lt;chr&gt; &lt;chr&gt;         &lt;dbl&gt;    &lt;dbl&gt;
+1 n0    p20           NA         5  
+2 n20   p20            6.75      6  
+3 n0    p0             6         6.5
+4 n20   p80            6.08      6  
+# ℹ 673 more rows</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:46%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-6-1.png" alt="Two histograms on a scale from 1 to 7: behavior is spread fairly evenly across the scale, perceptions pile up towards the upper end." width="920"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="standardization" class="slide level2" data-background-color="#faf8f4">
+<h2>Standardization</h2>
+<ul>
+<li>As in frequentist linear regression analysis, it can be meaningful to standardize our variables upfront</li>
+<li>Although standardization is not obligatory, it is often very meaningful in Bayesian analyses because
+<ul>
+<li>algorithms converge more easily with smaller data ranges</li>
+<li>we often can quantify our prior beliefs better on a standardized scale (e.g., <span class="math inline">r = .10</span>)</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a>d<span class="sc">$</span>perceptions_std <span class="ot">=</span> <span class="fu">scale</span>(d<span class="sc">$</span>perceptions) <span class="sc">%&gt;%</span> as.vector</span>
+<span id="cb3-2"><a aria-label="2"></a>d<span class="sc">$</span>behavior_std <span class="ot">=</span> <span class="fu">scale</span>(d<span class="sc">$</span>behavior) <span class="sc">%&gt;%</span> as.vector</span>
+<span id="cb3-3"><a aria-label="3"></a>d <span class="sc">%&gt;%</span></span>
+<span id="cb3-4"><a aria-label="4"></a>  <span class="fu">select</span>(perceptions_std, behavior_std) <span class="sc">%&gt;%</span></span>
+<span id="cb3-5"><a aria-label="5"></a>  psych<span class="sc">::</span><span class="fu">describe</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                vars   n mean sd median trimmed  mad   min  max range  skew kurtosis   se
+perceptions_std    1 660    0  1   0.24    0.05 1.09 -1.97 1.56  3.52 -0.42    -0.97 0.04
+behavior_std       2 674    0  1   0.02   -0.02 1.30 -1.55 1.97  3.52  0.14    -1.18 0.04</code></pre>
+</div>
+</div>
+</section>
+<section id="the-regression-model-as-a-formula" class="slide level2" data-background-color="#faf8f4">
+<h2>The regression model as a formula</h2>
+<div class="bayes-eqrows">
+<div class="bayes-eqrow">
+<div class="bayes-eqrow__label">
+<p><strong>A line plus an error</strong></p>
+</div>
+<p><span class="math display">y_i = \beta_0 + \beta_1 x_i + \epsilon_i</span></p>
+</div>
+<div class="bayes-eqrow">
+<div class="bayes-eqrow__label">
+<p><strong>The same as a distribution</strong></p>
+</div>
+<p><span class="math display">y_i \sim Normal(\mu_i, \sigma) \qquad \text{with} \qquad \mu_i = \beta_0 + \beta_1 x_i</span></p>
+</div>
+</div>
+<div class="bayes-terms bayes-terms--defs">
+<div class="bayes-term is-step">
+<div class="bayes-term__label">
+<p>Data</p>
+</div>
+<p><span class="math display">y_i,\; x_i</span></p>
+<p>Self-disclosure and norm perceptions of person <span class="math inline">i</span></p>
+</div>
+<div class="bayes-term is-step">
+<div class="bayes-term__label">
+<p>Intercept</p>
+</div>
+<p><span class="math display">\beta_0</span></p>
+<p>Expected self-disclosure at average norm perceptions (<span class="math inline">x = 0</span>)</p>
+</div>
+<div class="bayes-term is-post">
+<div class="bayes-term__label">
+<p>Slope</p>
+</div>
+<p><span class="math display">\beta_1</span></p>
+<p>Change in <span class="math inline">y</span> if <span class="math inline">x</span> increases by 1. This is what we are interested in</p>
+</div>
+<div class="bayes-term is-step">
+<div class="bayes-term__label">
+<p>Residual SD</p>
+</div>
+<p><span class="math display">\sigma</span></p>
+<p>How far the observations scatter around the line</p>
+</div>
+</div>
+<div class="bayes-notation">
+<p><strong>Notation</strong> <span><span class="math inline">\sim</span> “is distributed as”</span> <span><span class="math inline">\mu_i</span> the point on the line for person <span class="math inline">i</span></span> <span><span class="math inline">\epsilon_i</span> the distance of person <span class="math inline">i</span> from the line</span></p>
+</div>
+</section>
+<section id="frequentist-linear-regression" class="slide level2" data-background-color="#faf8f4">
+<h2>Frequentist linear regression</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a>m_freq <span class="ot">&lt;-</span> <span class="fu">lm</span>(behavior_std <span class="sc">~</span> perceptions_std,</span>
+<span id="cb5-2"><a aria-label="2"></a>             <span class="at">data =</span> d[<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>,])</span>
+<span id="cb5-3"><a aria-label="3"></a><span class="fu">summary</span>(m_freq)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = behavior_std ~ perceptions_std, data = d[1:100, 
+    ])
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-1.9619 -0.6826 -0.0868  0.8188  2.5529 
+
+Coefficients:
+                Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)      -0.0318     0.1000   -0.32   0.7514    
+perceptions_std   0.3986     0.0980    4.07   0.0001 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.957 on 92 degrees of freedom
+  (6 observations deleted due to missingness)
+Multiple R-squared:  0.152, Adjusted R-squared:  0.143 
+F-statistic: 16.5 on 1 and 92 DF,  p-value: 0.000101</code></pre>
+</div>
+</div>
+</section>
+<section id="visualization" class="slide level2" data-background-color="#faf8f4">
+<h2>Visualization</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a>(p_freq <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d[<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>,],</span>
+<span id="cb7-2"><a aria-label="2"></a>                  <span class="fu">aes</span>(<span class="at">x =</span> perceptions_std,</span>
+<span id="cb7-3"><a aria-label="3"></a>                      <span class="at">y =</span> behavior_std)) <span class="sc">+</span></span>
+<span id="cb7-4"><a aria-label="4"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> .<span class="dv">5</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb7-5"><a aria-label="5"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">color =</span> <span class="st">"#d0661a"</span>) <span class="sc">+</span></span>
+<span id="cb7-6"><a aria-label="6"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"One line equals the best fit"</span>,</span>
+<span id="cb7-7"><a aria-label="7"></a>       <span class="at">subtitle =</span> <span class="st">"Frequentist Estimation"</span>,</span>
+<span id="cb7-8"><a aria-label="8"></a>       <span class="at">x =</span> <span class="st">"Norm Perceptions"</span>,</span>
+<span id="cb7-9"><a aria-label="9"></a>       <span class="at">y =</span> <span class="st">"Self-Disclosure"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-9-1.png" alt="Scatterplot of self-disclosure against norm perceptions with one orange regression line that rises from left to right, and its confidence band." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="bayesian-linear-regression-the-model" class="slide level2" data-background-color="#faf8f4">
+<h2>Bayesian linear regression: The model</h2>
+<div class="bayes-terms bayes-terms--model">
+<div class="bayes-term is-prior" data-op="×">
+<div class="bayes-term__label">
+<p>Priors (brms defaults)</p>
+</div>
+<p><span class="math display">\textcolor{#7a7a70}{\beta_0 \sim Student\text{-}t(3, -0.1, 2.5)}</span></p>
+<p><span class="math display">\textcolor{#7a7a70}{\beta_1 \sim flat}</span></p>
+<p><span class="math display">\textcolor{#7a7a70}{\sigma \sim Student\text{-}t^{+}(3, 0, 2.5)}</span></p>
+</div>
+<div class="bayes-term is-lik" data-op="∝">
+<div class="bayes-term__label">
+<p>Likelihood</p>
+</div>
+<p><span class="math display">\textcolor{#b85410}{y_i \sim Normal(\mu_i, \sigma)}</span></p>
+<p><span class="math display">\textcolor{#b85410}{\mu_i = \beta_0 + \beta_1 x_i}</span></p>
+<p>The same model as before</p>
+</div>
+<div class="bayes-term is-post">
+<div class="bayes-term__label">
+<p>Posterior</p>
+</div>
+<p><span class="math display">\textcolor{#00757f}{P(\beta_0, \beta_1, \sigma \mid y)}</span></p>
+<p>One distribution for all three parameters together</p>
+</div>
+</div>
+<div class="bayes-notation">
+<p><strong>Notation</strong> <span><span class="math inline">flat</span> all values are equally plausible (improper uniform)</span> <span><span class="math inline">t^{+}</span> only the positive half, because <span class="math inline">\sigma</span> cannot be negative</span></p>
+</div>
+<div class="bayes-take">
+<p>The likelihood is the regression we already know. New are the priors, and a result that is a distribution instead of a single estimate.</p>
+</div>
+</section>
+<section id="bayesian-linear-regression-the-code" class="slide level2" data-background-color="#faf8f4">
+<h2>Bayesian linear regression: The code</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-label="1"></a>m_bay <span class="ot">&lt;-</span> <span class="fu">brm</span>(<span class="at">formula =</span> behavior_std <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> perceptions_std,</span>
+<span id="cb8-2"><a aria-label="2"></a>             <span class="at">data =</span> d[<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>,],</span>
+<span id="cb8-3"><a aria-label="3"></a>             <span class="at">seed =</span> <span class="dv">2</span>)</span>
+<span id="cb8-4"><a aria-label="4"></a><span class="fu">prior_summary</span>(m_bay)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>                   prior     class lb  source
+                  (flat)         b    default
+ student_t(3, -0.1, 2.5) Intercept    default
+    student_t(3, 0, 2.5)     sigma  0 default</code></pre>
+</div>
+</div>
+<div class="bayes-aside">
+<p>We did not specify any priors, so <code>brms</code> used its defaults. Priors are the topic of Session 3.</p>
+</div>
+</section>
+<section id="bayesian-linear-regression-the-result" class="slide level2" data-background-color="#faf8f4">
+<h2>Bayesian linear regression: The result</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-label="1"></a><span class="fu">summary</span>(m_bay)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> Family: gaussian 
+  Links: mu = identity 
+Formula: behavior_std ~ 1 + perceptions_std 
+   Data: d[1:100, ] (Number of observations: 94) 
+  Draws: 4 chains, each with iter = 2000; warmup = 1000; thin = 1;
+         total post-warmup draws = 4000
+
+Regression Coefficients:
+                Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+Intercept          -0.03      0.10    -0.23     0.17 1.00     3940     2866
+perceptions_std     0.40      0.10     0.20     0.60 1.00     4256     2993
+
+Further Distributional Parameters:
+      Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sigma     0.97      0.07     0.84     1.13 1.00     3940     3213
+
+Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+and Tail_ESS are effective sample size measures, and Rhat is the potential
+scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
+</div>
+</div>
+</section>
+<section id="visualization-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Visualization</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-label="1"></a><span class="co"># Extract posterior distributions</span></span>
+<span id="cb12-2"><a aria-label="2"></a>draws <span class="ot">&lt;-</span> <span class="fu">as_draws_df</span>(m_bay)</span>
+<span id="cb12-3"><a aria-label="3"></a><span class="co"># Posterior means of intercept and slope</span></span>
+<span id="cb12-4"><a aria-label="4"></a>b <span class="ot">&lt;-</span> <span class="fu">fixef</span>(m_bay)[, <span class="st">"Estimate"</span>]</span>
+<span id="cb12-5"><a aria-label="5"></a></span>
+<span id="cb12-6"><a aria-label="6"></a><span class="co"># Plot regression lines</span></span>
+<span id="cb12-7"><a aria-label="7"></a>(p_bay <span class="ot">&lt;-</span> draws <span class="sc">%&gt;%</span></span>
+<span id="cb12-8"><a aria-label="8"></a>  <span class="fu">sample_n</span>(<span class="at">size =</span> <span class="dv">200</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb12-9"><a aria-label="9"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb12-10"><a aria-label="10"></a>  <span class="fu">geom_abline</span>(<span class="fu">aes</span>(<span class="at">intercept =</span> b_Intercept,</span>
+<span id="cb12-11"><a aria-label="11"></a>                  <span class="at">slope =</span> b_perceptions_std, <span class="at">group =</span> .draw),</span>
+<span id="cb12-12"><a aria-label="12"></a>              <span class="at">color =</span> <span class="st">"#00757f"</span>, <span class="at">linewidth =</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">4</span>, <span class="at">alpha =</span> .<span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb12-13"><a aria-label="13"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> b[<span class="st">"Intercept"</span>],</span>
+<span id="cb12-14"><a aria-label="14"></a>              <span class="at">slope =</span> b[<span class="st">"perceptions_std"</span>], <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb12-15"><a aria-label="15"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> d[<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>,],</span>
+<span id="cb12-16"><a aria-label="16"></a>             <span class="fu">aes</span>(<span class="at">x =</span> perceptions_std, <span class="at">y =</span> behavior_std),</span>
+<span id="cb12-17"><a aria-label="17"></a>             <span class="at">size =</span> <span class="dv">2</span>, <span class="at">alpha =</span> .<span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb12-18"><a aria-label="18"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Multiple credible regression lines"</span>,</span>
+<span id="cb12-19"><a aria-label="19"></a>       <span class="at">subtitle =</span> <span class="st">"Bayesian Estimation"</span>,</span>
+<span id="cb12-20"><a aria-label="20"></a>       <span class="at">x =</span> <span class="st">"Norm Perceptions"</span>, <span class="at">y =</span> <span class="st">"Self-Disclosure"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:46%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-14-1.png" alt="The same scatterplot with 200 thin petrol regression lines drawn from the posterior. They fan out around a black line, the posterior mean." width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="bayes-aside">
+<p>The black line is drawn at the posterior means of intercept (-0.032) and slope (0.399), computed from the fit with <code>fixef()</code>.</p>
+</div>
+</div></div>
+</section>
+<section id="visualization-many-possibilities" class="slide level2" data-background-color="#faf8f4">
+<h2>Visualization: Many possibilities!</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-15-1.png" alt="Three panels with 100, 500 and 2000 regression lines drawn from the posterior. With more lines, the fan around the posterior mean becomes a dense band." width="2300"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="so-what-is-the-difference" class="slide level2" data-background-color="#faf8f4">
+<h2>So what is the difference?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-16-1.png" alt="The frequentist figure again: one orange line of best fit with its confidence band." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-17-1.png" alt="The Bayesian figure again: 200 petrol regression lines drawn from the posterior around the posterior mean." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="the-posterior" class="slide level2" data-background-color="#faf8f4">
+<h2>The posterior</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<ul>
+<li>By using Bayesian simulation-based estimation, we get thousands of “lines” (or in other words, values) for our parameter of interest</li>
+<li>Some are more probable than others and we can visualize this distribution with a simple histogram</li>
+<li>Inference then means to summarize this distribution in one way or the other</li>
+</ul>
+</div><div class="column" style="width:52%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-18-1.png" alt="Histogram of the 4000 posterior draws of the slope: a bell shape centred on about 0.4 that ranges from about 0.1 to 0.7." width="1040"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="highest-density-interval-hdi" class="slide level2" data-background-color="#faf8f4">
+<h2>Highest density interval (HDI)</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-label="1"></a><span class="co"># Most probable value of the slope</span></span>
+<span id="cb13-2"><a aria-label="2"></a>post_mode <span class="ot">&lt;-</span> <span class="fu">Mode</span>(draws<span class="sc">$</span>b_perceptions_std)</span>
+<span id="cb13-3"><a aria-label="3"></a></span>
+<span id="cb13-4"><a aria-label="4"></a>draws <span class="sc">%&gt;%</span></span>
+<span id="cb13-5"><a aria-label="5"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> b_perceptions_std, <span class="at">y =</span> <span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb13-6"><a aria-label="6"></a>  <span class="fu">stat_histinterval</span>(<span class="at">point_interval =</span> mode_hdi, <span class="at">.width =</span> .<span class="dv">95</span>,</span>
+<span id="cb13-7"><a aria-label="7"></a>                    <span class="at">fill =</span> <span class="st">"#00757f"</span>, <span class="at">slab_color =</span> <span class="st">"grey92"</span>,</span>
+<span id="cb13-8"><a aria-label="8"></a>                    <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">slab_linewidth =</span> .<span class="dv">2</span>,</span>
+<span id="cb13-9"><a aria-label="9"></a>                    <span class="at">outline_bars =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb13-10"><a aria-label="10"></a>  <span class="fu">annotate</span>(<span class="at">geom =</span> <span class="st">"text"</span>, <span class="at">x =</span> post_mode, <span class="at">y =</span> .<span class="dv">1</span>, <span class="at">size =</span> <span class="dv">5</span>,</span>
+<span id="cb13-11"><a aria-label="11"></a>           <span class="at">label =</span> <span class="fu">paste</span>(<span class="st">"Mode ="</span>, <span class="fu">round</span>(post_mode, <span class="dv">3</span>)),</span>
+<span id="cb13-12"><a aria-label="12"></a>           <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb13-13"><a aria-label="13"></a>  <span class="fu">scale_y_continuous</span>(<span class="cn">NULL</span>, <span class="at">breaks =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb13-14"><a aria-label="14"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"The posterior distribution"</span>,</span>
+<span id="cb13-15"><a aria-label="15"></a>       <span class="at">x =</span> <span class="fu">expression</span>(beta[<span class="dv">1</span>]<span class="sc">~</span>(slope)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We will learn about Bayesian inference in a second, but let’s first revisit our MCMC draws!</p>
+</div><div class="column" style="width:46%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-20-1.png" alt="The histogram of the slope with a point at the mode of about 0.4 and a horizontal bar below it that marks the 95% highest density interval from about 0.2 to 0.6." width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="mcmc-convergence-diagnostic" class="slide level2" data-background-color="#faf8f4">
+<h2>MCMC convergence diagnostic</h2>
+<ul>
+<li>Remember: Whenever we use an MCMC algorithm, we need to determine whether it “converged”</li>
+<li>Goals:
+<ul>
+<li>The sampled values of the chain should be representative of the target distribution (i.e., not determined by the start value and the chain should not get stuck)</li>
+<li>The chain should be sufficiently long to generate sufficiently stable estimations</li>
+<li>Efficiency (time and computing power)</li>
+</ul></li>
+<li>Convergence checks:
+<ul>
+<li>Graphical checks</li>
+<li>Statistical parameters</li>
+</ul></li>
+</ul>
+</section>
+<section id="graphic-checks-traceplots" class="slide level2" data-background-color="#faf8f4">
+<h2>Graphic checks: Traceplots</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<ul>
+<li>Visual inspection of the chains</li>
+<li>When several chains are estimated (what we often do), check overlap and mix</li>
+<li>Chains should not get stuck at one place for longer</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-label="1"></a><span class="fu">library</span>(bayesplot)</span>
+<span id="cb14-2"><a aria-label="2"></a>draws2 <span class="ot">&lt;-</span> <span class="fu">as_draws_df</span>(m_bay, <span class="at">inc_warmup =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-3"><a aria-label="3"></a><span class="fu">mcmc_trace</span>(draws2,</span>
+<span id="cb14-4"><a aria-label="4"></a>           <span class="at">pars =</span> <span class="fu">c</span>(<span class="st">"b_Intercept"</span>, <span class="st">"b_perceptions_std"</span>),</span>
+<span id="cb14-5"><a aria-label="5"></a>           <span class="at">n_warmup =</span> <span class="dv">1000</span>,</span>
+<span id="cb14-6"><a aria-label="6"></a>           <span class="at">facet_args =</span> <span class="fu">list</span>(<span class="at">nrow =</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>On the right, I also plotted the “warm-up phase”. MCMC chains take a while to converge, which is why we always sample more and then cut the first part.</li>
+</ul>
+</div><div class="column" style="width:48%;">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-21-1.png" alt="Traceplots of intercept and slope for four chains over 2000 iterations. The first 1000 iterations, the warm-up, are shaded. After a few iterations all four chains move in the same horizontal band." width="1000"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="graphic-checks-traceplots-1" class="slide level2" data-background-color="#faf8f4">
+<h2>Graphic checks: Traceplots</h2>
+<p>This is how they should look:</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-22-1.png" alt="Traceplots of intercept and slope after warm-up. The four chains overlap completely and form a dense horizontal band without any trend." width="2300"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="graphic-checks-traceplots-2" class="slide level2" data-background-color="#faf8f4">
+<h2>Graphic checks: Traceplots</h2>
+<p>How they should NOT look…</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-23-1.png" alt="Simulated traceplot of four chains that do not mix: three wander slowly at different levels without overlapping, and one stays at the same value for long stretches." width="2300"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="bayes-aside">
+<p>Simulated chains for illustration: one gets stuck repeatedly, and the other three wander slowly at different levels.</p>
+</div>
+</section>
+<section id="try-it-yourself-2" class="slide level2" data-background-color="#faf8f4">
+<h2>Try it yourself</h2>
+<div class="bayes-figfill">
+  <iframe data-src="../explainers/chains/index.html" title="Interactive explainer: run several chains and see how mixing, stuck chains and autocorrelation show up in the traceplot" style="background:transparent"></iframe>
+</div>
+</section>
+<section id="potential-scale-reduction-factor" class="slide level2" data-background-color="#faf8f4">
+<h2>Potential scale reduction factor</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<ul>
+<li>Also known as Gelman-Rubin statistic or “shrink factor”</li>
+<li>Compares the variance between the chains with the variance within the chains</li>
+</ul>
+<div class="bayes-eq">
+<p><span class="math display">\widehat{R} = \sqrt{\frac{\widehat{Var}(\theta \mid y)}{W}}</span></p>
+</div>
+<div class="bayes-terms bayes-terms--defs">
+<div class="bayes-term is-step">
+<div class="bayes-term__label">
+<p>All chains together</p>
+</div>
+<p><span class="math display">\widehat{Var}(\theta \mid y)</span></p>
+<p>Estimated variance of the posterior, from the spread within and between the chains</p>
+</div>
+<div class="bayes-term is-step">
+<div class="bayes-term__label">
+<p>Each chain on its own</p>
+</div>
+<p><span class="math display">W</span></p>
+<p>Average variance within the chains</p>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-label="1"></a>brms<span class="sc">::</span><span class="fu">rhat</span>(m_bay) <span class="sc">%&gt;%</span></span>
+<span id="cb15-2"><a aria-label="2"></a>  <span class="fu">as_tibble</span>(<span class="at">rownames =</span> <span class="st">"par"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 2
+  par               value
+  &lt;chr&gt;             &lt;dbl&gt;
+1 b_Intercept        1.00
+2 b_perceptions_std  1.00
+3 sigma              1.00
+4 Intercept          1.00
+5 lprior             1.00
+6 lp__               1.00</code></pre>
+</div>
+</div>
+<p>No problems in our model!</p>
+</div></div>
+<div class="bayes-take">
+<p>If all chains describe the same distribution, both variances are equal and <span class="math inline">\widehat{R} = 1</span>. Values above 1.01 are a warning sign.</p>
+</div>
+</section>
+<section id="simulation-efficiency" class="slide level2" data-background-color="#faf8f4">
+<h2>Simulation efficiency</h2>
+<ul>
+<li>Samples from a Markov chain are not independent!</li>
+<li>The stronger the dependency (autocorrelation) between consecutive values, the slower the chain explores the parameter space</li>
+<li>Autocorrelation between samples is a nuisance that affects the efficiency of the simulations; stronger dependency means more iterations are necessary</li>
+</ul>
+</section>
+<section id="autocorrelation" class="slide level2" data-background-color="#faf8f4">
+<h2>Autocorrelation</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-label="1"></a><span class="fu">mcmc_acf</span>(draws,</span>
+<span id="cb17-2"><a aria-label="2"></a>         <span class="at">pars =</span> <span class="fu">c</span>(<span class="st">"b_Intercept"</span>, <span class="st">"b_perceptions_std"</span>),</span>
+<span id="cb17-3"><a aria-label="3"></a>         <span class="at">lags =</span> <span class="dv">40</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="02_sampling-inference_files/figure-revealjs/unnamed-chunk-25-1.png" alt="Autocorrelation plots for intercept and slope in each of the four chains. The autocorrelation is 1 at lag 0 and drops to about zero from lag 1 onwards, which gives an L shape." width="1280"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:40%;">
+<ul>
+<li>That’s just what we like to see: nice L-shaped autocorrelation plots.</li>
+<li>Those are the kinds of shapes we would expect when we have reasonably large effective samples.</li>
+</ul>
+</div></div>
+</section>
+<section id="effective-sample-size-ess" class="slide level2" data-background-color="#faf8f4">
+<h2>Effective sample size (ESS)</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li>Another parameter of simulation efficiency</li>
+<li>How much independent information is in the autocorrelated chains?</li>
+<li>How big should the ESS be?
+<ul>
+<li>Depends on the statistic of interest (higher ESS for interval estimations, tails of the posterior distribution compared to central tendencies)</li>
+<li>Kruschke (2015) recommends at least 10,000 for interval limits</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:60%;">
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>                Estimate Rhat Bulk_ESS Tail_ESS
+Intercept          -0.03 1.00     3940     2866
+perceptions_std     0.40 1.00     4256     2993
+sigma               0.97 1.00     3940     3213</code></pre>
+</div>
+</div>
+<div class="bayes-aside">
+<p>Taken from <code>summary(m_bay)</code>. <code>Bulk_ESS</code> refers to the centre of the posterior, <code>Tail_ESS</code> to its tails.</p>
+</div>
+</div></div>
+</section>
+<section id="thinning" class="slide level2" data-background-color="#faf8f4">
+<h2>Thinning</h2>
+<div class="columns">
+<div class="column" style="width:46%;">
+<ul>
+<li>If there is too much autocorrelation, we can “thin” the chains</li>
+<li>Only every <span class="math inline">k</span>-th draw of a chain will be saved and used for the posterior</li>
+<li>Reduces autocorrelation, but efficiency remains the same</li>
+<li>Reduces effective sample size</li>
+</ul>
+</div><div class="column" style="width:54%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a aria-label="1"></a><span class="fu">brm</span>(<span class="at">formula =</span> behavior_std <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> perceptions_std,</span>
+<span id="cb19-2"><a aria-label="2"></a>    <span class="at">data =</span> d[<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>,],</span>
+<span id="cb19-3"><a aria-label="3"></a>    <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
+<span id="cb19-4"><a aria-label="4"></a>    <span class="at">iter =</span> <span class="dv">10000</span>,  <span class="co"># higher iterations</span></span>
+<span id="cb19-5"><a aria-label="5"></a>    <span class="at">thin =</span> <span class="dv">4</span>,      <span class="co"># only every 4th draw</span></span>
+<span id="cb19-6"><a aria-label="6"></a>    <span class="at">seed =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="literature" class="slide level2" data-background-color="#faf8f4">
+<h2>Literature</h2>
+<div class="bayes-aside">
+<p>Gelman, A., &amp; Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences. <em>Statistical Science, 7</em>(4), 457–472. <a href="https://doi.org/10.1214/ss/1177011136" class="uri">https://doi.org/10.1214/ss/1177011136</a></p>
+<p>Kruschke, J. K. (2015). <em>Doing Bayesian data analysis: A tutorial with R, JAGS, and Stan</em> (2nd ed.). Academic Press.</p>
+<p>Kurz, A. S. (2026). <em>Doing Bayesian data analysis in brms and the tidyverse</em> (version 1.3.0). <a href="https://solomon.quarto.pub/dbda2/" class="uri">https://solomon.quarto.pub/dbda2/</a></p>
+<p>Masur, P. K., DiFranzo, D., &amp; Bazarova, N. N. (2021). Behavioral contagion on social media: Effects of social norms, design interventions, and critical media literacy on self-disclosure. <em>PLOS ONE, 16</em>(7), e0254670. <a href="https://doi.org/10.1371/journal.pone.0254670" class="uri">https://doi.org/10.1371/journal.pone.0254670</a></p>
+<p>McElreath, R. (2020). <em>Statistical rethinking: A Bayesian course with examples in R and Stan</em> (2nd ed.). CRC Press.</p>
+</div>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'flex',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 7.0e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <!-- BAYES deck chrome: fixed outside .reveal so it persists across every slide.
+         One white-on-transparent VU mark; a CSS filter darkens it on light slides
+         and it stays white on the dark title / section-divider slides. -->
+    <div class="bayes-slide-strip">
+      <span class="on" style="background:var(--bayes-era-1)"></span>
+      <span style="background:var(--bayes-era-2)"></span>
+      <span style="background:var(--bayes-era-3)"></span>
+      <span style="background:var(--bayes-era-4)"></span>
+      <span style="background:var(--bayes-era-5)"></span>
+    </div>
+    <img class="bayes-slide-logo" src="../assets/img/vu-logo-white.png" alt="Vrije Universiteit Amsterdam">
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 0. WHICH ERA THIS DECK LIGHTS. A deck declares its week with
+    //      <span class="bayes-era" data-era="2" hidden></span>
+    //    anywhere on its title slide. That segment of the strip goes solid and
+    //    --bayes-accent takes the era colour, so the take lines, display numbers
+    //    and label ticks follow the strip. Without the tag: era 1, VU blue.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var tag = document.querySelector(".bayes-era[data-era]");
+      var era = tag ? parseInt(tag.getAttribute("data-era"), 10) : 1;
+      if (!(era >= 1 && era <= 5)) era = 1;
+      var spans = document.querySelectorAll(".bayes-slide-strip > span");
+      for (var i = 0; i < spans.length; i++) spans[i].classList.toggle("on", i === era - 1);
+      if (era !== 1) document.documentElement.style.setProperty("--bayes-accent", "var(--bayes-era-" + era + ")");
+    })();
+    </script>
+
+    <script>
+    // ---------------------------------------------------------------------------
+    // 1. FIXED TITLE. Wrap everything that is not the slide's own heading in a
+    //    .bayes-body element, so theme.scss can pin the h2 at a constant top and
+    //    vertically centre the rest underneath it. Pandoc emits the heading and
+    //    the content as siblings, so without this wrapper there is nothing to
+    //    centre independently of the title. Runs immediately, before Reveal's
+    //    first layout.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var sections = document.querySelectorAll(".reveal .slides section");
+      for (var i = 0; i < sections.length; i++) {
+        var s = sections[i];
+        if (s.querySelector(":scope > section")) continue;   // vertical stack wrapper
+        if (s.querySelector(":scope > .bayes-body")) continue;
+        var body = document.createElement("div");
+        body.className = "bayes-body";
+        var kids = Array.prototype.slice.call(s.children);
+        for (var k = 0; k < kids.length; k++) {
+          var el = kids[k];
+          var tag = el.tagName;
+          if (el === s.firstElementChild && (tag === "H1" || tag === "H2")) continue;
+          if (tag === "ASIDE" && el.classList.contains("notes")) continue;
+          body.appendChild(el);
+        }
+        if (body.childNodes.length) s.appendChild(body);
+      }
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 2. RESERVE THE REFERENCE'S OWN HEIGHT. theme.scss pins .bayes-ref to the
+    //    bottom of the slide and reserves a FIXED band for it (--pad-bottom, 68px),
+    //    which fits ONE line. A two or three line APA reference is taller than the
+    //    band, so the vertically centred body — in practice the .bayes-take line —
+    //    ran into it (Philipp, 2026-09-14; measured overlap of 2px on the
+    //    fine-tuning slide of deck 4). The reference is absolutely positioned, so
+    //    no flex rule can see its height: measure it and give that section the
+    //    bottom padding it actually needs. The reference does not move — it is
+    //    pinned to the bottom edge — the body is pushed up.
+    //
+    //    MEASURING IS THE WHOLE PROBLEM. reveal keeps every slide that is not on
+    //    screen at display:none, so reading offsetHeight off the references
+    //    themselves returns 0 for all but the current slide (the first version of
+    //    this did exactly that and silently did nothing). Instead: one hidden probe
+    //    INSIDE .reveal — so it inherits --fs-ref and the face — at the reference's
+    //    own width, and every reference's markup is measured through it. Widths are
+    //    layout pixels, which reveal's transform does not touch, so this is the
+    //    design-pixel height. Runs once, before the first paint of any slide, and
+    //    again when the webfont lands, because the wrap depends on it.
+    //    `important` because the print-pdf rule sets padding with !important.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var BOTTOM = 26, GAP = 20;   /* the .bayes-ref's own offset, and the clearance above it */
+      var reveal = document.querySelector(".reveal");
+      if (!reveal) return;
+      var refs = document.querySelectorAll(".reveal .slides section .bayes-ref");
+      if (!refs.length) return;
+
+      var probe = document.createElement("div");
+      probe.className = "bayes-ref";
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute; visibility:hidden; pointer-events:none; left:-9999px; top:0; right:auto; bottom:auto;";
+      reveal.appendChild(probe);
+
+      function refWidth() {
+        var slides = document.querySelector(".reveal .slides");
+        var section = refs[0].closest("section");
+        var cs = getComputedStyle(section);
+        var padX = parseFloat(cs.paddingLeft) || 72;
+        /* .bayes-ref is left:var(--pad-x); right:calc(var(--pad-x) + 90px) against the
+           section's padding box, which is the full slide width (no border). */
+        return (slides ? slides.offsetWidth : 1280) - padX - (padX + 90);
+      }
+
+      function fit() {
+        var w = refWidth();
+        if (w > 0) probe.style.width = w + "px";
+        for (var i = 0; i < refs.length; i++) {
+          var r = refs[i], s = r.closest("section");
+          if (!s) continue;
+          probe.innerHTML = r.innerHTML;
+          var h = probe.offsetHeight;
+          if (h) s.style.setProperty("padding-bottom", (BOTTOM + h + GAP) + "px", "important");
+        }
+        probe.innerHTML = "";
+      }
+      /* ---------------------------------------------------------------------
+         AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height
+         is not enough on a slide whose body is TALLER than the band it is centred
+         in: the overflow is split top and bottom, so the take line still ends up
+         in the reference. Measured on deck 4: three slides overflow by 12 to 18
+         design pixels. The .bayes-take carries a 41.6px top margin — deliberately
+         generous, so the takeaway reads as an aside — and on exactly those slides
+         it is the one piece of air that can be spent. Trim it by the overflow,
+         never below FLOOR, and leave anything still too tall alone: that is an
+         editorial problem (cut a bullet), not one a stylesheet should hide.
+         Needs real layout, so it runs after reveal is ready; every slide is
+         forced to lay out behind visibility:hidden for the measurement, because
+         reveal keeps the ones off screen at display:none.
+         --------------------------------------------------------------------- */
+      var FLOOR = 16, GAP_MIN = 20;
+
+      /* AND THE OTHER HALF OF THE SAME PROBLEM. Reserving the reference's height is
+         not enough on a slide whose body is TALLER than the band it is centred in:
+         the overflow is split top and bottom, so the take line still lands in the
+         reference. The .bayes-take carries a deliberately generous top margin, and on
+         exactly those slides it is the one piece of air that can be spent.
+
+         Two things this went through before it worked, both worth not repeating.
+         (1) Do not infer the problem from body.scrollHeight vs clientHeight:
+         content overflowing UPWARD out of a centred flex box is not counted in
+         scrollHeight, so a slide could overlap by 15px and report zero. Measure the
+         take's bottom edge against the reference's top edge — the thing we care
+         about. (2) Do not try to measure every slide at once behind a
+         visibility:hidden override: reveal positions off-screen slides differently
+         and the rects that come back are not the ones the viewer will see. Fit the
+         slide that is ON SCREEN, when it is shown. A figure inside it may also
+         still have been loading during any earlier pass, and this is the moment its
+         real height exists.
+
+         Iterated, because shrinking the margin changes what the flex box gives back.
+         Anything still tight after the floor is an editorial problem — cut a bullet
+         or shorten the figure — not something a stylesheet should paper over. */
+      function fitCurrent() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (!s) return;
+        var inner = s.querySelector("section.present"); if (inner) s = inner;
+        var t = s.querySelector(".bayes-take"), ref = s.querySelector(".bayes-ref");
+        if (!t || !ref) return;
+        t.style.removeProperty("margin-top");
+        for (var pass = 0; pass < 3; pass++) {
+          var gap = ref.getBoundingClientRect().top - t.getBoundingClientRect().bottom;
+          if (gap >= GAP_MIN) break;
+          var m = parseFloat(getComputedStyle(t).marginTop) || 0;
+          var trimmed = Math.max(FLOOR, m - (GAP_MIN - gap));
+          if (trimmed >= m) break;
+          t.style.setProperty("margin-top", trimmed.toFixed(1) + "px", "important");
+        }
+      }
+
+      function fitAll() { fit(); fitCurrent(); }
+      fit();
+      if (window.Reveal && Reveal.on) Reveal.on("ready", fitAll);
+      else { var tries = 0, iv = setInterval(function () { if (window.Reveal && Reveal.on) { clearInterval(iv); Reveal.on("ready", fitAll); } else if (++tries > 100) clearInterval(iv); }, 50); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+      window.addEventListener("resize", fitAll);
+      /* A knitr figure is an <img> with no width or height attribute, so until it has
+         LOADED the browser lays it out at zero height and the body measures short — the
+         take line then gets no trim and lands on the reference (Philipp, 2026-09-14; it
+         looked like the earlier fix had failed, but the fix was running too early).
+         Re-fit as each figure arrives, and once more when the page is fully loaded. */
+      (function () {
+        var imgs = document.querySelectorAll(".reveal .slides section img");
+        var left = 0;
+        for (var i = 0; i < imgs.length; i++) {
+          if (imgs[i].complete) continue;
+          left++;
+          imgs[i].addEventListener("load", function () { if (--left <= 0) fitAll(); else fitAll(); });
+          imgs[i].addEventListener("error", function () { if (--left <= 0) fitAll(); });
+        }
+        window.addEventListener("load", fitAll);
+      })();
+      /* Belt and braces: re-fit whenever a slide is shown. Reveal lays a slide out
+         only once it is displayed, and a figure inside it may still have been
+         loading when the earlier passes ran, so this is the one moment we can be
+         sure the real heights exist. Cheap, and it removes the timing dependence. */
+      (function () {
+        var pending = null;
+        /* twice: once as soon as the slide is marked present, once after the fade,
+           because a mid-transition layout can still report the old geometry */
+        function later() { clearTimeout(pending); pending = setTimeout(fitAll, 30); setTimeout(fitAll, 260); }
+        function bind() { if (!window.Reveal || !Reveal.on) return false; Reveal.on("slidechanged", later); return true; }
+        if (!bind()) { var n = 0, iv = setInterval(function () { if (bind() || ++n > 100) clearInterval(iv); }, 50); }
+      })();
+    })();
+
+    // ---------------------------------------------------------------------------
+    // 3. Mark the body while a dark slide is showing, so the fixed chrome adapts.
+    // ---------------------------------------------------------------------------
+    (function () {
+      function current() {
+        var s = document.querySelector(".reveal .slides section.present");
+        if (s) { var inner = s.querySelector("section.present"); if (inner) s = inner; }
+        return s;
+      }
+      function sync() {
+        var s = current();
+        document.body.classList.toggle("bayes-dark-slide", !!(s && s.classList.contains("dark")));
+      }
+      function bind() {
+        if (!window.Reveal || !window.Reveal.on) return false;
+        Reveal.on("ready", sync);
+        Reveal.on("slidechanged", sync);
+        sync();
+        return true;
+      }
+      if (!bind()) {
+        var tries = 0;
+        var t = setInterval(function () { if (bind() || ++tries > 100) clearInterval(t); }, 50);
+      }
+    })();
+    </script>
+
+    <div class="bayes-piecebar" aria-label="Full-screen piece">
+      <button type="button" data-go="prev" aria-label="Previous slide">‹ Back</button>
+      <span class="bayes-piecebar__title"></span>
+      <button type="button" data-go="next" aria-label="Next slide">Next slide ›</button>
+    </div>
+    <script>
+    // ---------------------------------------------------------------------------
+    // FULL-SCREEN PIECES. A slide with `background-iframe` and `data-piece="..."`
+    // shows a live page under a thin bar with the slide's title and two buttons.
+    // The buttons matter: once someone clicks inside the page, the arrow keys go
+    // to the page, and the deck would be stuck on that slide.
+    // ---------------------------------------------------------------------------
+    (function () {
+      var bar = document.querySelector(".bayes-piecebar");
+      if (!bar) return;
+      function sync() {
+        var s = Reveal.getCurrentSlide();
+        var name = s && s.getAttribute("data-piece");
+        document.body.classList.toggle("bayes-piece", !!name);
+        bar.querySelector(".bayes-piecebar__title").textContent = name || "";
+      }
+      bar.addEventListener("click", function (e) {
+        var go = e.target.getAttribute && e.target.getAttribute("data-go");
+        if (go === "prev") Reveal.prev();
+        if (go === "next") Reveal.next();
+        window.focus();
+      });
+      // The pieces hand the deck's keys back (see the top of each explainer).
+      window.addEventListener("message", function (e) {
+        var go = e.data && e.data.bayesDeck;
+        if (!document.body.classList.contains("bayes-piece")) return;
+        if (go === "next") Reveal.next();
+        if (go === "prev") Reveal.prev();
+        if (go) window.focus();
+      });
+      function start() {
+        if (!window.Reveal || !Reveal.isReady || !Reveal.isReady()) return setTimeout(start, 150);
+        Reveal.on("slidechanged", sync); sync();
+      }
+      start();
+    })();
+    </script>
+
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/masurp\.github\.io\/workshop_bayes\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+                // target, if specified
+                link.setAttribute("target", "_blank");
+                if (link.getAttribute("rel") === null) {
+                  link.setAttribute("rel", "noopener");
+                }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
